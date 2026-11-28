@@ -167,16 +167,36 @@
           </div>
         </div>
 
+        <!-- Shared Consultation Duration (applies to Clinic, Home & Online) -->
+        <div class="form-group">
+          <label>{{ t('Consultation Duration') }}</label>
+          <div class="input-shell">
+            <i class="pi pi-clock"></i>
+            <input 
+              v-model="form.slot_duration" 
+              type="number" 
+              min="5"
+              max="120"
+              step="5"
+              placeholder="15" 
+            />
+          </div>
+        </div>
+
         <!-- Section 1: In-Clinic Consultation -->
-        <div class="consult-section-card">
+        <div class="consult-section-card" :class="{ 'is-enabled': form.clinic_consultation_status }">
           <div class="consult-section-header">
             <div class="section-title-group">
               <span class="section-icon clinic"><i class="pi pi-building"></i></span>
               <span class="section-title">{{ t('In-Clinic Consultation') }}</span>
             </div>
+            <label class="unity-switch">
+              <input type="checkbox" v-model="form.clinic_consultation_status" />
+              <span class="switch-slider"></span>
+            </label>
           </div>
 
-          <div class="two-col-grid">
+          <div v-if="form.clinic_consultation_status" class="two-col-grid">
             <div class="form-group">
               <label>{{ t('Consultation Fee') }} ({{ t('EGP') }}) <span class="required">*</span></label>
               <div class="input-shell">
@@ -202,21 +222,6 @@
                   placeholder="0" 
                 />
               </div>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>{{ t('Consultation Duration') }}</label>
-            <div class="input-shell">
-              <i class="pi pi-clock"></i>
-              <input 
-                v-model="form.slot_duration" 
-                type="number" 
-                min="5"
-                max="120"
-                step="5"
-                placeholder="15" 
-              />
             </div>
           </div>
         </div>
@@ -337,6 +342,7 @@ interface Doctor {
   clinic_id?: string | number;
   status?: boolean;
   is_active?: boolean;
+  clinic_consultation_status?: boolean;
   consultation_fee?: number | string | null;
   follow_up_fee?: number | string | null;
   home_consultation_fee?: number | string | null;
@@ -382,6 +388,7 @@ const form = ref<{
   password: string;
   avatar: string;
   clinic_id: string | number;
+  clinic_consultation_status: boolean;
   consultation_fee: number | string;
   follow_up_fee: number | string;
   home_consultation_status: boolean;
@@ -398,6 +405,7 @@ const form = ref<{
   password: '',
   avatar: '',
   clinic_id: '',
+  clinic_consultation_status: true,
   consultation_fee: '',
   follow_up_fee: '',
   home_consultation_status: false,
@@ -482,7 +490,8 @@ const close = () => {
     password: '',
     avatar: '',
     clinic_id: '',
-    consultation_fee: '',
+    clinic_consultation_status: true,
+  consultation_fee: '',
     follow_up_fee: '',
     home_consultation_status: false,
     home_consultation_fee: '',
@@ -542,8 +551,9 @@ const handleSubmit = async () => {
   try {
     const matchedClinic = clinics.value.find((c) => String(c.id) === String(form.value.clinic_id)) || null;
 
-    const numConsultation = form.value.consultation_fee !== '' && form.value.consultation_fee !== null ? Number(form.value.consultation_fee) : 0;
-    const numFollowUp = form.value.follow_up_fee !== '' && form.value.follow_up_fee !== null ? Number(form.value.follow_up_fee) : 0;
+    const clinicStatus = Boolean(form.value.clinic_consultation_status);
+    const numConsultation = clinicStatus && form.value.consultation_fee !== '' && form.value.consultation_fee !== null ? Number(form.value.consultation_fee) : 0;
+    const numFollowUp = clinicStatus && form.value.follow_up_fee !== '' && form.value.follow_up_fee !== null ? Number(form.value.follow_up_fee) : 0;
     const homeStatus = Boolean(form.value.home_consultation_status);
     const numHomeFee = homeStatus && form.value.home_consultation_fee !== '' && form.value.home_consultation_fee !== null ? Number(form.value.home_consultation_fee) : 0;
     const onlineStatus = Boolean(form.value.online_consultation_status);
@@ -559,6 +569,7 @@ const handleSubmit = async () => {
       name_en: enName || null,
       avatar: form.value.avatar || null,
       clinic_id: form.value.clinic_id,
+      clinic_consultation_status: clinicStatus,
       consultation_fee: numConsultation,
       follow_up_fee: numFollowUp,
       home_consultation_status: homeStatus,
@@ -595,6 +606,7 @@ const handleSubmit = async () => {
         avatar: resultData.avatar || form.value.avatar || null,
         clinic: matchedClinic || resultData.clinic,
         clinic_id: form.value.clinic_id,
+        clinic_consultation_status: clinicStatus,
         consultation_fee: numConsultation,
         follow_up_fee: numFollowUp,
         home_consultation_status: homeStatus,
@@ -640,6 +652,7 @@ watch(
         password: '',
         avatar: val.avatar || val.user?.avatar || val.avatar_url || '',
         clinic_id: val.clinic?.id || val.clinic_id || '',
+        clinic_consultation_status: val.clinic_consultation_status !== undefined ? Boolean(val.clinic_consultation_status) : true,
         consultation_fee: val.consultation_fee !== undefined && val.consultation_fee !== null ? Number(val.consultation_fee) : '',
         follow_up_fee: val.follow_up_fee !== undefined && val.follow_up_fee !== null ? Number(val.follow_up_fee) : '',
         home_consultation_status: Boolean(val.home_consultation_status),
@@ -658,7 +671,8 @@ watch(
         password: '',
         avatar: '',
         clinic_id: clinics.value[0]?.id || '',
-        consultation_fee: '',
+        clinic_consultation_status: true,
+  consultation_fee: '',
         follow_up_fee: '',
         home_consultation_status: false,
         home_consultation_fee: '',
@@ -700,6 +714,7 @@ watch(
           password: '',
           avatar: props.doctor.avatar || props.doctor.user?.avatar || props.doctor.avatar_url || '',
           clinic_id: props.doctor.clinic?.id || props.doctor.clinic_id || '',
+          clinic_consultation_status: props.doctor.clinic_consultation_status !== undefined ? Boolean(props.doctor.clinic_consultation_status) : true,
           consultation_fee: props.doctor.consultation_fee !== undefined && props.doctor.consultation_fee !== null ? Number(props.doctor.consultation_fee) : '',
           follow_up_fee: props.doctor.follow_up_fee !== undefined && props.doctor.follow_up_fee !== null ? Number(props.doctor.follow_up_fee) : '',
           home_consultation_status: Boolean(props.doctor.home_consultation_status),
@@ -719,7 +734,8 @@ watch(
           password: '',
           avatar: '',
           clinic_id: defaultClinicId,
-          consultation_fee: '',
+          clinic_consultation_status: true,
+  consultation_fee: '',
           follow_up_fee: '',
           home_consultation_status: false,
           home_consultation_fee: '',
@@ -989,6 +1005,7 @@ onUnmounted(() => {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
+      width: 100%;
     }
 
     .form-group {
@@ -996,6 +1013,7 @@ onUnmounted(() => {
       flex-direction: column;
       gap: 6px;
       text-align: right;
+      min-width: 0;
 
       label {
         font-size: 0.8rem;
@@ -1017,15 +1035,21 @@ onUnmounted(() => {
         border-radius: 14px;
         padding: 0 14px;
         height: 48px;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
         transition: border-color 0.2s;
 
         i {
           color: var(--unity-text-dim);
           font-size: 1rem;
+          flex-shrink: 0;
         }
 
         input {
           flex: 1;
+          min-width: 0;
+          width: 100%;
           background: transparent;
           border: none;
           outline: none;

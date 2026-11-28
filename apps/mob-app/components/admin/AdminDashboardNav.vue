@@ -72,6 +72,15 @@
         </div>
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
       </NuxtLink>
+
+      <NuxtLink to="/admin/holidays" class="nav-tile">
+        <div class="tile-icon"><i class="pi pi-calendar-minus"></i></div>
+        <div class="tile-info">
+          <strong>{{ t('Holidays & Leaves') }}</strong>
+          <small>{{ t('Manage hospital, clinic & doctor leaves') }}</small>
+        </div>
+        <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
+      </NuxtLink>
     </div>
   </div>
 </template>

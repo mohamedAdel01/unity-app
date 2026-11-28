@@ -358,6 +358,48 @@ export default {
   },
 
   // ==========================================
+  // 6c. ADMIN HOLIDAYS & LEAVES MANAGEMENT
+  // ==========================================
+  async ADMIN_HOLIDAYS({ API, filter }: { API: any; filter?: any }) {
+    return await API(`admin/holidays${toQuery(filter)}`, {
+      method: 'GET',
+    });
+  },
+
+  async ADMIN_CREATE_HOLIDAY({ API, payload }: { API: any; payload: any }) {
+    return await API('admin/holidays', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async ADMIN_UPDATE_HOLIDAY({ API, payload }: { API: any; payload: { id: string | number; [key: string]: any } }) {
+    const { id, ...data } = payload;
+    return await API(`admin/holidays/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
+
+  async ADMIN_TOGGLE_HOLIDAY({ API, payload }: { API: any; payload: { id: string | number } }) {
+    return await API(`admin/holidays/${payload.id}/status`, {
+      method: 'PATCH',
+    });
+  },
+
+  async ADMIN_DELETE_HOLIDAY({ API, payload }: { API: any; payload: { id: string | number } }) {
+    return await API(`admin/holidays/${payload.id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  async CLIENT_ACTIVE_HOLIDAYS({ API }: { API: any }) {
+    return await API('holidays/active', {
+      method: 'GET',
+    });
+  },
+
+  // ==========================================
   // 7. ADMIN DOCTORS & SCHEDULES
   // ==========================================
   async ADMIN_DOCTORS({ API, filter }: { API: any; filter?: any }) {

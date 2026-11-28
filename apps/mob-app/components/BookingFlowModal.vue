@@ -109,6 +109,16 @@
               </div>
 
               <!-- Date Picker Chips & Full Calendar Mode -->
+              <div v-if="activeHolidayBanner" class="holiday-notice-banner">
+                <div class="holiday-banner-icon">
+                  <i class="pi pi-calendar-times"></i>
+                </div>
+                <div class="holiday-banner-text">
+                  <strong>{{ activeHolidayBanner.message }}</strong>
+                  <small dir="ltr">{{ activeHolidayBanner.start_date }} → {{ activeHolidayBanner.end_date }}</small>
+                </div>
+              </div>
+
               <div class="date-selection-box">
                 <div class="box-head">
                   <div class="box-head-top">
@@ -587,6 +597,7 @@ const completingPaymob = ref(false);
 const MIN_ADVANCE_MINUTES = 120;
 const liveNow = ref(new Date());
 let liveClockTimer: ReturnType<typeof setInterval> | null = null;
+const activeHolidays = ref<any[]>([]);
 
 const detailedDoctor = ref<any>(null);
 
@@ -648,6 +659,39 @@ const isRescheduling = computed(() => {
 
 const nextDays = computed(() => {
   return availableDaysList.value;
+});
+
+const activeHolidayBanner = computed(() => {
+  if (!Array.isArray(activeHolidays.value) || activeHolidays.value.length === 0) return null;
+  const doc = detailedDoctor.value || props.doctor || props.appointment?.doctor;
+  const docId = doc?.id || props.doctor?.id;
+  const clinicId = doc?.clinic_id || doc?.clinic?.id;
+  const checkDate = selectedBookingDate.value || toLocalYMD(liveNow.value);
+
+  const matchByScope = (scopeName: string) =>
+    activeHolidays.value.find((h: any) => {
+      if (h.scope !== scopeName) return false;
+      if (scopeName === 'clinic' && h.clinic_id !== clinicId) return false;
+      if (scopeName === 'doctor' && h.doctor_id !== docId) return false;
+      return checkDate >= h.start_date && checkDate <= h.end_date;
+    }) ||
+    activeHolidays.value.find((h: any) => {
+      if (h.scope !== scopeName) return false;
+      if (scopeName === 'clinic' && h.clinic_id !== clinicId) return false;
+      if (scopeName === 'doctor' && h.doctor_id !== docId) return false;
+      const todayStr = toLocalYMD(liveNow.value);
+      return todayStr >= h.start_date && todayStr <= h.end_date;
+    });
+
+  const matched = matchByScope('hospital') || (clinicId ? matchByScope('clinic') : null) || (docId ? matchByScope('doctor') : null);
+  if (!matched) return null;
+
+  return {
+    scope: matched.scope,
+    message: isRtl.value ? (matched.message_ar || matched.message_en) : (matched.message_en || matched.message_ar),
+    start_date: matched.start_date,
+    end_date: matched.end_date,
+  };
 });
 
 const filteredSlots = computed(() => {
@@ -915,6 +959,15 @@ const goToStep2 = () => {
     return;
   }
   currentStep.value = 2;
+};
+
+const CLIENT_ACTIVE_HOLIDAYS = async () => {
+  try {
+    const res = await api.apiRequest({ service: 'CLIENT_ACTIVE_HOLIDAYS' });
+    if (res?.status && Array.isArray(res.data)) {
+      activeHolidays.value = res.data;
+    }
+  } catch (e) {}
 };
 
 const DOCTOR_AVAILABLE_DAYS = async () => {
@@ -1414,7 +1467,7 @@ watch(
       const initialSlot = props.selectedSlot || (props.appointment?.start_time ? { start_time: props.appointment.start_time, end_time: props.appointment.end_time } : null);
       currentSlot.value = initialSlot;
 
-      await DOCTOR_AVAILABLE_DAYS();
+      await Promise.all([DOCTOR_AVAILABLE_DAYS(), CLIENT_ACTIVE_HOLIDAYS()]);
     }
   },
   { immediate: true }
@@ -1446,6 +1499,47 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="scss">
+.holiday-notice-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: var(--unity-text-main);
+
+  .holiday-banner-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.14);
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .holiday-banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #dc2626;
+    }
+
+    small {
+      font-size: 0.72rem;
+      color: var(--unity-text-dim);
+      font-weight: 600;
+    }
+  }
+}
+
 .booking-backdrop {
   position: fixed;
   inset: 0;

@@ -533,7 +533,9 @@ const filteredCategories = computed(() => {
 
 const filteredDoctors = computed(() => {
   let list = doctors.value;
-  if (selectedConsultationType.value === 'online') {
+  if (selectedConsultationType.value === 'clinic') {
+    list = list.filter(d => Boolean(d.clinic_consultation_status ?? d.doctor?.clinic_consultation_status ?? true));
+  } else if (selectedConsultationType.value === 'online') {
     list = list.filter(d => Boolean(d.online_consultation_status || d.doctor?.online_consultation_status));
   } else if (selectedConsultationType.value === 'home') {
     list = list.filter(d => Boolean(d.home_consultation_status || d.doctor?.home_consultation_status));

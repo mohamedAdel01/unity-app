@@ -55,6 +55,40 @@
             <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'link-arrow']"></i>
           </NuxtLink>
 
+          <!-- 2b. Users / المستخدمين -->
+          <NuxtLink 
+            to="/admin/users" 
+            class="menu-link-item"
+            :class="{ 'is-active': route.path.startsWith('/admin/users') }"
+            @click="isMoreMenuOpen = false"
+          >
+            <div class="link-icon icon-patients">
+              <i class="pi pi-id-card"></i>
+            </div>
+            <div class="link-info">
+              <span class="link-title">{{ t('Users') }}</span>
+              <small class="link-sub">{{ t('Manage user accounts & assign roles') }}</small>
+            </div>
+            <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'link-arrow']"></i>
+          </NuxtLink>
+
+          <!-- 2c. Holidays & Leaves / الإجازات والعطلات -->
+          <NuxtLink 
+            to="/admin/holidays" 
+            class="menu-link-item"
+            :class="{ 'is-active': route.path.startsWith('/admin/holidays') }"
+            @click="isMoreMenuOpen = false"
+          >
+            <div class="link-icon icon-promos">
+              <i class="pi pi-calendar-minus"></i>
+            </div>
+            <div class="link-info">
+              <span class="link-title">{{ t('Holidays & Leaves') }}</span>
+              <small class="link-sub">{{ t('Manage hospital, clinic & doctor leaves') }}</small>
+            </div>
+            <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'link-arrow']"></i>
+          </NuxtLink>
+
           <!-- 3. Profile / حسابي -->
           <NuxtLink 
             to="/profile" 
