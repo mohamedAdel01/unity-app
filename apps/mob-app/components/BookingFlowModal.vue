@@ -109,7 +109,7 @@
               </div>
 
               <!-- Date Picker Chips & Full Calendar Mode -->
-              <div v-if="activeHolidayBanner && !isHolidayBannerDismissed" class="holiday-notice-banner">
+              <div v-if="activeHolidayBanner && !isHolidayDismissed(activeHolidayBanner.id)" class="holiday-notice-banner">
                 <div class="holiday-banner-icon">
                   <i class="pi pi-info-circle"></i>
                 </div>
@@ -121,7 +121,7 @@
                   type="button"
                   class="holiday-close-btn"
                   :aria-label="t('Close')"
-                  @click="isHolidayBannerDismissed = true"
+                  @click="dismissHolidayBanner(activeHolidayBanner.id)"
                 >
                   <i class="pi pi-times"></i>
                 </button>
@@ -606,7 +606,29 @@ const MIN_ADVANCE_MINUTES = 120;
 const liveNow = ref(new Date());
 let liveClockTimer: ReturnType<typeof setInterval> | null = null;
 const activeHolidays = ref<any[]>([]);
-const isHolidayBannerDismissed = ref(false);
+const DISMISSED_HOLIDAYS_KEY = 'unity_dismissed_holidays';
+const loadDismissedHolidays = (): string[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(DISMISSED_HOLIDAYS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+const dismissedHolidayIds = ref<string[]>(loadDismissedHolidays());
+const isHolidayDismissed = (id: string) => dismissedHolidayIds.value.includes(id);
+const dismissHolidayBanner = (id: string) => {
+  if (!id || dismissedHolidayIds.value.includes(id)) return;
+  const next = [...dismissedHolidayIds.value, id];
+  dismissedHolidayIds.value = next;
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(DISMISSED_HOLIDAYS_KEY, JSON.stringify(next));
+    } catch {}
+  }
+};
 
 const detailedDoctor = ref<any>(null);
 
@@ -696,6 +718,7 @@ const activeHolidayBanner = computed(() => {
   if (!matched) return null;
 
   return {
+    id: String(matched.id || `${matched.start_date}_${matched.end_date}_${matched.message_ar || matched.message_en || ''}`),
     scope: matched.scope,
     message: isRtl.value ? (matched.message_ar || matched.message_en) : (matched.message_en || matched.message_ar),
     start_date: matched.start_date,
@@ -980,7 +1003,7 @@ const CLIENT_ACTIVE_HOLIDAYS = async () => {
 };
 
 const DOCTOR_AVAILABLE_DAYS = async () => {
-  if (isExamination.value) {
+  if (isExamination.value || isOffer.value) {
     const examId = props.service?.id || props.examination?.id;
     if (examId) {
       try {
@@ -1133,7 +1156,7 @@ const DOCTOR_AVAILABLE_DAYS = async () => {
 };
 
 const DOCTOR_SLOTS = async () => {
-  if (isExamination.value) {
+  if (isExamination.value || isOffer.value) {
     const examId = props.service?.id || props.examination?.id;
     if (examId) {
       try {
@@ -1431,7 +1454,7 @@ const close = () => {
 watch(
   () => selectedConsultationMode.value,
   () => {
-    if (props.isOpen && props.doctor?.id && !isExamination.value) {
+    if (props.isOpen && props.doctor?.id && !isExamination.value && !isOffer.value) {
       currentSlot.value = null;
       DOCTOR_AVAILABLE_DAYS();
     }
@@ -1442,7 +1465,7 @@ watch(
   async ([isOpen]) => {
     if (isOpen) {
       liveNow.value = new Date();
-      isHolidayBannerDismissed.value = false;
+      dismissedHolidayIds.value = loadDismissedHolidays();
       avatarLoadError.value = false;
       currentStep.value = 1;
       confirmedAppointment.value = null;
@@ -1455,7 +1478,7 @@ watch(
       // Fetch fresh doctor & clinic details if booking a doctor
       detailedDoctor.value = null;
       const docId = props.doctor?.id || props.appointment?.doctor_id || props.appointment?.doctor?.id;
-      if (docId && !isExamination.value) {
+      if (docId && !isExamination.value && !isOffer.value) {
         try {
           const docRes = await api.apiRequest({
             service: 'DOCTOR_BY_ID',

@@ -207,6 +207,70 @@
               />
             </div>
 
+            <!-- 4b. Offer Working Schedule -->
+            <div class="form-group schedule-section">
+              <div class="schedule-section-head">
+                <label class="form-label">
+                  <i class="pi pi-calendar-clock"></i>
+                  <span>{{ t('Working Hours') }}</span>
+                </label>
+                <button type="button" class="btn-add-slot-mini" @click="addOfferSlot">
+                  <i class="pi pi-plus"></i>
+                  <span>{{ t('Add New Slot') }}</span>
+                </button>
+              </div>
+
+              <div class="offer-days-row">
+                <button
+                  v-for="day in weekDays"
+                  :key="day.key"
+                  type="button"
+                  class="offer-day-chip"
+                  :class="{
+                    active: selectedScheduleDay === day.key,
+                    'has-slots': (schedulesByDay[day.key] || []).some(s => s.is_active),
+                  }"
+                  @click="selectedScheduleDay = day.key"
+                >
+                  <span>{{ t(day.label) }}</span>
+                  <small v-if="(schedulesByDay[day.key] || []).length > 0">({{ schedulesByDay[day.key].length }})</small>
+                </button>
+              </div>
+
+              <div v-if="!schedulesByDay[selectedScheduleDay] || schedulesByDay[selectedScheduleDay].length === 0" class="offer-empty-slots">
+                <span>{{ t('No working hours for this day') }}</span>
+              </div>
+
+              <div v-else class="offer-slots-list">
+                <div
+                  v-for="(slot, idx) in schedulesByDay[selectedScheduleDay]"
+                  :key="idx"
+                  class="offer-slot-card"
+                  :class="{ 'is-disabled': !slot.is_active }"
+                >
+                  <div class="offer-slot-top">
+                    <label class="slot-active-check">
+                      <input v-model="slot.is_active" type="checkbox" />
+                      <span>{{ slot.is_active ? t('Active') : t('Inactive') }}</span>
+                    </label>
+                    <button type="button" class="btn-remove-offer-slot" :title="t('Remove Slot')" @click="removeOfferSlot(selectedScheduleDay, idx)">
+                      <i class="pi pi-trash"></i>
+                    </button>
+                  </div>
+                  <div class="offer-slot-times">
+                    <div class="time-col">
+                      <label>{{ t('Start Time') }}</label>
+                      <AppTimePicker v-model="slot.start_time" :title="t('Start Time')" />
+                    </div>
+                    <div class="time-col">
+                      <label>{{ t('End Time') }}</label>
+                      <AppTimePicker v-model="slot.end_time" :title="t('End Time')" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- 5. Active Toggle -->
             <label class="toggle-checkbox-row">
               <input v-model="form.is_active" type="checkbox" class="toggle-checkbox" />
@@ -236,6 +300,7 @@ import { useAppToast } from '../../composables/useAppToast';
 import { useModalState } from '../../composables/useModalState';
 import { useGlobalStore } from '../../stores/global';
 import { compressImageFile } from '@shared/utils/image';
+import AppTimePicker from '../common/AppTimePicker.vue';
 
 const props = defineProps<{
   isOpen: boolean;
@@ -257,6 +322,17 @@ const { registerModalOpen, registerModalClose } = useModalState();
 const uploadingImage = ref(false);
 const isDragOver = ref(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
+const selectedScheduleDay = ref('saturday');
+const weekDays = [
+  { key: 'saturday', label: 'Saturday' },
+  { key: 'sunday', label: 'Sunday' },
+  { key: 'monday', label: 'Monday' },
+  { key: 'tuesday', label: 'Tuesday' },
+  { key: 'wednesday', label: 'Wednesday' },
+  { key: 'thursday', label: 'Thursday' },
+  { key: 'friday', label: 'Friday' },
+];
+const schedulesByDay = ref<Record<string, { start_time: string; end_time: string; is_active: boolean }[]>>({});
 
 const form = ref({
   title_ar: '',
@@ -364,6 +440,23 @@ const close = () => {
   emit('close');
 };
 
+const addOfferSlot = () => {
+  const day = selectedScheduleDay.value;
+  if (!schedulesByDay.value[day]) {
+    schedulesByDay.value[day] = [];
+  }
+  schedulesByDay.value[day].push({
+    start_time: '09:00',
+    end_time: '17:00',
+    is_active: true,
+  });
+};
+
+const removeOfferSlot = (day: string, idx: number) => {
+  if (!schedulesByDay.value[day]) return;
+  schedulesByDay.value[day].splice(idx, 1);
+};
+
 const handleSubmit = async () => {
   if (!form.value.title_ar.trim() && !form.value.title_en.trim()) {
     toast.error(t('Please provide offer title in Arabic and English'));
@@ -385,6 +478,14 @@ const handleSubmit = async () => {
       duration: Number(form.value.duration) || 30,
       image: form.value.image?.trim() || null,
       is_active: form.value.is_active,
+      schedules: Object.entries(schedulesByDay.value).flatMap(([day, slots]) =>
+        (slots || []).map((s) => ({
+          day_of_week: day,
+          start_time: s.start_time,
+          end_time: s.end_time,
+          is_active: s.is_active !== false,
+        }))
+      ),
     };
 
     await api.apiRequest({
@@ -416,6 +517,20 @@ watch(
         image: val.image || '',
         is_active: val.is_active !== undefined ? Boolean(val.is_active) : true,
       };
+      const grouped: Record<string, { start_time: string; end_time: string; is_active: boolean }[]> = {};
+      if (Array.isArray(val.schedules)) {
+        for (const s of val.schedules) {
+          const day = String(s.day_of_week || '').toLowerCase();
+          if (!day) continue;
+          if (!grouped[day]) grouped[day] = [];
+          grouped[day].push({
+            start_time: String(s.start_time || '09:00').slice(0, 5),
+            end_time: String(s.end_time || '17:00').slice(0, 5),
+            is_active: s.is_active !== false,
+          });
+        }
+      }
+      schedulesByDay.value = grouped;
     } else {
       form.value = {
         title_ar: '',
@@ -428,6 +543,7 @@ watch(
         image: '',
         is_active: true,
       };
+      schedulesByDay.value = {};
     }
   },
   { immediate: true }
@@ -899,6 +1015,156 @@ onUnmounted(() => {
           cursor: not-allowed;
         }
       }
+    }
+  }
+}
+
+.schedule-section {
+  background: var(--unity-bg);
+  border: 1px solid var(--unity-border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.schedule-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn-add-slot-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--unity-primary-rgb), 0.25);
+  background: rgba(var(--unity-primary-rgb), 0.08);
+  color: var(--unity-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.offer-days-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.offer-day-chip {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--unity-border);
+  background: var(--unity-surface);
+  color: var(--unity-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &.has-slots {
+    border-color: rgba(var(--unity-primary-rgb), 0.3);
+    color: var(--unity-primary);
+  }
+
+  &.active {
+    background: var(--unity-primary);
+    border-color: var(--unity-primary);
+    color: #ffffff;
+  }
+}
+
+.offer-empty-slots {
+  text-align: center;
+  padding: 12px;
+  font-size: 0.76rem;
+  color: var(--unity-text-dim);
+  border: 1px dashed var(--unity-border);
+  border-radius: 10px;
+}
+
+.offer-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offer-slot-card {
+  background: var(--unity-surface);
+  border: 1px solid var(--unity-border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &.is-disabled {
+    opacity: 0.6;
+  }
+}
+
+.offer-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slot-active-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--unity-text-main);
+  cursor: pointer;
+}
+
+.btn-remove-offer-slot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.offer-slot-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  .time-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--unity-text-muted);
     }
   }
 }

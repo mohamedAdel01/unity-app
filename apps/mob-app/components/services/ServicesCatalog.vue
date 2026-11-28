@@ -1,7 +1,7 @@
 <template>
   <div class="catalog-container">
     <!-- Hospital-Wide Holiday Banner -->
-    <div v-if="hospitalHolidayBanner && !isHolidayBannerDismissed" class="holiday-inline-banner">
+    <div v-if="hospitalHolidayBanner && !isHolidayDismissed(hospitalHolidayBanner.id)" class="holiday-inline-banner">
       <div class="holiday-icon-pill">
         <i class="pi pi-info-circle"></i>
       </div>
@@ -13,7 +13,7 @@
         type="button"
         class="holiday-close-btn"
         :aria-label="t('Close')"
-        @click="isHolidayBannerDismissed = true"
+        @click="dismissHolidayBanner(hospitalHolidayBanner.id)"
       >
         <i class="pi pi-times"></i>
       </button>
@@ -38,6 +38,18 @@
     <div v-if="activeTab === 'services'" class="tab-content-area">
       <!-- 1. Categories Grid/Stack View (Displayed first when no category selected) -->
       <div v-if="!selectedCategoryId" class="categories-selection-view">
+        <!-- Upload Prescription CTA Card -->
+        <button type="button" class="prescription-cta-card" @click="isRxModalOpen = true">
+          <div class="cta-icon-box">
+            <i class="pi pi-file-arrow-up"></i>
+          </div>
+          <div class="cta-text">
+            <strong>{{ t('Request Lab Tests via Prescription') }}</strong>
+            <small>{{ t('Upload your prescription and our team will contact you') }}</small>
+          </div>
+          <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'cta-arrow']"></i>
+        </button>
+
         <div class="categories-section-head">
           <div class="section-title-wrap">
             <h4>{{ t('Select Category') }}</h4>
@@ -216,7 +228,7 @@
               </div>
             </div>
 
-            <div v-if="getClinicHoliday(clinic.id)" class="holiday-inline-banner">
+            <div v-if="getClinicHoliday(clinic.id)" class="holiday-inline-banner is-compact">
               <i class="pi pi-calendar-times"></i>
               <div class="holiday-banner-info">
                 <strong>{{ getClinicHoliday(clinic.id)?.message }}</strong>
@@ -335,7 +347,7 @@
                 </div>
               </div>
 
-              <div v-if="getDoctorHoliday(doc)" class="holiday-inline-banner">
+              <div v-if="getDoctorHoliday(doc)" class="holiday-inline-banner is-compact">
                 <i class="pi pi-calendar-times"></i>
                 <div class="holiday-banner-info">
                   <strong>{{ getDoctorHoliday(doc)?.message }}</strong>
@@ -372,6 +384,9 @@
       @close="isDoctorPreviewOpen = false"
       @book="bookDoctor"
     />
+
+    <!-- Upload Prescription Request Modal -->
+    <PrescriptionRequestModal v-model="isRxModalOpen" />
   </div>
 </template>
 
@@ -386,6 +401,7 @@ import { useGlobalStore } from '../../stores/global';
 import AppVirtualList from '../common/AppVirtualList.vue';
 import AppExamIcon from '../common/AppExamIcon.vue';
 import DoctorPreviewModal from '../doctor/DoctorPreviewModal.vue';
+import PrescriptionRequestModal from '../PrescriptionRequestModal.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -421,7 +437,30 @@ const isDoctorPreviewOpen = ref(false);
 const selectedDoctorForPreview = ref<any>(null);
 const failedAvatars = ref(new Set<string | number>());
 const activeHolidays = ref<any[]>([]);
-const isHolidayBannerDismissed = ref(false);
+const DISMISSED_HOLIDAYS_KEY = 'unity_dismissed_holidays';
+const loadDismissedHolidays = (): string[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(DISMISSED_HOLIDAYS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+const dismissedHolidayIds = ref<string[]>(loadDismissedHolidays());
+const isHolidayDismissed = (id: string) => dismissedHolidayIds.value.includes(id);
+const dismissHolidayBanner = (id: string) => {
+  if (!id || dismissedHolidayIds.value.includes(id)) return;
+  const next = [...dismissedHolidayIds.value, id];
+  dismissedHolidayIds.value = next;
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(DISMISSED_HOLIDAYS_KEY, JSON.stringify(next));
+    } catch {}
+  }
+};
+const isRxModalOpen = ref(false);
 
 // 3. Computed (computed properties)
 const config = useRuntimeConfig();
@@ -596,6 +635,7 @@ const hospitalHolidayBanner = computed(() => {
   );
   if (!h) return null;
   return {
+    id: String(h.id || `${h.start_date}_${h.end_date}_${h.message_ar || h.message_en || ''}`),
     message: isRtl.value ? (h.message_ar || h.message_en) : (h.message_en || h.message_ar),
     start_date: h.start_date,
     end_date: h.end_date,
@@ -610,6 +650,7 @@ const getClinicHoliday = (clinicId: string) => {
   );
   if (!h) return null;
   return {
+    id: String(h.id || `${h.start_date}_${h.end_date}_${h.message_ar || h.message_en || ''}`),
     message: isRtl.value ? (h.message_ar || h.message_en) : (h.message_en || h.message_ar),
     start_date: h.start_date,
     end_date: h.end_date,
@@ -632,6 +673,7 @@ const getDoctorHoliday = (doc: any) => {
       : null);
   if (!h) return null;
   return {
+    id: String(h.id || `${h.start_date}_${h.end_date}_${h.message_ar || h.message_en || ''}`),
     message: isRtl.value ? (h.message_ar || h.message_en) : (h.message_en || h.message_ar),
     start_date: h.start_date,
     end_date: h.end_date,
@@ -1097,6 +1139,39 @@ onMounted(() => {
     background: var(--unity-surface);
     border: 1px solid var(--unity-border);
 
+    &.is-compact {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.06);
+      border-color: rgba(245, 158, 11, 0.18);
+      margin-top: 8px;
+      margin-bottom: 0;
+
+      > i {
+        font-size: 0.9rem;
+      }
+
+      .holiday-banner-info {
+        align-items: flex-start;
+        gap: 2px;
+
+        strong {
+          font-size: 0.74rem;
+          font-weight: 600;
+          line-height: 1.35;
+        }
+
+        small {
+          font-size: 0.66rem;
+        }
+      }
+    }
+
     .holiday-icon-pill {
       width: 34px;
       height: 34px;
@@ -1156,6 +1231,56 @@ onMounted(() => {
       justify-content: center;
       font-size: 0.7rem;
       cursor: pointer;
+    }
+  }
+
+  .prescription-cta-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--unity-primary-light);
+    border: 1.5px solid var(--unity-primary-tint);
+    text-align: start;
+    cursor: pointer;
+    margin-bottom: 12px;
+
+    .cta-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--unity-primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .cta-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      strong {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: var(--unity-primary-dark, var(--unity-primary));
+      }
+
+      small {
+        font-size: 0.74rem;
+        color: var(--unity-text-muted);
+      }
+    }
+
+    .cta-arrow {
+      color: var(--unity-primary);
+      font-size: 0.85rem;
     }
   }
 }

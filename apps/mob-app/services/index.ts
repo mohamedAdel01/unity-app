@@ -399,6 +399,13 @@ export default {
     });
   },
 
+  async CREATE_PRESCRIPTION_REQUEST({ API, payload }: { API: any; payload: { image_url: string; preferred_date: string; preferred_time?: string; notes?: string } }) {
+    return await API('client/appointments/prescription', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
   // ==========================================
   // 7. ADMIN DOCTORS & SCHEDULES
   // ==========================================

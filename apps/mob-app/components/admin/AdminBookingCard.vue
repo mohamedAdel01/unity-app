@@ -134,8 +134,79 @@
           <span class="currency">{{ t('EGP') }}</span>
         </div>
       </div>
+
+      <!-- Prescription / Reschedule / Contact Quick Actions -->
+      <div
+        v-if="displayPhone || booking.prescription_image || (booking.status !== 'completed' && booking.status !== 'cancelled')"
+        class="expanded-actions-row"
+      >
+        <div v-if="displayPhone" class="actions-group">
+          <a
+            :href="'tel:' + displayPhone"
+            class="btn-expanded-action is-call"
+            :title="t('Call')"
+            :aria-label="t('Call')"
+            @click.stop
+          >
+            <i class="pi pi-phone"></i>
+          </a>
+          <a
+            :href="whatsappUrl(displayPhone)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-expanded-action is-whatsapp"
+            title="WhatsApp"
+            aria-label="WhatsApp"
+            @click.stop
+          >
+            <i class="pi pi-whatsapp"></i>
+          </a>
+        </div>
+        <div
+          v-if="booking.prescription_image || (booking.status !== 'completed' && booking.status !== 'cancelled')"
+          class="actions-group is-end"
+        >
+          <button
+            v-if="booking.prescription_image"
+            type="button"
+            class="btn-expanded-action is-rx"
+            :title="t('View Prescription')"
+            :aria-label="t('View Prescription')"
+            @click.stop="showRxLightbox = true"
+          >
+            <i class="pi pi-image"></i>
+          </button>
+          <button
+            v-if="booking.status !== 'completed' && booking.status !== 'cancelled'"
+            type="button"
+            class="btn-expanded-action is-edit"
+            :title="t('Modify Slot')"
+            :aria-label="t('Modify Slot')"
+            @click.stop="emit('reschedule', booking)"
+          >
+            <i class="pi pi-calendar-plus"></i>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
+
+  <!-- Prescription Lightbox -->
+  <Teleport to="body">
+    <div v-if="showRxLightbox && booking.prescription_image" class="rx-lightbox-backdrop" @click="showRxLightbox = false">
+      <div class="rx-lightbox-sheet" @click.stop>
+        <div class="rx-lightbox-header">
+          <h5>{{ t('View Prescription') }} — {{ booking.patient_name }}</h5>
+          <button type="button" class="rx-close-btn" @click="showRxLightbox = false">
+            <i class="pi pi-times"></i>
+          </button>
+        </div>
+        <div class="rx-lightbox-body">
+          <img :src="booking.prescription_image" alt="Prescription" />
+        </div>
+      </div>
+    </div>
+  </Teleport>
   </div>
 </template>
 
@@ -173,6 +244,7 @@ const toast = useAppToast();
 // 2. Data (refs, reactive state)
 const isExpanded = ref(props.initiallyExpanded);
 const hasCopiedPhone = ref(false);
+const showRxLightbox = ref(false);
 let copyTimeout: any = null;
 
 // 3. Computed (computed properties)
@@ -242,6 +314,14 @@ const doctorTitle = computed(() => {
 // 4. Methods (functions, handlers)
 const toggleExpand = () => {
   isExpanded.value = !isExpanded.value;
+};
+
+const whatsappUrl = (phone: string) => {
+  let digits = String(phone || '').replace(/[^\d]/g, '');
+  if (digits.startsWith('0')) {
+    digits = '20' + digits.slice(1);
+  }
+  return `https://wa.me/${digits}`;
 };
 
 const copyPhone = async (phone: string) => {
@@ -382,32 +462,33 @@ onUnmounted(() => {
       .floating-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        height: 30px;
-        padding: 0 12px;
+        gap: 5px;
+        height: 24px;
+        padding: 0 9px;
         border-radius: 9999px;
-        font-size: 0.76rem;
-        font-weight: 800;
+        font-size: 0.68rem;
+        font-weight: 600;
         line-height: 1;
         white-space: nowrap;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        box-shadow: none;
         transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 
         i {
-          font-size: 0.80rem;
+          font-size: 0.72rem;
+          opacity: 0.85;
         }
 
         .dot {
-          width: 7px;
-          height: 7px;
+          width: 6px;
+          height: 6px;
           border-radius: 50%;
           flex-shrink: 0;
         }
 
         .pill-chevron {
-          font-size: 0.68rem;
+          font-size: 0.64rem;
           margin-inline-start: 2px;
-          opacity: 0.75;
+          opacity: 0.65;
           transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
         }
 
@@ -463,49 +544,50 @@ onUnmounted(() => {
           }
         }
 
-        // 2. Booking Status Badges
+        // 2. Booking Status Badges (slightly larger for clarity)
         &.badge-status {
+          height: 28px;
+          padding: 0 12px;
+          font-size: 0.74rem;
+          font-weight: 700;
+
           &.status-pending {
-            background: #f5f3ff;
-            color: #7c3aed;
-            border: 1.5px solid #c4b5fd;
+            background: var(--unity-surface);
+            color: #6d28d9;
+            border: 1px solid rgba(124, 58, 237, 0.24);
 
             .dot {
               background: #7c3aed;
-              box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
             }
           }
 
           &.status-confirmed {
-            background: var(--unity-primary-light);
+            background: var(--unity-surface);
             color: var(--unity-primary);
-            border: 1.5px solid var(--unity-primary-muted);
+            border: 1px solid rgba(var(--unity-primary-rgb), 0.24);
 
             .dot {
               background: var(--unity-accent);
-              box-shadow: 0 0 0 2px rgba(var(--unity-accent-rgb), 0.2);
             }
           }
 
           &.status-completed {
-            background: #f0fdf4;
+            background: var(--unity-surface);
             color: #15803d;
-            border: 1.5px solid #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.26);
 
             .dot {
               background: #22c55e;
-              box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
             }
           }
 
           &.status-cancelled {
-            background: #fef2f2;
-            color: #dc2626;
-            border: 1.5px solid #fca5a5;
+            background: var(--unity-surface);
+            color: #b91c1c;
+            border: 1px solid rgba(239, 68, 68, 0.24);
 
             .dot {
               background: #ef4444;
-              box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
             }
           }
 
@@ -560,27 +642,27 @@ onUnmounted(() => {
         // 3. Payment Status Badges
         &.badge-payment {
           &.paid {
-            background: var(--unity-primary-light);
+            background: var(--unity-surface);
             color: var(--unity-primary);
-            border: 1.5px solid var(--unity-primary-muted);
+            border: 1px solid rgba(var(--unity-primary-rgb), 0.22);
           }
 
           &.pending {
-            background: #fff7ed;
-            color: #c2410c;
-            border: 1.5px solid #fdba74;
+            background: var(--unity-surface);
+            color: var(--unity-text-muted);
+            border: 1px solid rgba(217, 119, 6, 0.24);
           }
 
           &.refunded {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1.5px solid #93c5fd;
+            background: var(--unity-surface);
+            color: #0369a1;
+            border: 1px solid rgba(2, 132, 199, 0.22);
           }
 
           &.failed {
-            background: #fef2f2;
+            background: var(--unity-surface);
             color: #b91c1c;
-            border: 1.5px solid #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.22);
           }
 
           :global([data-theme='dark']) &,
@@ -768,6 +850,40 @@ onUnmounted(() => {
                   background: rgba(var(--unity-accent-rgb), 0.16);
                   color: var(--unity-accent-light);
                   border-color: rgba(var(--unity-accent-rgb), 0.35);
+                }
+              }
+            }
+
+            .phone-action-btn {
+              width: 22px;
+              height: 22px;
+              border-radius: 6px;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              text-decoration: none;
+              font-size: 0.70rem;
+              transition: all 0.2s ease;
+
+              &.is-call {
+                background: rgba(var(--unity-primary-rgb), 0.1);
+                border: 1px solid rgba(var(--unity-primary-rgb), 0.22);
+                color: var(--unity-primary);
+
+                &:hover {
+                  background: var(--unity-primary);
+                  color: #ffffff;
+                }
+              }
+
+              &.is-whatsapp {
+                background: rgba(22, 163, 74, 0.1);
+                border: 1px solid rgba(22, 163, 74, 0.24);
+                color: #16a34a;
+
+                &:hover {
+                  background: #16a34a;
+                  color: #ffffff;
                 }
               }
             }
@@ -1059,6 +1175,158 @@ onUnmounted(() => {
         font-size: 1rem;
       }
     }
+  }
+}
+
+.expanded-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &.is-end {
+    margin-inline-start: auto;
+  }
+}
+
+.btn-expanded-action {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 11px;
+  font-size: 0.96rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+
+  &.is-call {
+    background: rgba(var(--unity-primary-rgb), 0.08);
+    color: var(--unity-primary);
+    border-color: rgba(var(--unity-primary-rgb), 0.22);
+
+    :global([data-theme='dark']) &,
+    :global(html.dark) & {
+      background: rgba(var(--unity-accent-rgb), 0.14);
+      color: var(--unity-accent-light);
+      border-color: rgba(var(--unity-accent-rgb), 0.28);
+    }
+  }
+
+  &.is-whatsapp {
+    background: rgba(22, 163, 74, 0.09);
+    color: #16a34a;
+    border-color: rgba(22, 163, 74, 0.24);
+
+    :global([data-theme='dark']) &,
+    :global(html.dark) & {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.28);
+    }
+  }
+
+  &.is-rx {
+    background: rgba(124, 58, 237, 0.08);
+    color: #6d28d9;
+    border-color: rgba(124, 58, 237, 0.22);
+
+    :global([data-theme='dark']) &,
+    :global(html.dark) & {
+      background: rgba(167, 139, 250, 0.14);
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.28);
+    }
+  }
+
+  &.is-edit {
+    background: rgba(var(--unity-primary-rgb), 0.08);
+    color: var(--unity-primary);
+    border-color: rgba(var(--unity-primary-rgb), 0.22);
+
+    :global([data-theme='dark']) &,
+    :global(html.dark) & {
+      background: rgba(var(--unity-accent-rgb), 0.14);
+      color: var(--unity-accent-light);
+      border-color: rgba(var(--unity-accent-rgb), 0.28);
+    }
+  }
+}
+
+.rx-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.rx-lightbox-sheet {
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  background: var(--unity-surface);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.rx-lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--unity-border);
+
+  h5 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--unity-text-main);
+  }
+
+  .rx-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--unity-border);
+    background: var(--unity-bg);
+    color: var(--unity-text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+}
+
+.rx-lightbox-body {
+  padding: 12px;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    max-height: 68vh;
+    object-fit: contain;
+    border-radius: 12px;
   }
 }
 </style>

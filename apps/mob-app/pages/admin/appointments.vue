@@ -228,12 +228,18 @@ const ADMIN_APPOINTMENTS = async (page = 1) => {
         time_badge: a.start_time,
         date: a.date,
         is_today: isToday,
-        clinic_name: isAr
-          ? (a.examination?.name_ar || a.doctor?.clinic?.name_ar || a.clinic?.name_ar || a.clinic?.name || '')
-          : (a.examination?.name_en || a.doctor?.clinic?.name_en || a.clinic?.name_en || a.clinic?.name || ''),
+        clinic_name: a.is_prescription_request && !a.examination
+          ? t('Lab Tests (Prescription)')
+          : (isAr
+              ? (a.examination?.name_ar || a.doctor?.clinic?.name_ar || a.clinic?.name_ar || a.clinic?.name || '')
+              : (a.examination?.name_en || a.doctor?.clinic?.name_en || a.clinic?.name_en || a.clinic?.name || '')),
         doctor_name: isAr ? (a.doctor?.name_ar || a.doctor?.name_en || '') : (a.doctor?.name_en || a.doctor?.name_ar || ''),
-        examination_name: isAr ? (a.examination?.name_ar || a.examination?.name_en || '') : (a.examination?.name_en || a.examination?.name_ar || ''),
-        is_examination: Boolean(a.examination_id || a.examination),
+        examination_name: a.is_prescription_request && !a.examination
+          ? t('Lab Tests (Prescription)')
+          : (isAr ? (a.examination?.name_ar || a.examination?.name_en || '') : (a.examination?.name_en || a.examination?.name_ar || '')),
+        is_examination: Boolean(a.examination_id || a.examination || a.is_prescription_request),
+        is_prescription_request: Boolean(a.is_prescription_request),
+        prescription_image: a.prescription_image || null,
         time: a.start_time,
         status: a.status || 'pending',
         invoice_id: a.invoice?.id || null,
@@ -295,19 +301,31 @@ const onBookingRescheduled = async (payload: any) => {
       toast.error(t('Cannot reschedule appointment after attendance and completion'));
       return;
     }
-    target.doctor_name = payload.doctor_name;
+    if (payload.doctor_name) target.doctor_name = payload.doctor_name;
+    target.date = payload.date;
     target.time = `${payload.time}`;
+    target.time_badge = `${payload.time}`;
+    if (payload.price !== undefined && payload.price !== null && payload.price !== '') {
+      target.price = Number(payload.price);
+    }
+    if (target.status === 'pending') {
+      target.status = 'confirmed';
+    }
   }
 
   try {
+    const reqPayload: any = {
+      id: payload.bookingId,
+      status: target?.status === 'pending' ? 'confirmed' : target?.status,
+      date: payload.date,
+      start_time: payload.time,
+    };
+    if (payload.price !== undefined && payload.price !== null && payload.price !== '') {
+      reqPayload.price = Number(payload.price);
+    }
     await api.apiRequest({
       service: 'ADMIN_UPDATE_APPOINTMENT_STATUS',
-      payload: {
-        id: payload.bookingId,
-        status: target?.status === 'pending' ? 'confirmed' : target?.status,
-        date: payload.date,
-        start_time: payload.time,
-      },
+      payload: reqPayload,
     });
     ADMIN_BILLING_STATS();
   } catch (err) {}

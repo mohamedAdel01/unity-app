@@ -17,15 +17,20 @@
 
       <form class="reschedule-form" @submit.prevent="saveNewSlot">
         <div class="form-body">
-          <!-- Clinic & Doctor -->
-        <div class="form-group">
+          <!-- Clinic & Doctor / Service -->
+        <div v-if="booking.doctor_name" class="form-group">
           <label>{{ t('Clinic') }}</label>
           <input :value="resolveI18n(booking?.clinic_name)" type="text" disabled />
         </div>
 
-        <div class="form-group">
+        <div v-if="booking.doctor_name" class="form-group">
           <label>{{ t('Doctor') }}</label>
           <input :value="resolveI18n(booking?.doctor_name)" type="text" disabled />
+        </div>
+
+        <div v-else class="form-group">
+          <label>{{ t('Service') }}</label>
+          <input :value="resolveI18n(booking?.examination_name || booking?.clinic_name || t('Lab Tests (Prescription)'))" type="text" disabled />
         </div>
 
         <!-- Date & Time Slot -->
@@ -38,6 +43,11 @@
             <label>{{ t('New Time Slot') }}</label>
             <AppTimePicker v-model="form.time" :title="t('New Time Slot')" />
           </div>
+        </div>
+
+        <div v-if="booking.is_prescription_request" class="form-group">
+          <label>{{ t('Price (EGP)') }}</label>
+          <input v-model="form.price" type="number" min="0" step="0.01" placeholder="0" />
         </div>
 
         </div>
@@ -76,6 +86,7 @@ const form = ref({
   doctor_name: 'د. فهد السالم',
   date: new Date().toISOString().split('T')[0],
   time: '11:00',
+  price: '' as string | number,
 });
 
 // 3. Computed (computed properties)
@@ -95,6 +106,7 @@ const saveNewSlot = () => {
     doctor_name: form.value.doctor_name,
     date: form.value.date,
     time: form.value.time,
+    price: form.value.price,
   });
   close();
 };
@@ -102,8 +114,10 @@ const saveNewSlot = () => {
 // 5. Watches (watch, watchEffect)
 watch(() => props.booking, (bk) => {
   if (bk) {
-    form.value.doctor_name = bk.doctor_name || 'د. فهد السالم';
-    form.value.time = bk.time ? bk.time.replace(/[^0-9:]/g, '') : '11:00';
+    form.value.doctor_name = bk.doctor_name || '';
+    form.value.date = bk.date ? String(bk.date).split('T')[0] : new Date().toISOString().split('T')[0];
+    form.value.time = bk.time ? bk.time.replace(/[^0-9:]/g, '') : '09:00';
+    form.value.price = bk.price !== undefined && bk.price !== null ? bk.price : '';
   }
 }, { immediate: true });
 

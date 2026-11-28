@@ -102,15 +102,49 @@
             <i class="pi pi-calendar"></i>
             <span>{{ formatDate(apt.date) }}</span>
           </div>
-          <div class="dt-divider"></div>
-          <div class="dt-item">
-            <i class="pi pi-clock"></i>
-            <span>{{ formatSlotRange(apt.start_time, apt.end_time) }}</span>
-          </div>
+          <template v-if="apt.start_time">
+            <div class="dt-divider"></div>
+            <div class="dt-item">
+              <i class="pi pi-clock"></i>
+              <span>{{ formatSlotRange(apt.start_time, apt.end_time) }}</span>
+            </div>
+          </template>
         </div>
 
         <!-- Actions -->
-        <div class="card-actions-row" :class="{ 'is-pending-row': apt.status === 'pending' }">
+        <div v-if="apt.is_prescription_request" class="card-actions-row is-prescription-row">
+          <div class="confirmed-status-pill full-width" :class="{ 'is-pending-hint': apt.status === 'pending' }">
+            <i :class="apt.status === 'pending' ? 'pi pi-clock' : 'pi pi-check-circle'"></i>
+            <span>
+              {{ apt.status === 'pending' ? t('Our team will contact you soon to confirm tests and prices') : t('Prescription request confirmed') }}
+            </span>
+          </div>
+          <div v-if="apt.prescription_image || apt.status === 'pending'" class="pending-icon-group is-rx-actions">
+            <button
+              v-if="apt.prescription_image"
+              type="button"
+              class="btn-icon btn-reschedule"
+              :title="t('View Prescription')"
+              :aria-label="t('View Prescription')"
+              @click="previewRxImage = apt.prescription_image"
+            >
+              <i class="pi pi-image"></i>
+            </button>
+            <button
+              v-if="apt.status === 'pending'"
+              type="button"
+              class="btn-icon btn-cancel"
+              :disabled="cancellingId === apt.id"
+              :title="t('Cancel Appointment')"
+              :aria-label="t('Cancel Appointment')"
+              @click="promptCancelApt(apt)"
+            >
+              <i v-if="cancellingId === apt.id" class="pi pi-spin pi-spinner"></i>
+              <i v-else class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+        <div v-else class="card-actions-row" :class="{ 'is-pending-row': apt.status === 'pending' }">
           <!-- Pending appointments: Patient can Cancel OR Modify Slot before clinic approval -->
           <template v-if="apt.status === 'pending'">
             <div class="pending-icon-group">
@@ -220,6 +254,23 @@
         </div>
       </div>
     </AppConfirmModal>
+
+    <!-- Prescription Image Preview Lightbox -->
+    <Teleport to="body">
+      <div v-if="previewRxImage" class="rx-lightbox-backdrop" @click="previewRxImage = null">
+        <div class="rx-lightbox-sheet" @click.stop>
+          <div class="rx-lightbox-header">
+            <h5>{{ t('View Prescription') }}</h5>
+            <button type="button" class="rx-close-btn" @click="previewRxImage = null">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+          <div class="rx-lightbox-body">
+            <img :src="previewRxImage" alt="Prescription" />
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -271,6 +322,8 @@ const cancellingId = ref<string | null>(null);
 const showCancelModal = ref(false);
 
 const selectedAptToCancel = ref<any | null>(null);
+
+const previewRxImage = ref<string | null>(null);
 
 // 3. Computed (computed properties)
 const activeAppointments = computed(() => {
@@ -666,85 +719,100 @@ onMounted(() => {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      height: 24px;
-      padding: 0 10px;
+      height: 22px;
+      padding: 0 8px;
       border-radius: 9999px;
-      font-size: 0.70rem;
-      font-weight: 800;
+      font-size: 0.66rem;
+      font-weight: 600;
       line-height: 1;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      box-shadow: none;
       transition: all 0.2s ease;
 
       i {
-        font-size: 0.72rem;
+        font-size: 0.68rem;
+        opacity: 0.8;
       }
 
       .dot {
-        width: 6px;
-        height: 6px;
+        width: 5px;
+        height: 5px;
         border-radius: 50%;
       }
 
       &.pill-consult {
-        background: var(--unity-primary-light);
-        color: var(--unity-primary);
-        border: 1px solid var(--unity-primary-border);
+        background: var(--unity-surface);
+        color: var(--unity-text-muted);
+        border: 1px solid var(--unity-border);
       }
 
       &.pill-exam {
-        background: #f0f9ff;
-        color: #0284c7;
-        border: 1px solid #bae6fd;
+        background: var(--unity-surface);
+        color: #0369a1;
+        border: 1px solid rgba(2, 132, 199, 0.2);
       }
 
       &.pill-offer {
-        background: #fff7ed;
-        color: #ea580c;
-        border: 1px solid #fed7aa;
+        background: var(--unity-surface);
+        color: #b45309;
+        border: 1px solid rgba(217, 119, 6, 0.22);
       }
 
       &.status-badge {
         &.status-confirmed {
-          background: var(--unity-primary-light);
+          background: var(--unity-surface);
           color: var(--unity-primary);
-          border: 1px solid var(--unity-primary-border);
+          border: 1px solid rgba(var(--unity-primary-rgb), 0.22);
           .dot { background: var(--unity-accent); }
         }
 
         &.status-completed {
-          background: #f0fdf4;
+          background: var(--unity-surface);
           color: #15803d;
-          border: 1px solid #bbf7d0;
+          border: 1px solid rgba(34, 197, 94, 0.24);
           .dot { background: #22c55e; }
         }
 
         &.status-cancelled {
-          background: #fef2f2;
-          color: #dc2626;
-          border: 1px solid #fecaca;
+          background: var(--unity-surface);
+          color: #b91c1c;
+          border: 1px solid rgba(239, 68, 68, 0.22);
           .dot { background: #ef4444; }
         }
 
         &.status-pending {
-          background: #f5f3ff;
-          color: #7c3aed;
-          border: 1px solid #ddd6fe;
+          background: var(--unity-surface);
+          color: #6d28d9;
+          border: 1px solid rgba(124, 58, 237, 0.22);
           .dot { background: #7c3aed; }
         }
       }
 
       &.payment-tag {
+        &.paid,
         &.is-paid {
-          background: var(--unity-primary-light);
+          background: var(--unity-surface);
           color: var(--unity-primary);
-          border: 1px solid var(--unity-primary-border);
+          border: 1px solid rgba(var(--unity-primary-rgb), 0.22);
         }
 
+        &.pending,
         &.is-unpaid {
-          background: #fff7ed;
-          color: #c2410c;
-          border: 1px solid #fed7aa;
+          background: var(--unity-surface);
+          color: var(--unity-text-muted);
+          border: 1px solid rgba(217, 119, 6, 0.22);
+        }
+
+        &.refunded {
+          background: var(--unity-surface);
+          color: #0369a1;
+          border: 1px solid rgba(2, 132, 199, 0.22);
+        }
+
+        &.failed {
+          background: var(--unity-surface);
+          color: #b91c1c;
+          border: 1px solid rgba(239, 68, 68, 0.22);
         }
       }
 
@@ -799,10 +867,30 @@ onMounted(() => {
         }
 
         &.payment-tag {
+          &.paid,
           &.is-paid {
             background: rgba(var(--unity-accent-rgb), 0.16);
             color: var(--unity-accent-light);
             border-color: rgba(var(--unity-accent-rgb), 0.35);
+          }
+
+          &.pending,
+          &.is-unpaid {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.35);
+          }
+
+          &.refunded {
+            background: rgba(2, 132, 199, 0.16);
+            color: #38bdf8;
+            border-color: rgba(2, 132, 199, 0.35);
+          }
+
+          &.failed {
+            background: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.35);
           }
 
           &.is-unpaid {
@@ -899,40 +987,41 @@ onMounted(() => {
   }
 
   .datetime-banner {
-    background: var(--unity-bg);
-    border-radius: 12px;
-    padding: 8px 12px;
+    background: transparent;
+    border-radius: 0;
+    padding: 8px 0 0;
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-    border: 1px solid var(--unity-border-light);
+    gap: 10px;
+    margin-bottom: 12px;
+    border: none;
+    border-top: 1px dashed var(--unity-border-light);
 
     :global([data-theme='dark']) &,
     :global(html.dark) & {
-      background: #090d16;
-      border-color: #1f2937;
+      background: transparent;
+      border-top-color: #1f2937;
     }
 
     .dt-item {
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--unity-text-main);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--unity-text-muted);
       white-space: nowrap;
 
       i {
-        color: var(--unity-primary);
-        font-size: 0.8rem;
+        color: var(--unity-text-dim);
+        font-size: 0.74rem;
       }
     }
 
     .dt-divider {
       width: 1px;
-      height: 14px;
-      background: var(--unity-border);
+      height: 12px;
+      background: var(--unity-border-light);
       flex-shrink: 0;
     }
   }
@@ -1045,23 +1134,63 @@ onMounted(() => {
       }
     }
 
+    &.is-prescription-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+
+      .is-rx-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
     .confirmed-status-pill {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 12px;
       background: var(--unity-primary-light);
       color: var(--unity-primary);
       border: 1px solid var(--unity-primary-border);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
+      text-align: center;
+      line-height: 1.45;
+
+      &.full-width {
+        width: 100%;
+      }
 
       i {
         font-size: 0.9rem;
         color: var(--unity-accent);
+        flex-shrink: 0;
+      }
+
+      &.is-pending-hint {
+        background: rgba(124, 58, 237, 0.06);
+        color: #6d28d9;
+        border-color: rgba(124, 58, 237, 0.18);
+
+        i {
+          color: #7c3aed;
+        }
+
+        :global([data-theme='dark']) &,
+        :global(html.dark) & {
+          background: rgba(167, 139, 250, 0.12);
+          color: #c4b5fd;
+          border-color: rgba(167, 139, 250, 0.25);
+
+          i {
+            color: #a78bfa;
+          }
+        }
       }
 
       :global([data-theme='dark']) &,
@@ -1258,15 +1387,82 @@ onMounted(() => {
 }
 
 .pill-online {
-  background: #f0fdf4 !important;
+  background: var(--unity-surface) !important;
   color: #15803d !important;
-  border-color: #bbf7d0 !important;
+  border: 1px solid rgba(34, 197, 94, 0.24) !important;
 
   :global([data-theme='dark']) &,
   :global(html.dark) & {
     background: rgba(34, 197, 94, 0.16) !important;
     color: #4ade80 !important;
     border-color: rgba(34, 197, 94, 0.35) !important;
+  }
+}
+
+.rx-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.rx-lightbox-sheet {
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  background: var(--unity-surface);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.rx-lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--unity-border);
+
+  h5 {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--unity-text-main);
+  }
+
+  .rx-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--unity-border);
+    background: var(--unity-bg);
+    color: var(--unity-text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+}
+
+.rx-lightbox-body {
+  padding: 12px;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    max-height: 68vh;
+    object-fit: contain;
+    border-radius: 12px;
   }
 }
 </style>
