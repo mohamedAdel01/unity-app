@@ -149,7 +149,7 @@ const selectedDay = ref(15);
 // 3. Computed (computed properties)
 const monthNames = computed(() => monthNamesAr);
 
-const weekDayHeaders = computed(() => ['أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت']);
+const weekDayHeaders = computed(() => ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']);
 
 // Year options: descending from maxYear to minYear
 const yearOptions = computed(() => {
@@ -299,30 +299,26 @@ watch(() => props.modelValue, (newVal) => {
   -webkit-backdrop-filter: blur(4px);
   z-index: 9999999;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-
-  @media (min-width: 520px) {
-    align-items: center;
-    padding: 20px;
-  }
+  padding: 16px;
 }
 
 // Sheet Card
 .date-picker-sheet {
   width: 100%;
-  max-width: 440px;
-  background: #ffffff;
-  border-radius: 28px 28px 0 0;
-  padding: 20px 20px 28px;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+  max-width: 360px;
+  background: var(--unity-surface, #ffffff);
+  border-radius: 22px;
+  padding: 14px 16px 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
   animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
   @media (min-width: 520px) {
-    border-radius: 26px;
+    border-radius: 22px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
   }
 
@@ -330,8 +326,8 @@ watch(() => props.modelValue, (newVal) => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--unity-border-light, #f1f5f9);
 
     .title-wrap {
       display: flex;
@@ -424,40 +420,41 @@ watch(() => props.modelValue, (newVal) => {
   }
 
   .calendar-grid-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 20px;
-    padding: 14px 10px;
+    background: var(--unity-bg, #f8fafc);
+    border: 1px solid var(--unity-border, #e2e8f0);
+    border-radius: 16px;
+    padding: 10px 8px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 
     .weekdays-row {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
       padding-bottom: 6px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--unity-border, #e2e8f0);
 
       .weekday-name {
-        font-size: 0.72rem;
+        font-size: 0.64rem;
         font-weight: 700;
-        color: #64748b;
+        color: var(--unity-text-dim, #64748b);
+        white-space: nowrap;
       }
     }
 
     .days-matrix {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
+      gap: 2px;
 
       .day-cell {
-        aspect-ratio: 1;
+        height: 34px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 12px;
-        font-size: 0.86rem;
+        border-radius: 10px;
+        font-size: 0.82rem;
         font-weight: 600;
 
         &.is-blank {
@@ -501,7 +498,7 @@ watch(() => props.modelValue, (newVal) => {
     .confirm-btn {
       width: 100%;
       flex: 1;
-      height: 48px;
+      height: 44px;
       border-radius: 14px;
       font-size: 0.92rem;
       font-weight: 700;
