@@ -1,5 +1,24 @@
 <template>
   <div class="catalog-container">
+    <!-- Hospital-Wide Holiday Banner -->
+    <div v-if="hospitalHolidayBanner && !isHolidayBannerDismissed" class="holiday-inline-banner">
+      <div class="holiday-icon-pill">
+        <i class="pi pi-info-circle"></i>
+      </div>
+      <div class="holiday-banner-info">
+        <strong>{{ hospitalHolidayBanner.message }}</strong>
+        <small dir="ltr">{{ hospitalHolidayBanner.start_date }} → {{ hospitalHolidayBanner.end_date }}</small>
+      </div>
+      <button
+        type="button"
+        class="holiday-close-btn"
+        :aria-label="t('Close')"
+        @click="isHolidayBannerDismissed = true"
+      >
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
     <!-- Search Bar -->
     <div class="search-box">
       <i class="pi pi-search"></i>
@@ -197,6 +216,14 @@
               </div>
             </div>
 
+            <div v-if="getClinicHoliday(clinic.id)" class="holiday-inline-banner">
+              <i class="pi pi-calendar-times"></i>
+              <div class="holiday-banner-info">
+                <strong>{{ getClinicHoliday(clinic.id)?.message }}</strong>
+                <small dir="ltr">{{ getClinicHoliday(clinic.id)?.start_date }} → {{ getClinicHoliday(clinic.id)?.end_date }}</small>
+              </div>
+            </div>
+
             <div class="card-footer">
               <span class="capacity-text">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="stethoscope-icon">
@@ -308,6 +335,14 @@
                 </div>
               </div>
 
+              <div v-if="getDoctorHoliday(doc)" class="holiday-inline-banner">
+                <i class="pi pi-calendar-times"></i>
+                <div class="holiday-banner-info">
+                  <strong>{{ getDoctorHoliday(doc)?.message }}</strong>
+                  <small dir="ltr">{{ getDoctorHoliday(doc)?.start_date }} → {{ getDoctorHoliday(doc)?.end_date }}</small>
+                </div>
+              </div>
+
               <div class="doc-card-footer">
                 <div class="doc-availability" :class="{ 'not-today': !doc.isAvailableToday }">
                   <i :class="doc.isAvailableToday ? 'pi pi-calendar-plus' : 'pi pi-calendar'"></i>
@@ -385,6 +420,8 @@ const totalDoctorsCount = ref(0);
 const isDoctorPreviewOpen = ref(false);
 const selectedDoctorForPreview = ref<any>(null);
 const failedAvatars = ref(new Set<string | number>());
+const activeHolidays = ref<any[]>([]);
+const isHolidayBannerDismissed = ref(false);
 
 // 3. Computed (computed properties)
 const config = useRuntimeConfig();
@@ -551,6 +588,56 @@ const filteredDoctors = computed(() => {
 });
 
 // 4. Methods (functions, handlers)
+const hospitalHolidayBanner = computed(() => {
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const h = activeHolidays.value.find(
+    (item: any) => item.scope === 'hospital' && todayStr >= item.start_date && todayStr <= item.end_date
+  );
+  if (!h) return null;
+  return {
+    message: isRtl.value ? (h.message_ar || h.message_en) : (h.message_en || h.message_ar),
+    start_date: h.start_date,
+    end_date: h.end_date,
+  };
+});
+
+const getClinicHoliday = (clinicId: string) => {
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const h = activeHolidays.value.find(
+    (item: any) => item.scope === 'clinic' && item.clinic_id === clinicId && todayStr >= item.start_date && todayStr <= item.end_date
+  );
+  if (!h) return null;
+  return {
+    message: isRtl.value ? (h.message_ar || h.message_en) : (h.message_en || h.message_ar),
+    start_date: h.start_date,
+    end_date: h.end_date,
+  };
+};
+
+const getDoctorHoliday = (doc: any) => {
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const docId = doc?.id;
+  const clinicId = doc?.clinic_id || doc?.clinic?.id;
+  const h =
+    activeHolidays.value.find(
+      (item: any) => item.scope === 'doctor' && item.doctor_id === docId && todayStr >= item.start_date && todayStr <= item.end_date
+    ) ||
+    (clinicId
+      ? activeHolidays.value.find(
+          (item: any) => item.scope === 'clinic' && item.clinic_id === clinicId && todayStr >= item.start_date && todayStr <= item.end_date
+        )
+      : null);
+  if (!h) return null;
+  return {
+    message: isRtl.value ? (h.message_ar || h.message_en) : (h.message_en || h.message_ar),
+    start_date: h.start_date,
+    end_date: h.end_date,
+  };
+};
+
 const selectConsultationType = (type: string) => {
   selectedConsultationType.value = type;
   router.replace({ query: { ...route.query, type: type === 'all' ? undefined : type } });
@@ -964,7 +1051,17 @@ watch(searchQuery, () => {
 });
 
 // 6. Hooks (onMounted, onUnmounted, etc.)
+const CLIENT_ACTIVE_HOLIDAYS = async () => {
+  try {
+    const res = await api.apiRequest({ service: 'CLIENT_ACTIVE_HOLIDAYS' });
+    if (res?.status && Array.isArray(res.data)) {
+      activeHolidays.value = res.data;
+    }
+  } catch (_) {}
+};
+
 onMounted(() => {
+  CLIENT_ACTIVE_HOLIDAYS();
   if (activeTab.value === 'doctors') {
     CLINICS();
     if (selectedClinicId.value) {
@@ -986,6 +1083,81 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  .holiday-inline-banner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    padding: 12px 32px;
+    border-radius: 14px;
+    background: var(--unity-surface);
+    border: 1px solid var(--unity-border);
+
+    .holiday-icon-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      color: #d97706;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-bottom: 4px;
+
+      i {
+        font-size: 1rem;
+      }
+    }
+
+    > i {
+      font-size: 1rem;
+      color: #d97706;
+      flex-shrink: 0;
+    }
+
+    .holiday-banner-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+
+      strong {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--unity-text-main);
+        line-height: 1.4;
+      }
+
+      small {
+        font-size: 0.7rem;
+        color: var(--unity-text-dim);
+        font-weight: 600;
+      }
+    }
+
+    .holiday-close-btn {
+      position: absolute;
+      top: 8px;
+      inset-inline-end: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: var(--unity-bg);
+      color: var(--unity-text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+  }
 }
 
 .search-box {

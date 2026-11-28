@@ -109,14 +109,22 @@
               </div>
 
               <!-- Date Picker Chips & Full Calendar Mode -->
-              <div v-if="activeHolidayBanner" class="holiday-notice-banner">
+              <div v-if="activeHolidayBanner && !isHolidayBannerDismissed" class="holiday-notice-banner">
                 <div class="holiday-banner-icon">
-                  <i class="pi pi-calendar-times"></i>
+                  <i class="pi pi-info-circle"></i>
                 </div>
                 <div class="holiday-banner-text">
                   <strong>{{ activeHolidayBanner.message }}</strong>
                   <small dir="ltr">{{ activeHolidayBanner.start_date }} → {{ activeHolidayBanner.end_date }}</small>
                 </div>
+                <button
+                  type="button"
+                  class="holiday-close-btn"
+                  :aria-label="t('Close')"
+                  @click="isHolidayBannerDismissed = true"
+                >
+                  <i class="pi pi-times"></i>
+                </button>
               </div>
 
               <div class="date-selection-box">
@@ -598,6 +606,7 @@ const MIN_ADVANCE_MINUTES = 120;
 const liveNow = ref(new Date());
 let liveClockTimer: ReturnType<typeof setInterval> | null = null;
 const activeHolidays = ref<any[]>([]);
+const isHolidayBannerDismissed = ref(false);
 
 const detailedDoctor = ref<any>(null);
 
@@ -1433,6 +1442,7 @@ watch(
   async ([isOpen]) => {
     if (isOpen) {
       liveNow.value = new Date();
+      isHolidayBannerDismissed.value = false;
       avatarLoadError.value = false;
       currentStep.value = 1;
       confirmedAppointment.value = null;
@@ -1500,43 +1510,68 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .holiday-notice-banner {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 12px 32px;
   border-radius: 14px;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: var(--unity-surface);
+  border: 1px solid var(--unity-border);
   color: var(--unity-text-main);
 
   .holiday-banner-icon {
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: rgba(239, 68, 68, 0.14);
-    color: #ef4444;
+    background: rgba(245, 158, 11, 0.12);
+    color: #d97706;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    margin-bottom: 4px;
   }
 
   .holiday-banner-text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
 
     strong {
       font-size: 0.82rem;
-      font-weight: 800;
-      color: #dc2626;
+      font-weight: 700;
+      color: var(--unity-text-main);
+      line-height: 1.4;
     }
 
     small {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--unity-text-dim);
       font-weight: 600;
     }
+  }
+
+  .holiday-close-btn {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: var(--unity-bg);
+    color: var(--unity-text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    cursor: pointer;
   }
 }
 

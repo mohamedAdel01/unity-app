@@ -394,7 +394,7 @@ export default {
   },
 
   async CLIENT_ACTIVE_HOLIDAYS({ API }: { API: any }) {
-    return await API('holidays/active', {
+    return await API('client/holidays/active', {
       method: 'GET',
     });
   },
