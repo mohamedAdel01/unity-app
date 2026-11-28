@@ -41,31 +41,6 @@
           />
         </div>
 
-        <!-- User Role (Admin only - assign to Receptionist or Patient only) -->
-        <div v-if="isAdmin" class="form-group">
-          <label>{{ t('User Role') }}</label>
-          <div class="role-selector-pills">
-            <button 
-              type="button" 
-              class="role-pill" 
-              :class="{ active: form.role === 'patient' }"
-              @click="form.role = 'patient'"
-            >
-              <i class="pi pi-user"></i>
-              <span>{{ t('Patient') }}</span>
-            </button>
-            <button 
-              type="button" 
-              class="role-pill" 
-              :class="{ active: form.role === 'receptionist' }"
-              @click="form.role = 'receptionist'"
-            >
-              <i class="pi pi-id-card"></i>
-              <span>{{ t('Receptionist') }}</span>
-            </button>
-          </div>
-        </div>
-
         </div>
 
         <!-- Submit Button -->
@@ -127,7 +102,6 @@ const isPhoneValid = ref(false);
 const form = ref({
   name: '',
   phone: '',
-  role: 'patient' as 'patient' | 'receptionist',
 });
 
 // 3. Computed (computed properties)
@@ -143,7 +117,6 @@ const isFormValid = computed(() => {
 const close = () => {
   form.value.name = '';
   form.value.phone = '';
-  form.value.role = 'patient';
   emit('close');
 };
 
@@ -155,9 +128,6 @@ const handleSubmit = async () => {
       name: form.value.name.trim(),
       phone: form.value.phone.trim(),
     };
-    if (isAdmin.value) {
-      payload.role = form.value.role;
-    }
 
     const res = await api.apiRequest({
       service: props.patient?.id ? 'ADMIN_UPDATE_PATIENT' : 'ADMIN_CREATE_PATIENT',
@@ -189,14 +159,12 @@ watch(
       form.value = {
         name: val.name || '',
         phone: val.phone || '',
-        role: val.role === 'receptionist' ? 'receptionist' : 'patient',
       };
       isPhoneValid.value = true;
     } else {
       form.value = {
         name: '',
         phone: '',
-        role: 'patient',
       };
       isPhoneValid.value = false;
     }

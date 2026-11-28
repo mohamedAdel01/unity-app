@@ -15,7 +15,6 @@
       @view-file="onViewMedicalFile"
       @book="onBookAppointment"
       @edit="onEditPatient"
-      @change-role="onChangeRole"
       @load-more="loadMorePatients"
       @reset="resetFilters"
     />
@@ -43,18 +42,6 @@
       :patient="selectedPatientForBooking"
       @close="isBookAppointmentModalOpen = false"
       @booked="ADMIN_PATIENTS"
-    />
-
-    <!-- Modal: Confirm Role Assignment (Admin only: Receptionist <-> Patient) -->
-    <AppConfirmModal
-      v-model="isRoleConfirmModalOpen"
-      :title="selectedPatientForRole?.role === 'receptionist' ? t('Change role to Patient') : t('Assign as Receptionist')"
-      :message="selectedPatientForRole?.role === 'receptionist' ? t('Are you sure you want to revert this user to Patient?') : t('Are you sure you want to assign this user as Receptionist?')"
-      :type="selectedPatientForRole?.role === 'receptionist' ? 'warning' : 'info'"
-      :confirm-text="selectedPatientForRole?.role === 'receptionist' ? t('Revert to Patient') : t('Assign as Receptionist')"
-      :cancel-text="t('Cancel')"
-      :loading="roleChangeLoading"
-      @confirm="handleConfirmRoleChange"
     />
 
     <!-- Generous bottom clearance spacer ensuring content completely clears floating navbar -->
@@ -236,34 +223,6 @@ const onBookAppointment = (patient: any) => {
 const onEditPatient = (patient: any) => {
   selectedPatientToEdit.value = patient;
   isPatientModalOpen.value = true;
-};
-
-const onChangeRole = (patient: any) => {
-  selectedPatientForRole.value = patient;
-  isRoleConfirmModalOpen.value = true;
-};
-
-const handleConfirmRoleChange = async () => {
-  if (!selectedPatientForRole.value) return;
-  roleChangeLoading.value = true;
-  try {
-    const targetRole = selectedPatientForRole.value.role === 'receptionist' ? 'patient' : 'receptionist';
-    await api.apiRequest({
-      service: 'ADMIN_CHANGE_USER_ROLE',
-      payload: {
-        id: selectedPatientForRole.value.id,
-        role: targetRole,
-      },
-    });
-    toast.success(t('Role updated successfully!'));
-    isRoleConfirmModalOpen.value = false;
-    selectedPatientForRole.value = null;
-    ADMIN_PATIENTS();
-  } catch (err: any) {
-    toast.error(err?.message || t('Failed to update role'));
-  } finally {
-    roleChangeLoading.value = false;
-  }
 };
 
 // 5. Watches (watch, watchEffect)

@@ -336,6 +336,28 @@ export default {
   },
 
   // ==========================================
+  // 6b. ADMIN USERS & ROLES MANAGEMENT
+  // ==========================================
+  async ADMIN_USERS({ API, filter }: { API: any; filter?: any }) {
+    return await API(`admin/users${toQuery(filter)}`, {
+      method: 'GET',
+    });
+  },
+
+  async ADMIN_UPDATE_USER_ROLE({ API, payload }: { API: any; payload: { id: string | number; role: 'admin' | 'receptionist' | 'patient' } }) {
+    return await API(`admin/users/${payload.id}/role`, {
+      method: 'PATCH',
+      body: JSON.stringify({ role: payload.role }),
+    });
+  },
+
+  async ADMIN_TOGGLE_USER_STATUS({ API, payload }: { API: any; payload: { id: string | number } }) {
+    return await API(`admin/users/${payload.id}/status`, {
+      method: 'PATCH',
+    });
+  },
+
+  // ==========================================
   // 7. ADMIN DOCTORS & SCHEDULES
   // ==========================================
   async ADMIN_DOCTORS({ API, filter }: { API: any; filter?: any }) {

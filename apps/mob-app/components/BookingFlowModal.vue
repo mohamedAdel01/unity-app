@@ -152,9 +152,9 @@
                   <i class="pi pi-spin pi-spinner"></i> {{ t('Loading...') }}
                 </div>
 
-                <div v-else-if="availableSlots.length > 0" class="slots-chips">
+                <div v-else-if="filteredSlots.length > 0" class="slots-chips">
                   <button
-                    v-for="slot in availableSlots"
+                    v-for="slot in filteredSlots"
                     :key="slot.start_time"
                     type="button"
                     class="slot-chip"
@@ -584,6 +584,10 @@ const paymobIframeUrl = ref('');
 const activePaymentAppointment = ref<any>(null);
 const activePaymentInvoice = ref<any>(null);
 const completingPaymob = ref(false);
+const MIN_ADVANCE_MINUTES = 120;
+const liveNow = ref(new Date());
+let liveClockTimer: ReturnType<typeof setInterval> | null = null;
+
 const detailedDoctor = ref<any>(null);
 
 // 3. Computed (computed properties)
@@ -644,6 +648,17 @@ const isRescheduling = computed(() => {
 
 const nextDays = computed(() => {
   return availableDaysList.value;
+});
+
+const filteredSlots = computed(() => {
+  const dateStr = selectedBookingDate.value || props.selectedDate || toLocalYMD(liveNow.value);
+  return availableSlots.value.map((slot: any) => {
+    const tooSoon = isSlotTooSoon(dateStr, slot.start_time, liveNow.value);
+    return {
+      ...slot,
+      is_available: Boolean(slot.is_available) && !tooSoon,
+    };
+  });
 });
 
 const onlyAvailableDates = computed(() => {
@@ -862,6 +877,25 @@ const formatSlotTime = (timeStr?: string) => {
   return `${hPadded}:${m} ${period}`;
 };
 
+const toLocalYMD = (d: Date): string => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const isSlotTooSoon = (dateStr: string, startTime?: string, nowDate: Date = liveNow.value): boolean => {
+  if (!dateStr || !startTime) return false;
+  const cleanDate = String(dateStr).split('T')[0];
+  const todayStr = toLocalYMD(nowDate);
+  if (cleanDate < todayStr) return true;
+  if (cleanDate > todayStr) return false;
+  const slotMins = toMinutes(startTime);
+  if (slotMins < 0) return false;
+  const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
+  return slotMins < nowMins + MIN_ADVANCE_MINUTES;
+};
+
 const selectDate = (dateStr: string) => {
   selectedBookingDate.value = dateStr;
   currentSlot.value = null;
@@ -871,6 +905,13 @@ const selectDate = (dateStr: string) => {
 const goToStep2 = () => {
   if (!currentSlot.value) {
     toast.error(t('Please select a time slot to continue'));
+    return;
+  }
+  liveNow.value = new Date();
+  const dateStr = selectedBookingDate.value || props.selectedDate || toLocalYMD(liveNow.value);
+  if (isSlotTooSoon(dateStr, currentSlot.value.start_time, liveNow.value)) {
+    toast.error(t('Appointments must be booked at least 2 hours in advance'));
+    currentSlot.value = filteredSlots.value.find((s: any) => s.is_available) || null;
     return;
   }
   currentStep.value = 2;
@@ -884,7 +925,7 @@ const DOCTOR_AVAILABLE_DAYS = async () => {
         daysLoading.value = true;
         const res = await api.apiRequest({
           service: 'EXAMINATION_AVAILABLE_DAYS',
-          filter: { id: examId, days: 60 },
+          filter: { id: examId, days: 30 },
         });
 
         if (res?.status && Array.isArray(res.data) && res.data.length > 0) {
@@ -975,7 +1016,7 @@ const DOCTOR_AVAILABLE_DAYS = async () => {
     const activeType = props.consultationType === 'home' ? 'home' : selectedConsultationMode.value;
     const res = await api.apiRequest({
       service: 'DOCTOR_AVAILABLE_DAYS',
-      filter: { id: props.doctor.id, days: 60, type: activeType },
+      filter: { id: props.doctor.id, days: 30, type: activeType },
     });
 
     if (res?.status && Array.isArray(res.data) && res.data.length > 0) {
@@ -1042,13 +1083,15 @@ const DOCTOR_SLOTS = async () => {
         });
         if (res?.status && Array.isArray(res.data?.slots)) {
           availableSlots.value = res.data.slots;
-          const firstAvailable = availableSlots.value.find((s: any) => s.is_available);
+          const firstAvailable = availableSlots.value.find(
+            (s: any) => s.is_available && !isSlotTooSoon(dateStr, s.start_time, liveNow.value)
+          );
 
           const targetTime = props.selectedSlot?.start_time || props.appointment?.start_time || currentSlot.value?.start_time;
           if (targetTime) {
             const targetMins = toMinutes(targetTime);
             const matched = availableSlots.value.find((s: any) => toMinutes(s.start_time) === targetMins);
-            if (matched && matched.is_available) {
+            if (matched && matched.is_available && !isSlotTooSoon(dateStr, matched.start_time, liveNow.value)) {
               currentSlot.value = matched;
             } else if (props.appointment?.start_time) {
               const currentBookedSlot = {
@@ -1117,14 +1160,16 @@ const DOCTOR_SLOTS = async () => {
     });
     if (res.status && Array.isArray(res.data?.slots)) {
       availableSlots.value = res.data.slots;
-      const firstAvailable = availableSlots.value.find((s: any) => s.is_available);
+      const firstAvailable = availableSlots.value.find(
+        (s: any) => s.is_available && !isSlotTooSoon(dateStr, s.start_time, liveNow.value)
+      );
 
       // Match target preselected/appointment time slot if provided
       const targetTime = props.selectedSlot?.start_time || props.appointment?.start_time || currentSlot.value?.start_time;
       if (targetTime) {
         const targetMins = toMinutes(targetTime);
         const matched = availableSlots.value.find((s: any) => toMinutes(s.start_time) === targetMins);
-        if (matched && matched.is_available) {
+        if (matched && matched.is_available && !isSlotTooSoon(dateStr, matched.start_time, liveNow.value)) {
           currentSlot.value = matched;
         } else if (props.appointment?.start_time) {
           const currentBookedSlot = {
@@ -1164,8 +1209,16 @@ const DOCTOR_SLOTS = async () => {
 
 const submitBooking = async () => {
   try {
-    const dateStr = selectedBookingDate.value || props.selectedDate || new Date().toISOString().split('T')[0];
+    liveNow.value = new Date();
+    const dateStr = selectedBookingDate.value || props.selectedDate || toLocalYMD(liveNow.value);
     const slot = currentSlot.value || { start_time: '10:00:00', end_time: '10:30:00' };
+
+    if (isSlotTooSoon(dateStr, slot.start_time, liveNow.value)) {
+      toast.error(t('Appointments must be booked at least 2 hours in advance'));
+      currentSlot.value = filteredSlots.value.find((s: any) => s.is_available) || null;
+      currentStep.value = 1;
+      return;
+    }
 
     // Case 1: Rescheduling an existing pending appointment
     if (props.appointment?.id) {
@@ -1326,6 +1379,7 @@ watch(
   () => [props.modelValue, props.doctor, props.service, props.examination, props.appointment],
   async ([isOpen]) => {
     if (isOpen) {
+      liveNow.value = new Date();
       avatarLoadError.value = false;
       currentStep.value = 1;
       confirmedAppointment.value = null;
@@ -1366,9 +1420,26 @@ watch(
   { immediate: true }
 );
 
+watch(liveNow, (nowVal) => {
+  if (!props.modelValue || currentStep.value !== 1 || !currentSlot.value) return;
+  const dateStr = selectedBookingDate.value || props.selectedDate || toLocalYMD(nowVal);
+  if (isSlotTooSoon(dateStr, currentSlot.value.start_time, nowVal)) {
+    currentSlot.value = filteredSlots.value.find((s: any) => s.is_available) || null;
+  }
+});
+
 // 6. Hooks (onMounted, onUnmounted, etc.)
+onMounted(() => {
+  liveClockTimer = setInterval(() => {
+    liveNow.value = new Date();
+  }, 30000);
+});
+
 onUnmounted(() => {
-  // Cleanup
+  if (liveClockTimer) {
+    clearInterval(liveClockTimer);
+    liveClockTimer = null;
+  }
 });
 
 // 7. Meta (useHead, useSeoMeta)

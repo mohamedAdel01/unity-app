@@ -11,6 +11,15 @@
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
       </NuxtLink>
 
+      <NuxtLink to="/admin/users" class="nav-tile">
+        <div class="tile-icon"><i class="pi pi-users"></i></div>
+        <div class="tile-info">
+          <strong>{{ t('Users') }}</strong>
+          <small>{{ t('Manage user accounts & assign roles') }}</small>
+        </div>
+        <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
+      </NuxtLink>
+
       <NuxtLink to="/admin/clinics" class="nav-tile">
         <div class="tile-icon">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
