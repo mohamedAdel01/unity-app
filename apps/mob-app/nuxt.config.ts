@@ -1,7 +1,7 @@
 import { defineNuxtConfig } from 'nuxt/config';
 import { fileURLToPath } from 'node:url';
 
-const apiUrl = process.env.NUXT_PUBLIC_BASE_URL || process.env.BASE_URL || process.env.NUXT_PUBLIC_API_URL || process.env.API_URL || 'https://api.unity-clinics.cyou';
+const apiUrl = process.env.NUXT_PUBLIC_API_URL || process.env.API_URL || 'https://api.unity-clinics.cyou';
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
@@ -38,7 +38,6 @@ export default defineNuxtConfig({
       },
     },
     define: {
-      'process.env.BASE_URL': JSON.stringify(apiUrl),
       'process.env.API_URL': JSON.stringify(apiUrl),
       'process.env.NUXT_PUBLIC_API_URL': JSON.stringify(apiUrl),
       'window.__UNITY_API_URL__': JSON.stringify(apiUrl),
