@@ -52,16 +52,16 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, onMounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useAppToast } from '../../composables/useAppToast';
-import { useBookingModal } from '../../composables/useBookingModal';
+import { useI18n } from '@shared/composables/useI18n';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useAppToast } from '@shared/composables/useAppToast';
+import { useBookingModal } from '@shared/composables/useBookingModal';
 import AdminPatientsHeader from '../../components/admin/AdminPatientsHeader.vue';
 import AdminPatientsList from '../../components/admin/AdminPatientsList.vue';
 import AdminPatientModal from '../../components/admin/AdminPatientModal.vue';
 import AdminPatientFileModal from '../../components/admin/AdminPatientFileModal.vue';
 import AdminBookAppointmentModal from '../../components/admin/AdminBookAppointmentModal.vue';
-import AppConfirmModal from '../../components/common/AppConfirmModal.vue';
+import AppConfirmModal from '@shared/components/common/AppConfirmModal.vue';
 
 definePageMeta({
   layout: 'admin',

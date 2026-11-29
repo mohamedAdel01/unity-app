@@ -20,9 +20,9 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { useI18n } from '../../composables/useI18n';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useAuthStore } from '../../stores/auth';
+import { useI18n } from '@shared/composables/useI18n';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useAuthStore } from '@shared/stores/auth';
 import AdminTopHeader from '../../components/admin/AdminTopHeader.vue';
 import AdminDashboardMetrics from '../../components/admin/AdminDashboardMetrics.vue';
 import AdminDashboardNav from '../../components/admin/AdminDashboardNav.vue';

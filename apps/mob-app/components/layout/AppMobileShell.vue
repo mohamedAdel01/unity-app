@@ -2,11 +2,19 @@
   <div class="web-viewport-wrapper" :class="{ 'is-native': isNativePlatform }">
     <div class="desktop-screen-frame" :class="{ 'is-native': isNativePlatform }">
       <div class="mobile-device-shell" :class="{ 'is-native': isNativePlatform }">
+        <!-- Ambient Organic Background Shapes -->
+        <div class="ambient-bg-shapes" aria-hidden="true">
+          <span class="bg-blob blob-top-start"></span>
+          <span class="bg-blob blob-top-end"></span>
+          <span class="bg-blob blob-mid-accent"></span>
+          <span class="bg-blob blob-bottom-soft"></span>
+        </div>
+
         <!-- Global Mobile Floating Toast Notification Container -->
         <AppToastContainer />
 
         <!-- Main Page Scrollable Viewport -->
-        <main class="mobile-content-viewport" :class="{ 'no-bottom-nav': hideBottomNav, 'is-onboarding': isOnboarding }">
+        <main class="mobile-content-viewport" :class="{ 'no-bottom-nav': hideBottomNav }">
           <slot />
           <!-- Global Bottom Spacing Sentinel to guarantee content clears the floating navbar -->
           <div v-if="!hideBottomNav" class="mobile-bottom-nav-spacer" aria-hidden="true" />
@@ -17,7 +25,7 @@
         <BottomNavBar v-else-if="!hideBottomNav" />
 
         <!-- Global Modals (Quick Book, Notifications, Booking Checkout) -->
-        <AppGlobalModals v-if="!isOnboarding && !authStore.isReceptionist && !authStore.isAdmin" />
+        <AppGlobalModals v-if="!authStore.isReceptionist && !authStore.isAdmin" />
       </div>
     </div>
   </div>
@@ -28,17 +36,16 @@
 import { computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { Capacitor } from '@capacitor/core';
-import { useTheme } from '../../composables/useTheme';
-import { useI18n } from '../../composables/useI18n';
-import { useAuthStore } from '../../stores/auth';
-import { useBookingModal } from '../../composables/useBookingModal';
-import { useModalState } from '../../composables/useModalState';
-import { useAppBackButton } from '../../composables/useAppBackButton';
-import { useOnboarding } from '../../composables/useOnboarding';
-import BottomNavBar from './BottomNavBar.vue';
+import { useTheme } from '@shared/composables/useTheme';
+import { useI18n } from '@shared/composables/useI18n';
+import { useAuthStore } from '@shared/stores/auth';
+import { useBookingModal } from '@shared/composables/useBookingModal';
+import { useModalState } from '@shared/composables/useModalState';
+import { useAppBackButton } from '@shared/composables/useAppBackButton';
+import BottomNavBar from '@shared/components/layout/BottomNavBar.vue';
 import AdminBottomNavBar from './AdminBottomNavBar.vue';
-import AppGlobalModals from './AppGlobalModals.vue';
-import AppToastContainer from '../common/AppToastContainer.vue';
+import AppGlobalModals from '@shared/components/layout/AppGlobalModals.vue';
+import AppToastContainer from '@shared/components/common/AppToastContainer.vue';
 
 const route = useRoute();
 
@@ -53,9 +60,6 @@ const { isAnyModalOpen, initModalObserver, destroyModalObserver } = useModalStat
 const { initBackButtonHandler, destroyBackButtonHandler } = useAppBackButton();
 
 const { initLocale } = useI18n();
-
-const { isOnboardingCompleted, initOnboarding } = useOnboarding();
-initOnboarding();
 
 // 2. Data (refs, reactive state)
 const isNativePlatform = computed(() => {
@@ -76,14 +80,9 @@ const showAdminNav = computed(() => {
   return isAdminRoute.value;
 });
 
-const isOnboarding = computed(() => {
-  return route.path === '/' && !authStore.isAuthenticated && !isOnboardingCompleted.value;
-});
-
 const hideBottomNav = computed(() => {
   return (
     isAuthRoute.value ||
-    isOnboarding.value ||
     isAnyModalOpen.value ||
     bookingModal.isQuickBookOpen.value ||
     bookingModal.isBookingFlowOpen.value ||
@@ -166,7 +165,55 @@ onUnmounted(() => {
   }
 }
 
+.ambient-bg-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+
+  .bg-blob {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .blob-top-end {
+    width: 240px;
+    height: 240px;
+    top: -110px;
+    inset-inline-end: -60px;
+    background: radial-gradient(circle, rgba(var(--unity-primary-rgb), 0.12) 0%, rgba(var(--unity-accent-rgb), 0.05) 65%, transparent 100%);
+  }
+
+  .blob-top-start {
+    width: 170px;
+    height: 170px;
+    top: -75px;
+    inset-inline-end: 75px;
+    background: rgba(var(--unity-accent-rgb), 0.08);
+  }
+
+  .blob-mid-accent {
+    width: 220px;
+    height: 220px;
+    top: 38%;
+    inset-inline-start: -110px;
+    background: radial-gradient(circle, rgba(var(--unity-primary-rgb), 0.07) 0%, transparent 72%);
+  }
+
+  .blob-bottom-soft {
+    width: 260px;
+    height: 260px;
+    bottom: -90px;
+    inset-inline-end: -90px;
+    background: radial-gradient(circle, rgba(var(--unity-accent-rgb), 0.08) 0%, transparent 72%);
+  }
+}
+
 .mobile-content-viewport {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -175,7 +222,7 @@ onUnmounted(() => {
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
-  background: var(--unity-bg);
+  background: transparent;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   padding-top: max(20px, env(safe-area-inset-top, 20px));

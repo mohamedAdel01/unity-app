@@ -46,9 +46,9 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, onMounted } from 'vue';
-import { useI18n, resolveI18nText } from '../../composables/useI18n';
-import { useBookingModal } from '../../composables/useBookingModal';
-import { useUnityApi } from '../../composables/useUnityApi';
+import { useI18n, resolveI18nText } from '@shared/composables/useI18n';
+import { useBookingModal } from '@shared/composables/useBookingModal';
+import { useUnityApi } from '@shared/composables/useUnityApi';
 
 const { t, isRtl } = useI18n();
 const bookingModal = useBookingModal();

@@ -193,8 +193,8 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useAppToast } from '../../composables/useAppToast';
+import { useI18n } from '@shared/composables/useI18n';
+import { useAppToast } from '@shared/composables/useAppToast';
 
 const { t, isRtl } = useI18n();
 const toast = useAppToast();

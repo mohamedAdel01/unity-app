@@ -213,9 +213,9 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useAppToast } from '../../composables/useAppToast';
-import AppExamIcon from '../common/AppExamIcon.vue';
+import { useI18n } from '@shared/composables/useI18n';
+import { useAppToast } from '@shared/composables/useAppToast';
+import AppExamIcon from '@shared/components/common/AppExamIcon.vue';
 
 const props = withDefaults(
   defineProps<{

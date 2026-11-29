@@ -233,10 +233,10 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useI18n } from '../../composables/useI18n';
-import { useAppToast } from '../../composables/useAppToast';
-import AppPhoneInput from '../common/AppPhoneInput.vue';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useI18n } from '@shared/composables/useI18n';
+import { useAppToast } from '@shared/composables/useAppToast';
+import AppPhoneInput from '@shared/components/common/AppPhoneInput.vue';
 
 const router = useRouter();
 const api = useUnityApi();

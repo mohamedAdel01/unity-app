@@ -324,11 +324,11 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useAppToast } from '../../composables/useAppToast';
-import { useModalState } from '../../composables/useModalState';
-import { useGlobalStore } from '../../stores/global';
+import { useI18n } from '@shared/composables/useI18n';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useAppToast } from '@shared/composables/useAppToast';
+import { useModalState } from '@shared/composables/useModalState';
+import { useGlobalStore } from '@shared/stores/global';
 import { compressImageFile } from '@shared/utils/image';
 
 interface Doctor {

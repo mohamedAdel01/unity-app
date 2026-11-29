@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="services-page">
     <ServicesHeader />
     <ServicesCatalog />
@@ -9,8 +9,8 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import ServicesHeader from '../../components/services/ServicesHeader.vue';
-import ServicesCatalog from '../../components/services/ServicesCatalog.vue';
+import ServicesHeader from '@shared/components/services/ServicesHeader.vue';
+import ServicesCatalog from '@shared/components/services/ServicesCatalog.vue';
 
 // 2. Data (refs, reactive state)
 

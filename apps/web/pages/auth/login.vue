@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { useI18n } from '../../composables/useI18n';
+import { useI18n } from '@shared/composables/useI18n';
 import AuthHeader from '../../components/auth/AuthHeader.vue';
 import LoginForm from '../../components/auth/LoginForm.vue';
 import AuthFooterLink from '../../components/auth/AuthFooterLink.vue';

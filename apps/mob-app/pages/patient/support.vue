@@ -14,12 +14,12 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useI18n } from '../../composables/useI18n';
-import SupportHeader from '../../components/support/SupportHeader.vue';
-import SupportEmergencyNotice from '../../components/support/SupportEmergencyNotice.vue';
-import SupportContactChannels from '../../components/support/SupportContactChannels.vue';
-import SupportFaqSection from '../../components/support/SupportFaqSection.vue';
-import SupportTicketModal from '../../components/support/SupportTicketModal.vue';
+import { useI18n } from '@shared/composables/useI18n';
+import SupportHeader from '@shared/components/support/SupportHeader.vue';
+import SupportEmergencyNotice from '@shared/components/support/SupportEmergencyNotice.vue';
+import SupportContactChannels from '@shared/components/support/SupportContactChannels.vue';
+import SupportFaqSection from '@shared/components/support/SupportFaqSection.vue';
+import SupportTicketModal from '@shared/components/support/SupportTicketModal.vue';
 
 const router = useRouter();
 const { t } = useI18n();

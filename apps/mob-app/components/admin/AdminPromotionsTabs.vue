@@ -209,8 +209,8 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import AppVirtualList from '../common/AppVirtualList.vue';
+import { useI18n } from '@shared/composables/useI18n';
+import AppVirtualList from '@shared/components/common/AppVirtualList.vue';
 
 defineProps<{
   activeTab: 'offers' | 'promocodes';

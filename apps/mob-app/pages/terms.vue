@@ -1,10 +1,10 @@
-<template>
+﻿<template>
   <TermsContent />
 </template>
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import TermsContent from '../components/compliance/TermsContent.vue';
+import TermsContent from '@shared/components/compliance/TermsContent.vue';
 
 // 2. Data (refs, reactive state)
 

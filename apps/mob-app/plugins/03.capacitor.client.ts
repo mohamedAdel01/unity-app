@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { storage } from '@shared/utils/storage';
-import { useAuthStore } from '../stores/auth';
-import { useNotifications } from '../composables/useNotifications';
+import { useAuthStore } from '@shared/stores/auth';
+import { useNotifications } from '@shared/composables/useNotifications';
 
 export default defineNuxtPlugin(async (nuxtApp) => {
   // Only execute on native Android/iOS Capacitor runtimes

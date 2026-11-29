@@ -64,9 +64,9 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, watch, onUnmounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useModalState } from '../../composables/useModalState';
-import AppTimePicker from '../common/AppTimePicker.vue';
+import { useI18n } from '@shared/composables/useI18n';
+import { useModalState } from '@shared/composables/useModalState';
+import AppTimePicker from '@shared/components/common/AppTimePicker.vue';
 
 const props = defineProps<{
   isOpen: boolean;

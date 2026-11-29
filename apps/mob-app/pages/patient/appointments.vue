@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="appointments-page">
     <AppointmentsHeader :loading="loading" @refresh="onRefresh" />
     <AppointmentsList ref="listRef" />
@@ -10,8 +10,8 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref } from 'vue';
-import AppointmentsHeader from '../../components/appointments/AppointmentsHeader.vue';
-import AppointmentsList from '../../components/appointments/AppointmentsList.vue';
+import AppointmentsHeader from '@shared/components/appointments/AppointmentsHeader.vue';
+import AppointmentsList from '@shared/components/appointments/AppointmentsList.vue';
 
 definePageMeta({
   middleware: ['auth'],

@@ -83,10 +83,10 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, watch, onUnmounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useAppToast } from '../../composables/useAppToast';
-import { useModalState } from '../../composables/useModalState';
+import { useI18n } from '@shared/composables/useI18n';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useAppToast } from '@shared/composables/useAppToast';
+import { useModalState } from '@shared/composables/useModalState';
 
 const emit = defineEmits<{
   (e: 'broadcast-sent'): void;

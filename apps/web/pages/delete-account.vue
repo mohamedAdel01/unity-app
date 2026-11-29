@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { useI18n } from '../composables/useI18n';
+import { useI18n } from '@shared/composables/useI18n';
 import WebDeleteAccountContent from '../components/web/WebDeleteAccountContent.vue';
 
 const { t } = useI18n();

@@ -16,28 +16,28 @@
           <i class="pi pi-home"></i>
           <span>{{ t('Home') }}</span>
         </NuxtLink>
-        <NuxtLink to="/services" class="nav-link" :class="{ active: route.path.startsWith('/services') }">
+        <NuxtLink to="/patient/services" class="nav-link" :class="{ active: route.path.startsWith('/patient/services') }">
           <i class="pi pi-th-large"></i>
           <span>{{ t('Services & Labs') }}</span>
         </NuxtLink>
-        <NuxtLink to="/offers" class="nav-link" :class="{ active: route.path.startsWith('/offers') }">
+        <NuxtLink to="/patient/offers" class="nav-link" :class="{ active: route.path.startsWith('/patient/offers') }">
           <i class="pi pi-tag"></i>
           <span>{{ t('Medical Offers') }}</span>
         </NuxtLink>
         <NuxtLink 
           v-if="authStore.isAuthenticated && !authStore.isAdmin" 
-          to="/appointments" 
+          to="/patient/appointments" 
           class="nav-link" 
-          :class="{ active: route.path.startsWith('/appointments') }"
+          :class="{ active: route.path.startsWith('/patient/appointments') }"
         >
           <i class="pi pi-calendar"></i>
           <span>{{ t('Appointments') }}</span>
         </NuxtLink>
         <NuxtLink 
           v-if="authStore.isAuthenticated && !authStore.isAdmin" 
-          to="/records" 
+          to="/patient/records" 
           class="nav-link" 
-          :class="{ active: route.path.startsWith('/records') }"
+          :class="{ active: route.path.startsWith('/patient/records') }"
         >
           <i class="pi pi-file"></i>
           <span>{{ t('Medical Records') }}</span>
@@ -74,10 +74,10 @@
           </NuxtLink>
         </template>
         <template v-else>
-          <NuxtLink to="/auth/login" class="login-action-btn">
+          <button type="button" class="login-action-btn" @click="bookingModal.openQuickLogin()">
             <i class="pi pi-user"></i>
             <span>{{ t('Login') }}</span>
-          </NuxtLink>
+          </button>
         </template>
 
         <!-- Language Switcher -->
@@ -119,17 +119,17 @@
           <i class="pi pi-home"></i>
           <span>{{ t('Home') }}</span>
         </NuxtLink>
-        <NuxtLink to="/services" class="drawer-link" @click="isMobileMenuOpen = false">
+        <NuxtLink to="/patient/services" class="drawer-link" @click="isMobileMenuOpen = false">
           <i class="pi pi-th-large"></i>
           <span>{{ t('Services & Labs') }}</span>
         </NuxtLink>
-        <NuxtLink to="/offers" class="drawer-link" @click="isMobileMenuOpen = false">
+        <NuxtLink to="/patient/offers" class="drawer-link" @click="isMobileMenuOpen = false">
           <i class="pi pi-tag"></i>
           <span>{{ t('Medical Offers') }}</span>
         </NuxtLink>
         <NuxtLink 
           v-if="authStore.isAuthenticated && !authStore.isAdmin" 
-          to="/appointments" 
+          to="/patient/appointments" 
           class="drawer-link" 
           @click="isMobileMenuOpen = false"
         >
@@ -138,7 +138,7 @@
         </NuxtLink>
         <NuxtLink 
           v-if="authStore.isAuthenticated && !authStore.isAdmin" 
-          to="/records" 
+          to="/patient/records" 
           class="drawer-link" 
           @click="isMobileMenuOpen = false"
         >
@@ -167,15 +167,15 @@
         </button>
 
         <div class="drawer-footer-actions">
-          <NuxtLink 
+          <button
             v-if="!authStore.isAuthenticated" 
-            to="/auth/login" 
+            type="button"
             class="drawer-link" 
-            @click="isMobileMenuOpen = false"
+            @click="isMobileMenuOpen = false; bookingModal.openQuickLogin()"
           >
             <i class="pi pi-user"></i>
             <span>{{ t('Login') }} / {{ t('Register New Account') }}</span>
-          </NuxtLink>
+          </button>
           <NuxtLink 
             v-else 
             to="/profile" 
@@ -195,10 +195,10 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { useI18n } from '../../composables/useI18n';
-import { useTheme } from '../../composables/useTheme';
-import { useAuthStore } from '../../stores/auth';
-import { useBookingModal } from '../../composables/useBookingModal';
+import { useI18n } from '@shared/composables/useI18n';
+import { useTheme } from '@shared/composables/useTheme';
+import { useAuthStore } from '@shared/stores/auth';
+import { useBookingModal } from '@shared/composables/useBookingModal';
 
 const route = useRoute();
 const { t, locale, setLocale } = useI18n();

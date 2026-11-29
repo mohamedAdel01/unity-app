@@ -51,11 +51,12 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useI18n } from '../../composables/useI18n';
-import { useGlobalStore } from '../../stores/global';
-import { useAppToast } from '../../composables/useAppToast';
-import AppPhoneInput from '../common/AppPhoneInput.vue';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useI18n } from '@shared/composables/useI18n';
+import { useGlobalStore } from '@shared/stores/global';
+import { useAuthStore } from '@shared/stores/auth';
+import { useAppToast } from '@shared/composables/useAppToast';
+import AppPhoneInput from '@shared/components/common/AppPhoneInput.vue';
 
 const emit = defineEmits<{
   (e: 'success', user: any): void;
@@ -70,6 +71,7 @@ const api = useUnityApi();
 const { t, isRtl } = useI18n();
 
 const globalStore = useGlobalStore();
+const authStore = useAuthStore();
 
 const toast = useAppToast();
 
@@ -97,17 +99,19 @@ const handleSubmit = async () => {
       module: 'auth',
       service: 'LOGIN',
       payload: { phone: form.value.login, password: form.value.password },
-      pinia: true,
     });
     if (res && res.status && res.data?.user) {
+      const role = res.data.user.role;
+      if (role === 'admin' || role === 'receptionist') {
+        toast.error(t('This account is an Admin account. Please sign in from the mobile application.'));
+        return;
+      }
+      if (res.data.token) {
+        authStore.setAuth(res.data.user, res.data.token);
+      }
       toast.success(t('Welcome back!'));
       emit('success', res.data.user);
-      let target = (route.query.redirect as string);
-      if (!target || target === '/') {
-        if (res.data.user.role === 'admin') target = '/admin';
-        else if (res.data.user.role === 'receptionist') target = '/admin/appointments';
-        else target = '/';
-      }
+      const target = (route.query.redirect as string) || '/';
       router.push(target);
     }
   } catch (err: any) {

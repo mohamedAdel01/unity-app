@@ -43,9 +43,9 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, onMounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useAppToast } from '../../composables/useAppToast';
+import { useI18n } from '@shared/composables/useI18n';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useAppToast } from '@shared/composables/useAppToast';
 import AdminServicesHeader from './AdminServicesHeader.vue';
 import AdminCategoriesList from './AdminCategoriesList.vue';
 import AdminExaminationModal from './AdminExaminationModal.vue';

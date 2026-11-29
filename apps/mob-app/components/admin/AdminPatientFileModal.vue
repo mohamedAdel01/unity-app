@@ -114,10 +114,10 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, watch, onUnmounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useBookingModal } from '../../composables/useBookingModal';
-import { useModalState } from '../../composables/useModalState';
+import { useI18n } from '@shared/composables/useI18n';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useBookingModal } from '@shared/composables/useBookingModal';
+import { useModalState } from '@shared/composables/useModalState';
 
 const props = defineProps<{
   isOpen: boolean;

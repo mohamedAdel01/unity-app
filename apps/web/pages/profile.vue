@@ -1,34 +1,37 @@
 <template>
-  <ProfileTopHeader :user="user" />
-  <ProfileHeroCard :user="user" @edit="onEditProfile" />
-  <ProfileReferralCard v-if="!authStore.isReceptionist && !authStore.isAdmin" :user="user" />
-  <ProfileMenuSection />
-  <ProfileThemeSelector />
-  <ProfileLanguageSelector />
-  <ProfileFooterInfo />
-  <ProfileEditModal 
-    v-model="isEditModalOpen"
-    :is-open="isEditModalOpen" 
-    :user="user" 
-    @close="isEditModalOpen = false" 
-    @updated="onProfileUpdated" 
-  />
+  <div class="profile-page">
+    <ProfileTopHeader :user="user" />
+    <ProfileHeroCard :user="user" @edit="onEditProfile" />
+    <ProfileReferralCard v-if="!authStore.isReceptionist && !authStore.isAdmin" :user="user" />
+    <ProfileMenuSection />
+    <ProfileThemeSelector />
+    <ProfileLanguageSelector />
+    <ProfileFooterInfo />
+    <ProfileEditModal 
+      v-model="isEditModalOpen"
+      :is-open="isEditModalOpen" 
+      :user="user" 
+      @close="isEditModalOpen = false" 
+      @updated="onProfileUpdated" 
+    />
+    <!-- Generous bottom clearance spacer ensuring content completely clears floating navbar -->
+    <div class="page-bottom-spacer" aria-hidden="true" />
+  </div>
 </template>
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed } from 'vue';
-import { useUnityApi } from '../composables/useUnityApi';
-import { useAuthStore } from '../stores/auth';
-import { useI18n } from '../composables/useI18n';
-import ProfileTopHeader from '../components/profile/ProfileTopHeader.vue';
-import ProfileHeroCard from '../components/profile/ProfileHeroCard.vue';
-import ProfileReferralCard from '../components/profile/ProfileReferralCard.vue';
-import ProfileMenuSection from '../components/profile/ProfileMenuSection.vue';
-import ProfileThemeSelector from '../components/profile/ProfileThemeSelector.vue';
-import ProfileLanguageSelector from '../components/profile/ProfileLanguageSelector.vue';
-import ProfileFooterInfo from '../components/profile/ProfileFooterInfo.vue';
-import ProfileEditModal from '../components/profile/ProfileEditModal.vue';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useAuthStore } from '@shared/stores/auth';
+import ProfileTopHeader from '@shared/components/profile/ProfileTopHeader.vue';
+import ProfileHeroCard from '@shared/components/profile/ProfileHeroCard.vue';
+import ProfileReferralCard from '@shared/components/profile/ProfileReferralCard.vue';
+import ProfileMenuSection from '@shared/components/profile/ProfileMenuSection.vue';
+import ProfileThemeSelector from '@shared/components/profile/ProfileThemeSelector.vue';
+import ProfileLanguageSelector from '@shared/components/profile/ProfileLanguageSelector.vue';
+import ProfileFooterInfo from '@shared/components/profile/ProfileFooterInfo.vue';
+import ProfileEditModal from '@shared/components/profile/ProfileEditModal.vue';
 
 definePageMeta({
   middleware: ['auth'],
@@ -36,7 +39,6 @@ definePageMeta({
 
 const api = useUnityApi();
 const authStore = useAuthStore();
-const { t } = useI18n();
 
 // 2. Data (refs, reactive state)
 const isEditModalOpen = ref(false);
@@ -58,11 +60,13 @@ const onProfileUpdated = (_updatedUser: any) => {
 // 6. Hooks (onMounted, onUnmounted, etc.)
 
 // 7. Meta (useHead, useSeoMeta)
-useHead({
-  title: t('My Account — Unity Specialized Clinics'),
-});
 </script>
 
 <style scoped lang="scss">
-// Page-level orchestration styles
+.profile-page {
+  padding: 14px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 </style>

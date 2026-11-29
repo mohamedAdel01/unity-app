@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 const apiUrl = process.env.NUXT_PUBLIC_API_URL || process.env.API_URL || 'https://api.unity-clinics.cyou';
 
 export default defineNuxtConfig({
+  extends: ['../../shared'],
   compatibilityDate: '2026-11-01',
   ssr: false,
   alias: {

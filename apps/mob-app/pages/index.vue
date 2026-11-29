@@ -1,7 +1,6 @@
 <template>
   <div class="home-page-container">
     <HomeDashboardView v-if="showPatientHome" />
-    <OnboardingScreen v-else-if="!authStore.isAuthenticated" />
   </div>
 </template>
 
@@ -9,17 +8,13 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '../stores/auth';
-import { useOnboarding } from '../composables/useOnboarding';
-import HomeDashboardView from '../components/home/HomeDashboardView.vue';
-import OnboardingScreen from '../components/onboarding/OnboardingScreen.vue';
+import { useAuthStore } from '@shared/stores/auth';
+import HomeDashboardView from '@shared/components/home/HomeDashboardView.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
-const { isOnboardingCompleted, initOnboarding } = useOnboarding();
 
 authStore.initAuth();
-initOnboarding();
 
 if (authStore.isAuthenticated) {
   if (authStore.isAdmin) {
@@ -33,8 +28,7 @@ if (authStore.isAuthenticated) {
 
 // 3. Computed (computed properties)
 const showPatientHome = computed(() => {
-  if (authStore.isAdmin || authStore.isReceptionist) return false;
-  return authStore.isAuthenticated || isOnboardingCompleted.value;
+  return !authStore.isAdmin && !authStore.isReceptionist;
 });
 
 // 4. Methods (functions, handlers)

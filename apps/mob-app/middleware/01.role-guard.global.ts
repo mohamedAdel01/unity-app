@@ -1,5 +1,5 @@
 import { defineNuxtRouteMiddleware, navigateTo } from '#app';
-import { useAuthStore } from '../stores/auth';
+import { useAuthStore } from '@shared/stores/auth';
 
 /**
  * 01.role-guard.global.ts

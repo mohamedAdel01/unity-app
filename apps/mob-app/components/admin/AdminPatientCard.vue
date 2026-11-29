@@ -115,7 +115,7 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, watch, onMounted, onUnmounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
+import { useI18n } from '@shared/composables/useI18n';
 
 const props = defineProps<{
   patient: any;

@@ -1,5 +1,5 @@
 import { defineNuxtRouteMiddleware, navigateTo } from '#app';
-import { useAuthStore } from '../stores/auth';
+import { useAuthStore } from '@shared/stores/auth';
 
 /**
  * 01.role-guard.global.ts
@@ -14,53 +14,29 @@ import { useAuthStore } from '../stores/auth';
  *   Never allowed into patient screens or general admin screens.
  *   Redirects automatically to /admin/appointments.
  */
-export default defineNuxtRouteMiddleware((to) => {
+export default defineNuxtRouteMiddleware(async (to) => {
   const authStore = useAuthStore();
   authStore.initAuth();
+
+  const path = to.path;
+
+  // Web portal does not include Admin/Receptionist dashboard
+  if (path.startsWith('/admin')) {
+    return navigateTo('/');
+  }
 
   if (!authStore.isAuthenticated) {
     return;
   }
-
-  const path = to.path;
 
   // Allow auth routes in case of logout / login
   if (path.startsWith('/auth')) {
     return;
   }
 
-  // Mobile verification gate (Temporarily disabled per request)
-  /*
-  if (authStore.user?.role === 'patient' && authStore.user?.mobile_verified === false) {
-    return navigateTo({
-      path: '/auth/verify-mobile',
-      query: { phone: authStore.user.phone || '' },
-    });
-  }
-  */
-
-  // 1. Receptionist restrictions
-  if (authStore.isReceptionist) {
-    const isAllowed = 
-      path.startsWith('/admin/appointments') ||
-      path.startsWith('/admin/patients') ||
-      path === '/profile';
-
-    if (!isAllowed) {
-      return navigateTo('/admin/appointments');
-    }
-    return;
-  }
-
-  // 2. Admin restrictions (Never allow patient interface at all!)
-  if (authStore.isAdmin) {
-    const isAllowed = 
-      path.startsWith('/admin') ||
-      path === '/profile';
-
-    if (!isAllowed) {
-      return navigateTo('/admin');
-    }
-    return;
+  // Block any cached Admin / Receptionist session on Web
+  if (authStore.isAdmin || authStore.isReceptionist) {
+    await authStore.logout();
+    return navigateTo('/auth/login');
   }
 });

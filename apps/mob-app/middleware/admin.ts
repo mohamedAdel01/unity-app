@@ -1,5 +1,5 @@
 import { defineNuxtRouteMiddleware, navigateTo, abortNavigation } from '#app';
-import { useAuthStore } from '../stores/auth';
+import { useAuthStore } from '@shared/stores/auth';
 
 /**
  * Admin / Receptionist Role Middleware:

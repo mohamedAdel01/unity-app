@@ -198,9 +198,9 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useI18n } from '../../composables/useI18n';
-import { useAuthStore } from '../../stores/auth';
-import { useModalState } from '../../composables/useModalState';
+import { useI18n } from '@shared/composables/useI18n';
+import { useAuthStore } from '@shared/stores/auth';
+import { useModalState } from '@shared/composables/useModalState';
 
 const route = useRoute();
 const router = useRouter();

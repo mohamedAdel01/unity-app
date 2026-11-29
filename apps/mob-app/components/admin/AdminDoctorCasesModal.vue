@@ -178,11 +178,11 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, watch, onUnmounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useModalState } from '../../composables/useModalState';
-import { useGlobalStore } from '../../stores/global';
-import AppVirtualList from '../common/AppVirtualList.vue';
+import { useI18n } from '@shared/composables/useI18n';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useModalState } from '@shared/composables/useModalState';
+import { useGlobalStore } from '@shared/stores/global';
+import AppVirtualList from '@shared/components/common/AppVirtualList.vue';
 
 const props = defineProps<{
   isOpen: boolean;

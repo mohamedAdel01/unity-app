@@ -61,14 +61,14 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, onMounted } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useAppToast } from '../../composables/useAppToast';
+import { useI18n } from '@shared/composables/useI18n';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useAppToast } from '@shared/composables/useAppToast';
 import AdminPromotionsHeader from '../../components/admin/AdminPromotionsHeader.vue';
 import AdminPromotionsTabs from '../../components/admin/AdminPromotionsTabs.vue';
 import AdminOfferModal from '../../components/admin/AdminOfferModal.vue';
 import AdminPromocodeModal from '../../components/admin/AdminPromocodeModal.vue';
-import AppConfirmModal from '../../components/common/AppConfirmModal.vue';
+import AppConfirmModal from '@shared/components/common/AppConfirmModal.vue';
 
 definePageMeta({
   layout: 'admin',

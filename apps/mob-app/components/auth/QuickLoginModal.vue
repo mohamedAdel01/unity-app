@@ -12,7 +12,7 @@
             </div>
             <div class="header-text">
               <h3>{{ t('Quick Sign In') }}</h3>
-              <p>{{ t('Sign in quickly to complete your booking') }}</p>
+              <p>{{ pendingBooking ? t('Sign in quickly to complete your booking') : t('Sign in or create an account to continue') }}</p>
             </div>
             <button type="button" class="close-btn" :aria-label="t('Close')" @click="close">
               <i class="pi pi-times"></i>
@@ -106,7 +106,7 @@
             >
               <i v-if="isSubmitting" class="pi pi-spin pi-spinner"></i>
               <template v-else>
-                <span>{{ t('Sign In & Continue Booking') }}</span>
+                <span>{{ pendingBooking ? t('Sign In & Continue Booking') : t('Sign In') }}</span>
                 <i :class="isRtl ? 'pi pi-arrow-left' : 'pi pi-arrow-right'"></i>
               </template>
             </button>
@@ -181,7 +181,7 @@
             >
               <i v-if="isSubmitting" class="pi pi-spin pi-spinner"></i>
               <template v-else>
-                <span>{{ t('Create Account & Continue') }}</span>
+                <span>{{ pendingBooking ? t('Create Account & Continue') : t('Create Account') }}</span>
                 <i :class="isRtl ? 'pi pi-arrow-left' : 'pi pi-arrow-right'"></i>
               </template>
             </button>
@@ -196,17 +196,18 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, watch, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useI18n } from '../../composables/useI18n';
-import { useAppToast } from '../../composables/useAppToast';
-import { useGlobalStore } from '../../stores/global';
-import { useModalState } from '../../composables/useModalState';
-import type { BookingFlowOptions } from '../../composables/useBookingModal';
-import AppPhoneInput from '../common/AppPhoneInput.vue';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useI18n } from '@shared/composables/useI18n';
+import { useAppToast } from '@shared/composables/useAppToast';
+import { useGlobalStore } from '@shared/stores/global';
+import { useModalState } from '@shared/composables/useModalState';
+import type { BookingFlowOptions } from '@shared/composables/useBookingModal';
+import AppPhoneInput from '@shared/components/common/AppPhoneInput.vue';
 
 const props = defineProps<{
   modelValue: boolean;
   pendingBooking?: BookingFlowOptions | null;
+  initialMode?: 'login' | 'register';
 }>();
 
 const emit = defineEmits<{
@@ -355,7 +356,7 @@ watch(
   () => props.modelValue,
   (isOpen) => {
     if (isOpen) {
-      mode.value = 'login';
+      mode.value = props.initialMode || 'login';
       loginForm.value = { phone: '', password: '' };
       registerForm.value = { name: '', phone: '', password: '' };
       showLoginPassword.value = false;

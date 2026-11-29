@@ -45,7 +45,7 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed } from 'vue';
-import { useI18n } from '../../composables/useI18n';
+import { useI18n } from '@shared/composables/useI18n';
 import AdminTopHeader from './AdminTopHeader.vue';
 
 const props = withDefaults(

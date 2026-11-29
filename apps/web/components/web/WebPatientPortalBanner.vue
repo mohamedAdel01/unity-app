@@ -14,14 +14,14 @@
           </p>
 
           <div class="banner-actions">
-            <NuxtLink v-if="authStore.isAuthenticated" to="/appointments" class="portal-cta-btn">
+            <NuxtLink v-if="authStore.isAuthenticated" to="/patient/appointments" class="portal-cta-btn">
               <i class="pi pi-calendar"></i>
               <span>{{ t('View My Appointments') }}</span>
             </NuxtLink>
-            <NuxtLink v-else to="/auth/login" class="portal-cta-btn">
+            <button v-else type="button" class="portal-cta-btn" @click="useBookingModal().openQuickLogin()">
               <i class="pi pi-sign-in"></i>
               <span>{{ t('Login to Patient Portal') }}</span>
-            </NuxtLink>
+            </button>
 
             <div class="app-badges-inline">
               <div class="store-pill">
@@ -65,8 +65,8 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { useI18n } from '../../composables/useI18n';
-import { useAuthStore } from '../../stores/auth';
+import { useI18n } from '@shared/composables/useI18n';
+import { useAuthStore } from '@shared/stores/auth';
 
 const { t } = useI18n();
 const authStore = useAuthStore();

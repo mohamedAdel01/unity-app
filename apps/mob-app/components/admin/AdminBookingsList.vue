@@ -34,9 +34,9 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { useI18n } from '../../composables/useI18n';
+import { useI18n } from '@shared/composables/useI18n';
 import AdminBookingCard from './AdminBookingCard.vue';
-import AppVirtualList from '../common/AppVirtualList.vue';
+import AppVirtualList from '@shared/components/common/AppVirtualList.vue';
 
 const props = withDefaults(
   defineProps<{

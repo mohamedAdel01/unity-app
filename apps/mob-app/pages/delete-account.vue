@@ -1,10 +1,10 @@
-<template>
+﻿<template>
   <DeleteAccountForm />
 </template>
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import DeleteAccountForm from '../components/compliance/DeleteAccountForm.vue';
+import DeleteAccountForm from '@shared/components/compliance/DeleteAccountForm.vue';
 
 // 2. Data (refs, reactive state)
 

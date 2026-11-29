@@ -59,13 +59,13 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, watch, onUnmounted } from 'vue';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useI18n } from '../../composables/useI18n';
-import { useAppToast } from '../../composables/useAppToast';
-import { useModalState } from '../../composables/useModalState';
-import { useGlobalStore } from '../../stores/global';
-import AppPhoneInput from '../common/AppPhoneInput.vue';
-import { useAuthStore } from '../../stores/auth';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useI18n } from '@shared/composables/useI18n';
+import { useAppToast } from '@shared/composables/useAppToast';
+import { useModalState } from '@shared/composables/useModalState';
+import { useGlobalStore } from '@shared/stores/global';
+import AppPhoneInput from '@shared/components/common/AppPhoneInput.vue';
+import { useAuthStore } from '@shared/stores/auth';
 
 interface Patient {
   id?: string | number;

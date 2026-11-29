@@ -1,5 +1,9 @@
 <template>
-  <div class="web-layout-root">
+  <AppMobileShell v-if="useAppShell">
+    <slot />
+  </AppMobileShell>
+
+  <div v-else class="web-layout-root">
     <!-- Toast Notification Container -->
     <AppToastContainer />
 
@@ -11,18 +15,8 @@
       <slot />
     </main>
 
-    <!-- Global Web Booking Modal -->
-    <BookingFlowModal
-      v-model="bookingModal.isBookingFlowOpen.value"
-      :doctor="bookingModal.activeDoctor?.value ?? null"
-      :service="bookingModal.activeService?.value ?? null"
-      :initial-type="bookingModal.activeType?.value ?? 'consultation'"
-      :selected-date="bookingModal.activeDate?.value ?? ''"
-      :selected-slot="bookingModal.activeSlot?.value ?? null"
-      :appointment="bookingModal.activeAppointment?.value ?? null"
-      :consultation-type="bookingModal.activeConsultationType?.value ?? 'clinic'"
-      @booking-completed="onBookingSuccess"
-    />
+    <!-- Global Modals (Quick Book, Quick Login, Notifications, Booking Flow) -->
+    <AppGlobalModals />
 
     <!-- Global Web Footer -->
     <WebFooter />
@@ -31,31 +25,35 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { onMounted } from 'vue';
-import { useTheme } from '../composables/useTheme';
-import { useI18n } from '../composables/useI18n';
-import { useBookingModal } from '../composables/useBookingModal';
-import { useAuthStore } from '../stores/auth';
-import { useAppToast } from '../composables/useAppToast';
+import { computed, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
+import { useTheme } from '@shared/composables/useTheme';
+import { useI18n } from '@shared/composables/useI18n';
+import { useAuthStore } from '@shared/stores/auth';
+import AppMobileShell from '../components/layout/AppMobileShell.vue';
+import AppGlobalModals from '@shared/components/layout/AppGlobalModals.vue';
 import WebHeader from '../components/web/WebHeader.vue';
 import WebFooter from '../components/web/WebFooter.vue';
-import AppToastContainer from '../components/common/AppToastContainer.vue';
-import BookingFlowModal from '../components/BookingFlowModal.vue';
+import AppToastContainer from '@shared/components/common/AppToastContainer.vue';
 
+const route = useRoute();
 const theme = useTheme();
-const { initLocale, t } = useI18n();
-const bookingModal = useBookingModal();
+const { initLocale } = useI18n();
 const authStore = useAuthStore();
-const toast = useAppToast();
 
 // 2. Data (refs, reactive state)
 
 // 3. Computed (computed properties)
+const useAppShell = computed(() => {
+  return (
+    authStore.isAuthenticated ||
+    route.path.startsWith('/patient') ||
+    route.path.startsWith('/auth') ||
+    route.path === '/profile'
+  );
+});
 
 // 4. Methods (functions, handlers)
-const onBookingSuccess = (appointment: any) => {
-  toast.success(t('Appointment booked successfully!'));
-};
 
 // 5. Watches (watch, watchEffect)
 

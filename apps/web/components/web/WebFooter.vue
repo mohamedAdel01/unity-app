@@ -45,16 +45,16 @@
           <h5 class="nav-title">{{ t('Patient Portal') }}</h5>
           <ul class="nav-list">
             <li>
-              <NuxtLink to="/appointments">{{ t('My Appointments') }}</NuxtLink>
+              <NuxtLink to="/patient/appointments">{{ t('My Appointments') }}</NuxtLink>
             </li>
             <li>
-              <NuxtLink to="/records">{{ t('Medical Records') }}</NuxtLink>
+              <NuxtLink to="/patient/records">{{ t('Medical Records') }}</NuxtLink>
             </li>
             <li>
               <NuxtLink to="/profile">{{ t('My Account') }}</NuxtLink>
             </li>
             <li>
-              <NuxtLink to="/auth/login">{{ t('Login') }}</NuxtLink>
+              <NuxtLink to="/patient/offers">{{ t('Medical Offers') }}</NuxtLink>
             </li>
           </ul>
         </div>
@@ -95,8 +95,8 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { computed } from 'vue';
-import { useI18n } from '../../composables/useI18n';
-import { useBookingModal } from '../../composables/useBookingModal';
+import { useI18n } from '@shared/composables/useI18n';
+import { useBookingModal } from '@shared/composables/useBookingModal';
 
 const { t } = useI18n();
 const bookingModal = useBookingModal();

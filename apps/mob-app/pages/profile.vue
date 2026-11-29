@@ -22,16 +22,16 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed } from 'vue';
-import { useUnityApi } from '../composables/useUnityApi';
-import { useAuthStore } from '../stores/auth';
-import ProfileTopHeader from '../components/profile/ProfileTopHeader.vue';
-import ProfileHeroCard from '../components/profile/ProfileHeroCard.vue';
-import ProfileReferralCard from '../components/profile/ProfileReferralCard.vue';
-import ProfileMenuSection from '../components/profile/ProfileMenuSection.vue';
-import ProfileThemeSelector from '../components/profile/ProfileThemeSelector.vue';
-import ProfileLanguageSelector from '../components/profile/ProfileLanguageSelector.vue';
-import ProfileFooterInfo from '../components/profile/ProfileFooterInfo.vue';
-import ProfileEditModal from '../components/profile/ProfileEditModal.vue';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useAuthStore } from '@shared/stores/auth';
+import ProfileTopHeader from '@shared/components/profile/ProfileTopHeader.vue';
+import ProfileHeroCard from '@shared/components/profile/ProfileHeroCard.vue';
+import ProfileReferralCard from '@shared/components/profile/ProfileReferralCard.vue';
+import ProfileMenuSection from '@shared/components/profile/ProfileMenuSection.vue';
+import ProfileThemeSelector from '@shared/components/profile/ProfileThemeSelector.vue';
+import ProfileLanguageSelector from '@shared/components/profile/ProfileLanguageSelector.vue';
+import ProfileFooterInfo from '@shared/components/profile/ProfileFooterInfo.vue';
+import ProfileEditModal from '@shared/components/profile/ProfileEditModal.vue';
 
 definePageMeta({
   middleware: ['auth'],

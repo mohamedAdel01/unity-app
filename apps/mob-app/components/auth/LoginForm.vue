@@ -51,11 +51,11 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useUnityApi } from '../../composables/useUnityApi';
-import { useI18n } from '../../composables/useI18n';
-import { useGlobalStore } from '../../stores/global';
-import { useAppToast } from '../../composables/useAppToast';
-import AppPhoneInput from '../common/AppPhoneInput.vue';
+import { useUnityApi } from '@shared/composables/useUnityApi';
+import { useI18n } from '@shared/composables/useI18n';
+import { useGlobalStore } from '@shared/stores/global';
+import { useAppToast } from '@shared/composables/useAppToast';
+import AppPhoneInput from '@shared/components/common/AppPhoneInput.vue';
 
 const emit = defineEmits<{
   (e: 'success', user: any): void;
