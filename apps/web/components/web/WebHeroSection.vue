@@ -1,67 +1,106 @@
 <template>
   <section class="web-hero-section">
+    <!-- Ambient Decorative Orbs -->
+    <div class="hero-ambient" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+    </div>
+
     <div class="hero-container">
-      <!-- Accreditation Pill -->
-      <div class="hero-badge">
-        <i class="pi pi-verified"></i>
-        <span>{{ t('Unity Specialized Clinics • Officially Certified') }}</span>
-      </div>
+      <div class="hero-split-grid">
+        <!-- Text & Quick Booking Column -->
+        <div class="hero-content-col">
+          <!-- Accreditation Pill -->
+          <div class="hero-badge">
+            <i class="pi pi-verified"></i>
+            <span>{{ t('Unity Specialized Clinics • Officially Certified') }}</span>
+          </div>
 
-      <!-- Main Headline -->
-      <h1 class="hero-title">
-        {{ t('World-Class Specialized Healthcare') }}
-      </h1>
+          <!-- Main Headline -->
+          <h1 class="hero-title">
+            {{ t('Everything You Need for Your Health... In One Place') }}
+          </h1>
 
-      <!-- Short Punchy Subtitle -->
-      <p class="hero-subtitle">
-        {{ t('Top certified medical consultants, advanced diagnostic technology, and immediate confirmed appointments.') }}
-      </p>
+          <!-- Short Punchy Subtitle -->
+          <p class="hero-subtitle">
+            {{ t('Top certified medical consultants, advanced diagnostic technology, and immediate confirmed appointments.') }}
+          </p>
 
-      <!-- Quick Interactive Booking Bar -->
-      <div class="quick-booking-bar">
-        <div class="field-item">
-          <label><i class="pi pi-building"></i> {{ t('Specialized Clinic') }}</label>
-          <select v-model="selectedClinicId" class="booking-select" @change="onClinicChange">
-            <option value="">{{ t('All Clinics') }}</option>
-            <option v-for="c in clinics" :key="c.id" :value="c.id">
-              {{ getLocalizedName(c) }}
-            </option>
-          </select>
+          <!-- Quick Interactive Booking Bar -->
+          <div class="quick-booking-bar">
+            <div class="field-item">
+              <label><i class="pi pi-building"></i> {{ t('Specialized Clinic') }}</label>
+              <select v-model="selectedClinicId" class="booking-select" @change="onClinicChange">
+                <option value="">{{ t('All Clinics') }}</option>
+                <option v-for="c in clinics" :key="c.id" :value="c.id">
+                  {{ getLocalizedName(c) }}
+                </option>
+              </select>
+            </div>
+
+            <div class="field-item">
+              <label><i class="pi pi-user-plus"></i> {{ t('Doctor or Examination') }}</label>
+              <select v-model="selectedDoctorId" class="booking-select">
+                <option value="">{{ t('Select Specialist...') }}</option>
+                <option v-for="doc in availableDoctors" :key="doc.id" :value="doc.id">
+                  {{ doc.name }} ({{ doc.consultation_fee ? `${doc.consultation_fee} ${t('EGP')}` : '' }})
+                </option>
+              </select>
+            </div>
+
+            <div class="field-btn">
+              <button type="button" class="hero-book-btn" @click="handleHeroBook">
+                <i class="pi pi-calendar-plus"></i>
+                <span>{{ t('Book Appointment') }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Trust Credibility Micro-Pills -->
+          <div class="hero-trust-row">
+            <div class="trust-item">
+              <i class="pi pi-check-circle"></i>
+              <span>{{ t('Instant Confirmed Booking') }}</span>
+            </div>
+            <div class="trust-divider" />
+            <div class="trust-item">
+              <i class="pi pi-shield"></i>
+              <span>{{ t('Certified Senior Consultants') }}</span>
+            </div>
+            <div class="trust-divider" />
+            <div class="trust-item">
+              <i class="pi pi-file"></i>
+              <span>{{ t('Encrypted Digital Health Records') }}</span>
+            </div>
+          </div>
         </div>
 
-        <div class="field-item">
-          <label><i class="pi pi-user-plus"></i> {{ t('Doctor or Examination') }}</label>
-          <select v-model="selectedDoctorId" class="booking-select">
-            <option value="">{{ t('Select Specialist...') }}</option>
-            <option v-for="doc in availableDoctors" :key="doc.id" :value="doc.id">
-              {{ doc.name }} ({{ doc.consultation_fee ? `${doc.consultation_fee} ${t('EGP')}` : '' }})
-            </option>
-          </select>
-        </div>
+        <!-- Visual Showcase Column -->
+        <div class="hero-visual-col">
+          <div class="visual-card">
+            <img
+              src="https://unity-clinics.com/wp-content/uploads/2026/02/BG-HOMEHEADER-3-2-1024x898.webp"
+              alt="Unity Specialized Clinics"
+              class="hero-main-img"
+            />
+            <div class="visual-gradient-overlay"></div>
 
-        <div class="field-btn">
-          <button type="button" class="hero-book-btn" @click="handleHeroBook">
-            <i class="pi pi-calendar-plus"></i>
-            <span>{{ t('Book Appointment') }}</span>
-          </button>
-        </div>
-      </div>
+            <div class="floating-stat-pill top-pill">
+              <div class="stat-icon"><i class="pi pi-users"></i></div>
+              <div class="stat-text">
+                <strong>20+</strong>
+                <span>{{ t('Specialized Clinics') }}</span>
+              </div>
+            </div>
 
-      <!-- Trust Credibility Micro-Pills -->
-      <div class="hero-trust-row">
-        <div class="trust-item">
-          <i class="pi pi-check-circle"></i>
-          <span>{{ t('Instant Confirmed Booking') }}</span>
-        </div>
-        <div class="trust-divider" />
-        <div class="trust-item">
-          <i class="pi pi-shield"></i>
-          <span>{{ t('Certified Senior Consultants') }}</span>
-        </div>
-        <div class="trust-divider" />
-        <div class="trust-item">
-          <i class="pi pi-file"></i>
-          <span>{{ t('Encrypted Digital Health Records') }}</span>
+            <div class="floating-stat-pill bottom-pill">
+              <div class="stat-icon accent"><i class="pi pi-star-fill"></i></div>
+              <div class="stat-text">
+                <strong>4.9 / 5</strong>
+                <span>{{ t('Patient Satisfaction') }}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -145,22 +184,158 @@ onMounted(() => {
 <style scoped lang="scss">
 .web-hero-section {
   position: relative;
-  padding: 56px 20px 48px;
-  background: radial-gradient(circle at 50% 20%, rgba(var(--unity-primary-rgb), 0.08) 0%, rgba(0, 0, 0, 0) 70%),
-              linear-gradient(180deg, var(--unity-surface) 0%, var(--unity-bg) 100%);
-  display: flex;
-  justify-content: center;
-  text-align: center;
+  padding: 56px 20px 64px;
+  background: var(--unity-surface);
+  overflow: hidden;
   border-bottom: 1px solid var(--unity-border);
+
+  .hero-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -120px;
+      inset-inline-end: -80px;
+      background: rgba(var(--unity-primary-rgb), 0.12);
+    }
+
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      bottom: -100px;
+      inset-inline-start: -80px;
+      background: rgba(var(--unity-accent-rgb), 0.1);
+    }
+  }
 }
 
 .hero-container {
-  max-width: 980px;
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
   width: 100%;
+  margin: 0 auto;
+}
+
+.hero-split-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+  align-items: center;
+
+  @media (min-width: 980px) {
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 48px;
+  }
+}
+
+.hero-content-col {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 18px;
+  align-items: flex-start;
+  text-align: start;
+  gap: 16px;
+}
+
+.hero-visual-col {
+  .visual-card {
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3.5;
+    border: 1.5px solid var(--unity-border);
+    box-shadow: 0 24px 54px rgba(15, 23, 42, 0.12);
+    background: var(--unity-bg);
+
+    .hero-main-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .visual-gradient-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 45%, rgba(15, 23, 42, 0.45) 100%);
+      pointer-events: none;
+    }
+
+    .floating-stat-pill {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+
+      :global([data-theme='dark']) &,
+      :global(html.dark) & {
+        background: rgba(17, 24, 39, 0.9);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+
+      &.top-pill {
+        top: 14px;
+        inset-inline-start: 14px;
+      }
+
+      &.bottom-pill {
+        bottom: 14px;
+        inset-inline-end: 14px;
+      }
+
+      .stat-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgba(var(--unity-primary-rgb), 0.14);
+        color: var(--unity-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+
+        &.accent {
+          background: rgba(245, 158, 11, 0.16);
+          color: #f59e0b;
+        }
+      }
+
+      .stat-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+
+        strong {
+          font-size: 0.92rem;
+          font-weight: 800;
+          color: var(--unity-text-main);
+        }
+
+        span {
+          font-size: 0.72rem;
+          color: var(--unity-text-muted);
+          font-weight: 600;
+        }
+      }
+    }
+  }
 }
 
 .hero-badge {

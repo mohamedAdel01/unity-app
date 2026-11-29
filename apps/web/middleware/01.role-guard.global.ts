@@ -1,5 +1,6 @@
 import { defineNuxtRouteMiddleware, navigateTo } from '#app';
 import { useAuthStore } from '@shared/stores/auth';
+import { useBookingModal } from '@shared/composables/useBookingModal';
 
 /**
  * 01.role-guard.global.ts
@@ -37,6 +38,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // Block any cached Admin / Receptionist session on Web
   if (authStore.isAdmin || authStore.isReceptionist) {
     await authStore.logout();
-    return navigateTo('/auth/login');
+    useBookingModal().openQuickLogin();
+    return navigateTo('/');
   }
 });

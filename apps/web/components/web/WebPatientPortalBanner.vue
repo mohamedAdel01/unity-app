@@ -37,23 +37,89 @@
         </div>
 
         <div class="banner-visual">
-          <div class="mockup-glass-card">
-            <div class="glass-head">
-              <i class="pi pi-shield"></i>
-              <span>{{ t('Unity Digital Health Vault') }}</span>
-            </div>
-            <div class="glass-item">
-              <i class="pi pi-file-edit"></i>
-              <div>
-                <strong>{{ t('Comprehensive Checkup Report') }}</strong>
-                <small>{{ t('Dr. Ahmed Mahmoud • Cardiology') }}</small>
+          <div class="phone-mockup-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <!-- Ambient Top Blobs -->
+              <div class="phone-blobs" aria-hidden="true">
+                <span class="p-blob b1"></span>
+                <span class="p-blob b2"></span>
               </div>
-            </div>
-            <div class="glass-item">
-              <i class="pi pi-check"></i>
-              <div>
-                <strong>{{ t('Blood Analysis Results') }}</strong>
-                <small>{{ t('Unity Central Laboratory') }}</small>
+
+              <!-- Mini App Header -->
+              <div class="mini-header">
+                <div class="mini-user">
+                  <span class="mini-avatar">{{ isRtl ? 'أ' : 'A' }}</span>
+                  <div class="mini-greet">
+                    <span class="g-prefix">{{ t('Welcome,') }}</span>
+                    <strong class="g-name">{{ t('Ahmed Mahmoud') }}</strong>
+                  </div>
+                </div>
+                <span class="mini-bell"><i class="pi pi-bell"></i></span>
+              </div>
+
+              <!-- Mini Upcoming Appointment -->
+              <div class="mini-section-head">
+                <strong>{{ t("Today's Appointments") }}</strong>
+                <span>{{ t('View All') }}</span>
+              </div>
+              <div class="mini-apt-card">
+                <div class="apt-avatar"><i class="pi pi-user-md"></i></div>
+                <div class="apt-info">
+                  <strong>{{ t('Dr. Ahmed Mostafa') }}</strong>
+                  <span>10:00 AM • {{ t('Cardiology') }}</span>
+                </div>
+                <span class="apt-badge">{{ t('Confirmed') }}</span>
+              </div>
+
+              <!-- Mini 2x2 Categories Grid -->
+              <div class="mini-section-head">
+                <strong>{{ t('What are you looking for today?') }}</strong>
+              </div>
+              <div class="mini-grid-2x2">
+                <div class="mini-cat-card">
+                  <span class="cat-icon clinic"><i class="pi pi-building"></i></span>
+                  <strong>{{ t('Clinic Reservation') }}</strong>
+                </div>
+                <div class="mini-cat-card">
+                  <span class="cat-icon online"><i class="pi pi-video"></i></span>
+                  <strong>{{ t('Online Video Consultation') }}</strong>
+                </div>
+                <div class="mini-cat-card">
+                  <span class="cat-icon home"><i class="pi pi-home"></i></span>
+                  <strong>{{ t('Home Visit Reservation') }}</strong>
+                </div>
+                <div class="mini-cat-card">
+                  <span class="cat-icon lab"><i class="pi pi-heart-fill"></i></span>
+                  <strong>{{ t('Medical Services') }}</strong>
+                </div>
+              </div>
+
+              <!-- Mini Modern Offer Card -->
+              <div class="mini-offer-card">
+                <img
+                  src="https://unity-clinics.com/wp-content/uploads/2026/02/about-clinic-2-600x800.jpeg"
+                  alt="Unity Offer"
+                  class="mini-offer-bg"
+                />
+                <div class="mini-offer-veil"></div>
+                <span class="mini-offer-disc">-30%</span>
+                <div class="mini-offer-content">
+                  <strong>{{ t('Comprehensive Checkup') }}</strong>
+                  <div class="mini-offer-bottom">
+                    <span class="m-price">550 {{ t('EGP') }}</span>
+                    <span class="m-cta">{{ t('Book Offer') }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini Floating Bottom Nav -->
+              <div class="mini-bottom-nav">
+                <span class="m-nav active"><i class="pi pi-home"></i></span>
+                <span class="m-nav"><i class="pi pi-tag"></i></span>
+                <span class="m-fab"><i class="pi pi-plus"></i></span>
+                <span class="m-nav"><i class="pi pi-calendar"></i></span>
+                <span class="m-nav"><i class="pi pi-user"></i></span>
               </div>
             </div>
           </div>
@@ -67,8 +133,9 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { useI18n } from '@shared/composables/useI18n';
 import { useAuthStore } from '@shared/stores/auth';
+import { useBookingModal } from '@shared/composables/useBookingModal';
 
-const { t } = useI18n();
+const { t, isRtl } = useI18n();
 const authStore = useAuthStore();
 
 // 2. Data (refs, reactive state)
@@ -161,11 +228,14 @@ const authStore = useAuthStore();
     .portal-cta-btn {
       height: 44px;
       padding: 0 22px;
+      border: none;
       border-radius: 12px;
       background: var(--unity-primary);
       color: #fff;
       font-size: 0.88rem;
       font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -204,56 +274,373 @@ const authStore = useAuthStore();
   display: flex;
   justify-content: center;
 
-  .mockup-glass-card {
+  .phone-mockup-frame {
     width: 100%;
-    max-width: 340px;
-    background: var(--unity-surface);
-    border: 1.5px solid var(--unity-border);
-    border-radius: 20px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    max-width: 288px;
+    background: #0f172a;
+    border-radius: 36px;
+    padding: 9px;
+    box-shadow: 0 24px 55px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    position: relative;
 
-    .glass-head {
+    .phone-notch {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 16px;
+      border-radius: 999px;
+      background: #0f172a;
+      z-index: 10;
+    }
+
+    .phone-screen {
+      position: relative;
+      background: var(--unity-bg);
+      border-radius: 28px;
+      padding: 34px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    .phone-blobs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+
+      .p-blob {
+        position: absolute;
+        border-radius: 50%;
+      }
+
+      .b1 {
+        width: 120px;
+        height: 120px;
+        top: -50px;
+        inset-inline-end: -25px;
+        background: rgba(var(--unity-primary-rgb), 0.14);
+      }
+
+      .b2 {
+        width: 90px;
+        height: 90px;
+        top: -35px;
+        inset-inline-end: 45px;
+        background: rgba(var(--unity-accent-rgb), 0.1);
+      }
+    }
+
+    .mini-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .mini-user {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+
+        .mini-avatar {
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          background: var(--unity-primary);
+          color: #ffffff;
+          font-size: 0.72rem;
+          font-weight: 800;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .mini-greet {
+          display: flex;
+          flex-direction: column;
+          line-height: 1.15;
+
+          .g-prefix {
+            font-size: 0.56rem;
+            color: var(--unity-text-muted);
+          }
+
+          .g-name {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--unity-text-main);
+          }
+        }
+      }
+
+      .mini-bell {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--unity-surface);
+        border: 1px solid var(--unity-border);
+        color: var(--unity-text-main);
+        font-size: 0.68rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    .mini-section-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+
+      strong {
+        font-size: 0.66rem;
+        font-weight: 800;
+        color: var(--unity-text-main);
+      }
+
+      span {
+        font-size: 0.56rem;
+        font-weight: 700;
+        color: var(--unity-primary);
+      }
+    }
+
+    .mini-apt-card {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--unity-primary);
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--unity-border);
-    }
-
-    .glass-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       border-radius: 12px;
-      background: var(--unity-bg);
+      background: var(--unity-surface);
       border: 1px solid var(--unity-border);
 
-      i {
-        font-size: 1.1rem;
+      .apt-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        background: rgba(var(--unity-primary-rgb), 0.12);
         color: var(--unity-primary);
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
       }
 
-      div {
+      .apt-info {
+        flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
+        gap: 1px;
 
         strong {
-          font-size: 0.82rem;
+          font-size: 0.64rem;
+          font-weight: 700;
           color: var(--unity-text-main);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
-        small {
-          font-size: 0.70rem;
+        span {
+          font-size: 0.54rem;
           color: var(--unity-text-muted);
         }
+      }
+
+      .apt-badge {
+        font-size: 0.52rem;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba(92, 128, 66, 0.14);
+        color: var(--unity-primary);
+        flex-shrink: 0;
+      }
+    }
+
+    .mini-grid-2x2 {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+
+      .mini-cat-card {
+        background: var(--unity-surface);
+        border: 1px solid var(--unity-border);
+        border-radius: 12px;
+        padding: 9px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 5px;
+
+        .cat-icon {
+          width: 26px;
+          height: 26px;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.72rem;
+
+          &.clinic {
+            background: rgba(var(--unity-primary-rgb), 0.12);
+            color: var(--unity-primary);
+          }
+
+          &.online {
+            background: rgba(var(--unity-slate-rgb), 0.12);
+            color: var(--unity-slate);
+          }
+
+          &.home {
+            background: rgba(var(--unity-terracotta-rgb), 0.12);
+            color: var(--unity-terracotta);
+          }
+
+          &.lab {
+            background: rgba(var(--unity-sage-rgb), 0.12);
+            color: var(--unity-sage);
+          }
+        }
+
+        strong {
+          font-size: 0.58rem;
+          font-weight: 700;
+          color: var(--unity-text-main);
+          line-height: 1.25;
+        }
+      }
+    }
+
+    .mini-offer-card {
+      position: relative;
+      z-index: 1;
+      border-radius: 14px;
+      background: var(--unity-surface);
+      border: 1px solid var(--unity-border);
+      padding: 10px;
+      overflow: hidden;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+
+      .mini-offer-bg {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        width: 55%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      .mini-offer-veil {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to left, transparent 10%, var(--unity-surface) 88%);
+        pointer-events: none;
+      }
+
+      .mini-offer-disc {
+        position: absolute;
+        top: 7px;
+        inset-inline-end: 7px;
+        font-size: 0.52rem;
+        font-weight: 700;
+        padding: 1.5px 6px;
+        border-radius: 999px;
+        background: rgba(var(--unity-primary-rgb), 0.14);
+        color: var(--unity-primary);
+        z-index: 2;
+      }
+
+      .mini-offer-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        strong {
+          font-size: 0.66rem;
+          font-weight: 800;
+          color: var(--unity-text-main);
+          max-width: 72%;
+        }
+
+        .mini-offer-bottom {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+
+          .m-price {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--unity-primary);
+          }
+
+          .m-cta {
+            font-size: 0.56rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--unity-primary) 0%, var(--unity-accent) 100%);
+            padding: 3px 9px;
+            border-radius: 999px;
+          }
+        }
+      }
+    }
+
+    .mini-bottom-nav {
+      position: relative;
+      z-index: 2;
+      margin-top: 2px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--unity-surface);
+      border: 1px solid var(--unity-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+
+      .m-nav {
+        font-size: 0.72rem;
+        color: var(--unity-text-muted);
+
+        &.active {
+          color: var(--unity-primary);
+        }
+      }
+
+      .m-fab {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--unity-primary);
+        color: #ffffff;
+        font-size: 0.72rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: -12px;
+        box-shadow: 0 4px 10px rgba(var(--unity-primary-rgb), 0.35);
       }
     }
   }

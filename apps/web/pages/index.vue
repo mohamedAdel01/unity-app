@@ -2,10 +2,8 @@
   <HomeDashboardView v-if="showPatientDashboard" />
   <div v-else class="web-landing-page">
     <WebHeroSection />
-    <WebClinicsGrid />
-    <WebTopDoctors />
-    <WebFeaturedOffers />
-    <WebQuickSteps />
+    <WebVideoShowcase />
+    <WebPartnersSection />
     <WebPatientPortalBanner />
   </div>
 </template>
@@ -17,10 +15,8 @@ import { useI18n } from '@shared/composables/useI18n';
 import { useAuthStore } from '@shared/stores/auth';
 import HomeDashboardView from '@shared/components/home/HomeDashboardView.vue';
 import WebHeroSection from '../components/web/WebHeroSection.vue';
-import WebClinicsGrid from '../components/web/WebClinicsGrid.vue';
-import WebTopDoctors from '../components/web/WebTopDoctors.vue';
-import WebFeaturedOffers from '../components/web/WebFeaturedOffers.vue';
-import WebQuickSteps from '../components/web/WebQuickSteps.vue';
+import WebVideoShowcase from '../components/web/WebVideoShowcase.vue';
+import WebPartnersSection from '../components/web/WebPartnersSection.vue';
 import WebPatientPortalBanner from '../components/web/WebPatientPortalBanner.vue';
 
 const authStore = useAuthStore();

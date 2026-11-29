@@ -44,7 +44,7 @@ export function useAppBackButton() {
 
     // 3. Check if we are on a root exit page
     const currentPath = route.path;
-    const rootPaths = ['/', '/admin', '/auth/login'];
+    const rootPaths = ['/', '/admin'];
     const isRootPage = rootPaths.includes(currentPath);
 
     // If not on root page, navigate back

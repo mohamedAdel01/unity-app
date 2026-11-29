@@ -1,5 +1,6 @@
 import { defineNuxtRouteMiddleware, navigateTo } from '#app';
 import { useAuthStore } from '@shared/stores/auth';
+import { useBookingModal } from '@shared/composables/useBookingModal';
 
 /**
  * 01.role-guard.global.ts
@@ -23,10 +24,8 @@ export default defineNuxtRouteMiddleware((to) => {
   // Strictly protect all /admin routes (Admin & Receptionist) for unauthenticated users and non-staff
   if (path.startsWith('/admin')) {
     if (!authStore.isAuthenticated) {
-      return navigateTo({
-        path: '/auth/login',
-        query: { redirect: to.fullPath },
-      });
+      useBookingModal().openQuickLogin({ redirect: to.fullPath });
+      return navigateTo('/');
     }
     if (!authStore.isAdmin && !authStore.isReceptionist) {
       return navigateTo('/');

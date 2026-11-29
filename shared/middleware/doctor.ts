@@ -1,10 +1,11 @@
 import { defineNuxtRouteMiddleware, navigateTo, abortNavigation } from '#app';
 import { useAuthStore } from '@shared/stores/auth';
+import { useBookingModal } from '@shared/composables/useBookingModal';
 
 /**
  * Doctor Role Middleware:
  * Strictly restricts route access to registered medical doctors.
- * 1. If unauthenticated -> redirects to '/auth/login'.
+ * 1. If unauthenticated -> opens QuickLoginModal drawer on '/'.
  * 2. If authenticated as non-doctor -> aborts with 403 or redirects to home.
  */
 export default defineNuxtRouteMiddleware((to) => {
@@ -13,10 +14,8 @@ export default defineNuxtRouteMiddleware((to) => {
 
   // 1. Must be authenticated
   if (!authStore.isAuthenticated) {
-    return navigateTo({
-      path: '/auth/login',
-      query: { redirect: to.fullPath },
-    });
+    useBookingModal().openQuickLogin({ redirect: to.fullPath });
+    return navigateTo('/');
   }
 
   // 2. Must be a doctor
