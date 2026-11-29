@@ -10,8 +10,8 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref } from 'vue';
-import OffersHeader from '../components/offers/OffersHeader.vue';
-import OffersCatalog from '../components/offers/OffersCatalog.vue';
+import OffersHeader from '../../components/offers/OffersHeader.vue';
+import OffersCatalog from '../../components/offers/OffersCatalog.vue';
 
 // 2. Data (refs, reactive state)
 const catalogRef = ref<any>(null);

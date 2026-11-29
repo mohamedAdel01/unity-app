@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { ref, onMounted } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { useUnityApi } from '../../composables/useUnityApi';
 import HomeHeader from './HomeHeader.vue';
 import HomeUpcomingCard from './HomeUpcomingCard.vue';
@@ -46,6 +46,10 @@ const isInitialLoading = ref(true);
 
 // 4. Methods (functions, handlers)
 const PATIENT_APPOINTMENTS = async () => {
+  if (!api.isAuthenticated.value) {
+    upcomingAppointments.value = [];
+    return;
+  }
   try {
     const res = await api.apiRequest({ service: 'PATIENT_APPOINTMENTS' });
     const raw = Array.isArray(res?.data) ? res.data : (res?.data?.items || []);
@@ -73,6 +77,16 @@ const PATIENT_APPOINTMENTS = async () => {
 };
 
 // 5. Watches (watch, watchEffect)
+watch(
+  () => api.isAuthenticated.value,
+  (isAuthed) => {
+    if (isAuthed) {
+      PATIENT_APPOINTMENTS();
+    } else {
+      upcomingAppointments.value = [];
+    }
+  }
+);
 
 // 6. Hooks (onMounted, onUnmounted, etc.)
 onMounted(async () => {

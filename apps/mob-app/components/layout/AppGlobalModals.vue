@@ -14,6 +14,14 @@
       v-model="bookingModal.isNotificationOpen.value"
     />
 
+    <!-- Quick Sign In / Register Popup for Guest Booking -->
+    <QuickLoginModal
+      :model-value="bookingModal.isQuickLoginOpen.value"
+      :pending-booking="bookingModal.pendingBookingOptions.value"
+      @update:model-value="(val) => { if (!val) bookingModal.closeQuickLogin(); }"
+      @authenticated="bookingModal.resumePendingBooking()"
+    />
+
     <!-- 15-minute Booking & Payment Checkout Wizard -->
     <BookingFlowModal
       :model-value="bookingModal.isBookingFlowOpen?.value ?? false"
@@ -38,6 +46,7 @@ import { useBookingModal } from '../../composables/useBookingModal';
 import QuickBookModal from '../QuickBookModal.vue';
 import NotificationSheet from '../NotificationSheet.vue';
 import BookingFlowModal from '../BookingFlowModal.vue';
+import QuickLoginModal from '../auth/QuickLoginModal.vue';
 
 const router = useRouter();
 
@@ -49,23 +58,23 @@ const bookingModal = useBookingModal();
 
 // 4. Methods (functions, handlers)
 const onSelectDoctor = () => {
-  router.push('/services?tab=doctors&type=clinic');
+  router.push('/patient/services?tab=doctors&type=clinic');
 };
 
 const onSelectOnline = () => {
-  router.push('/services?tab=doctors&type=online');
+  router.push('/patient/services?tab=doctors&type=online');
 };
 
 const onSelectHome = () => {
-  router.push('/services?tab=doctors&type=home');
+  router.push('/patient/services?tab=doctors&type=home');
 };
 
 const onSelectService = () => {
-  router.push('/services?tab=services');
+  router.push('/patient/services?tab=services');
 };
 
 const onBookingCompleted = () => {
-  router.push('/appointments');
+  router.push('/patient/appointments');
 };
 
 // 5. Watches (watch, watchEffect)

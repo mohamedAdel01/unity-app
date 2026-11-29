@@ -5,7 +5,7 @@
       <span class="group-title">{{ t('Help & Legal Information') }}</span>
       <div class="group-card">
         <!-- Item 1: الدعم الفني -->
-        <button class="menu-item-row" @click="navigate('/support')">
+        <button class="menu-item-row" @click="navigate('/patient/support')">
           <div class="item-icon-box light-green">
             <i class="pi pi-headphones"></i>
           </div>

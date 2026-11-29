@@ -5,7 +5,7 @@
       <div class="onboarding-brand-pill">
         <img src="/logo-small.webp" alt="Unity Clinics" class="onboarding-logo-img" />
       </div>
-      <button type="button" class="skip-btn" @click="router.push('/auth/register')">
+      <button type="button" class="skip-btn" @click="finishOnboarding">
         {{ t('Skip') }}
       </button>
     </header>
@@ -52,7 +52,7 @@
       <!-- Bottom Action Button & Auth Helper -->
       <div class="action-footer">
         <button type="button" class="primary-action-btn" @click="nextSlide">
-          <span>{{ currentSlide < slides.length - 1 ? t('Continue') : t('Create New Account') }}</span>
+          <span>{{ currentSlide < slides.length - 1 ? t('Continue') : t('Start Browsing') }}</span>
               <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
                 xmlns="http://www.w3.org/2000/svg">
                 <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
@@ -75,19 +75,19 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { useI18n } from '../../composables/useI18n';
 import { useTheme } from '../../composables/useTheme';
+import { useOnboarding } from '../../composables/useOnboarding';
 // Direct asset imports so Vite/Nuxt resolves and bundles them reliably
 import slide1 from '~/assets/images/onboarding/slide-1.webp';
 import slide2 from '~/assets/images/onboarding/slide-2.webp';
 import slide3 from '~/assets/images/onboarding/slide-3.webp';
 
-const router = useRouter();
-
 const { t } = useI18n();
 
 const { currentTheme } = useTheme();
+
+const { completeOnboarding } = useOnboarding();
 
 // 2. Data (refs, reactive state)
 const currentSlide = ref(0);
@@ -118,12 +118,15 @@ let touchStartX = 0;
 const isDark = computed(() => currentTheme.value === 'dark');
 
 // 4. Methods (functions, handlers)
+const finishOnboarding = () => {
+  completeOnboarding();
+};
+
 const nextSlide = () => {
   if (currentSlide.value < slides.length - 1)
     currentSlide.value++;
   else
-    router.push('/auth/register');
-
+    finishOnboarding();
 };
 
 const onTouchStart = (e: TouchEvent) => {

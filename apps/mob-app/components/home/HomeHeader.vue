@@ -15,7 +15,7 @@
       <div class="user-details">
         <h2 class="greeting-name">
           <span class="greeting-prefix">{{ t('Welcome,') }}</span>
-          <span class="greeting-user">{{ currentUser?.name || '' }}</span>
+          <span class="greeting-user">{{ currentUser?.name || t('Guest') }}</span>
         </h2>
       </div>
     </div>

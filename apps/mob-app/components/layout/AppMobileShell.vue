@@ -34,6 +34,7 @@ import { useAuthStore } from '../../stores/auth';
 import { useBookingModal } from '../../composables/useBookingModal';
 import { useModalState } from '../../composables/useModalState';
 import { useAppBackButton } from '../../composables/useAppBackButton';
+import { useOnboarding } from '../../composables/useOnboarding';
 import BottomNavBar from './BottomNavBar.vue';
 import AdminBottomNavBar from './AdminBottomNavBar.vue';
 import AppGlobalModals from './AppGlobalModals.vue';
@@ -52,6 +53,9 @@ const { isAnyModalOpen, initModalObserver, destroyModalObserver } = useModalStat
 const { initBackButtonHandler, destroyBackButtonHandler } = useAppBackButton();
 
 const { initLocale } = useI18n();
+
+const { isOnboardingCompleted, initOnboarding } = useOnboarding();
+initOnboarding();
 
 // 2. Data (refs, reactive state)
 const isNativePlatform = computed(() => {
@@ -73,7 +77,7 @@ const showAdminNav = computed(() => {
 });
 
 const isOnboarding = computed(() => {
-  return route.path === '/' && !authStore.isAuthenticated;
+  return route.path === '/' && !authStore.isAuthenticated && !isOnboardingCompleted.value;
 });
 
 const hideBottomNav = computed(() => {

@@ -19,14 +19,14 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, onMounted } from 'vue';
-import { useGlobalStore } from '../stores/global';
-import { useUnityApi } from '../composables/useUnityApi';
-import { useBookingModal } from '../composables/useBookingModal';
-import { useAppToast } from '../composables/useAppToast';
-import { useI18n } from '../composables/useI18n';
-import RecordsHeader from '../components/records/RecordsHeader.vue';
-import RecordsTabs from '../components/records/RecordsTabs.vue';
-import RecordsList from '../components/records/RecordsList.vue';
+import { useGlobalStore } from '../../stores/global';
+import { useUnityApi } from '../../composables/useUnityApi';
+import { useBookingModal } from '../../composables/useBookingModal';
+import { useAppToast } from '../../composables/useAppToast';
+import { useI18n } from '../../composables/useI18n';
+import RecordsHeader from '../../components/records/RecordsHeader.vue';
+import RecordsTabs from '../../components/records/RecordsTabs.vue';
+import RecordsList from '../../components/records/RecordsList.vue';
 
 definePageMeta({
   middleware: ['auth', 'patient'],

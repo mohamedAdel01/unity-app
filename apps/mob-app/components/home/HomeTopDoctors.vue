@@ -5,7 +5,7 @@
         <i class="pi pi-verified verified-icon"></i>
         <h4>{{ t('Our Top Doctors') }}</h4>
       </div>
-      <NuxtLink to="/services?tab=doctors" class="see-all-link">
+      <NuxtLink to="/patient/services?tab=doctors" class="see-all-link">
         {{ t('View All') }} 
         <i :class="isRtl ? 'pi pi-angle-left' : 'pi pi-angle-right'"></i>
       </NuxtLink>

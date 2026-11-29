@@ -117,13 +117,13 @@ const { t } = useI18n();
 // 4. Methods (functions, handlers)
 const navigateToCategory = (type: 'clinic' | 'online' | 'home' | 'lab') => {
   if (type === 'clinic') {
-    router.push('/services?tab=doctors&type=clinic');
+    router.push('/patient/services?tab=doctors&type=clinic');
   } else if (type === 'online') {
-    router.push('/services?tab=doctors&type=online');
+    router.push('/patient/services?tab=doctors&type=online');
   } else if (type === 'home') {
-    router.push('/services?tab=doctors&type=home');
+    router.push('/patient/services?tab=doctors&type=home');
   } else {
-    router.push('/services?tab=services');
+    router.push('/patient/services?tab=services');
   }
 };
 

@@ -253,6 +253,8 @@ export default {
 
   // Home Screen
   "Welcome,": "مرحباً،",
+  "Guest": "زائرنا الكريم",
+  "Start Browsing": "ابدأ التصفح",
   "How are you feeling today?": "كيف تشعر اليوم؟",
   "Get the finest healthcare for you and your family at your fingertips": "احصل على أفضل رعاية صحية لك ولعائلتك بلمسة واحدة",
   "Search for doctor, test, scan, or service...": "ابحث عن طبيب، تحليل، أشعة، أو خدمة...",
@@ -482,6 +484,11 @@ export default {
   "Please fill all required fields in step 1": "يرجى ملء جميع الحقول المطلوبة في الخطوة الأولى",
   "Sign In": "تسجيل الدخول",
   "Create Account": "إنشاء حساب",
+  "Quick Sign In": "تسجيل دخول سريع",
+  "Sign in quickly to complete your booking": "سجّل دخولك سريعاً لإتمام الحجز",
+  "Booking item": "الحجز المختار",
+  "Sign In & Continue Booking": "دخول وإتمام الحجز",
+  "Create Account & Continue": "إنشاء حساب وإتمام الحجز",
   "Create New Account": "إنشاء حساب جديد",
   "Or via quick access": "أو عبر الدخول السريع",
   "National Nafath": "النفاذ الوطني",

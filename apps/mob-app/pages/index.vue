@@ -1,21 +1,25 @@
 <template>
   <div class="home-page-container">
-    <HomeDashboardView v-if="authStore.isAuthenticated && !authStore.isReceptionist && !authStore.isAdmin" />
+    <HomeDashboardView v-if="showPatientHome" />
     <OnboardingScreen v-else-if="!authStore.isAuthenticated" />
   </div>
 </template>
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import { useOnboarding } from '../composables/useOnboarding';
 import HomeDashboardView from '../components/home/HomeDashboardView.vue';
 import OnboardingScreen from '../components/onboarding/OnboardingScreen.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const { isOnboardingCompleted, initOnboarding } = useOnboarding();
 
 authStore.initAuth();
+initOnboarding();
 
 if (authStore.isAuthenticated) {
   if (authStore.isAdmin) {
@@ -28,6 +32,10 @@ if (authStore.isAuthenticated) {
 // 2. Data (refs, reactive state)
 
 // 3. Computed (computed properties)
+const showPatientHome = computed(() => {
+  if (authStore.isAdmin || authStore.isReceptionist) return false;
+  return authStore.isAuthenticated || isOnboardingCompleted.value;
+});
 
 // 4. Methods (functions, handlers)
 

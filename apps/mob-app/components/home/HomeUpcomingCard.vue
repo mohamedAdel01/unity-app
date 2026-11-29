@@ -7,7 +7,7 @@
           {{ appointmentsList.length }}
         </span>
       </div>
-      <NuxtLink to="/appointments" class="see-all-link">
+      <NuxtLink to="/patient/appointments" class="see-all-link">
         <span>{{ t('View All') }}</span>
         <i :class="isRtl ? 'pi pi-angle-left' : 'pi pi-angle-right'"></i>
       </NuxtLink>
@@ -220,7 +220,7 @@ const openDetails = (apt: any) => {
       type: apt.type || (apt.offer ? 'examination' : (apt.examination ? 'examination' : 'consultation')),
     });
   } else {
-    router.push('/appointments');
+    router.push('/patient/appointments');
   }
 };
 

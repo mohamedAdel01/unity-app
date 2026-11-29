@@ -1,8 +1,22 @@
 import { ref } from 'vue';
+import { useAuthStore } from '../stores/auth';
+
+export interface BookingFlowOptions {
+  doctor?: any;
+  service?: any;
+  examination?: any;
+  date?: string;
+  slot?: any;
+  type?: 'consultation' | 'follow_up' | 'examination';
+  consultationType?: 'clinic' | 'online' | 'home';
+  appointment?: any;
+}
 
 const isQuickBookOpen = ref(false);
 const isBookingFlowOpen = ref(false);
 const isNotificationOpen = ref(false);
+const isQuickLoginOpen = ref(false);
+const pendingBookingOptions = ref<BookingFlowOptions | null>(null);
 
 const activeDoctor = ref<any>(null);
 const activeService = ref<any>(null);
@@ -21,16 +35,18 @@ export function useBookingModal() {
     isQuickBookOpen.value = false;
   };
 
-  const openBookingFlow = (options: {
-    doctor?: any;
-    service?: any;
-    examination?: any;
-    date?: string;
-    slot?: any;
-    type?: 'consultation' | 'follow_up' | 'examination';
-    consultationType?: 'clinic' | 'online' | 'home';
-    appointment?: any;
-  } = {}) => {
+  const openBookingFlow = (options: BookingFlowOptions = {}) => {
+    const authStore = useAuthStore();
+    if (!authStore.initialized) {
+      authStore.initAuth();
+    }
+
+    if (!authStore.isAuthenticated) {
+      pendingBookingOptions.value = options;
+      isQuickLoginOpen.value = true;
+      return;
+    }
+
     const isExam = options.type === 'examination' || Boolean(options.examination || options.service);
     activeDoctor.value = isExam ? (options.doctor || null) : (options.doctor !== undefined ? options.doctor : (options.appointment?.doctor || null));
     activeService.value = options.service || options.examination || options.appointment?.examination || options.appointment?.offer || null;
@@ -40,6 +56,20 @@ export function useBookingModal() {
     activeConsultationType.value = options.consultationType || (options.appointment?.consultation_type as any) || 'clinic';
     activeAppointment.value = options.appointment || null;
     isBookingFlowOpen.value = true;
+  };
+
+  const closeQuickLogin = () => {
+    isQuickLoginOpen.value = false;
+    pendingBookingOptions.value = null;
+  };
+
+  const resumePendingBooking = () => {
+    const pending = pendingBookingOptions.value;
+    isQuickLoginOpen.value = false;
+    pendingBookingOptions.value = null;
+    if (pending) {
+      openBookingFlow(pending);
+    }
   };
 
   const closeBookingFlow = () => {
@@ -64,6 +94,8 @@ export function useBookingModal() {
     isQuickBookOpen,
     isBookingFlowOpen,
     isNotificationOpen,
+    isQuickLoginOpen,
+    pendingBookingOptions,
     activeDoctor,
     activeService,
     activeDate,
@@ -75,6 +107,8 @@ export function useBookingModal() {
     closeQuickBook,
     openBookingFlow,
     closeBookingFlow,
+    closeQuickLogin,
+    resumePendingBooking,
     openNotifications,
     closeNotifications,
   };

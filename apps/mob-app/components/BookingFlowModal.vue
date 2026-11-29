@@ -1438,7 +1438,7 @@ const closePaymobModal = () => {
 
 const goToAppointments = () => {
   close();
-  router.push('/appointments');
+  router.push('/patient/appointments');
 };
 
 const goToHome = () => {

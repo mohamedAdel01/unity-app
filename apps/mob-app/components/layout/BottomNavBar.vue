@@ -7,7 +7,7 @@
     </NuxtLink>
 
     <!-- Tab 2: Offers (العروض) -->
-    <NuxtLink to="/offers" class="nav-btn" :class="{ 'active': route.path === '/offers' }">
+    <NuxtLink to="/patient/offers" class="nav-btn" :class="{ 'active': route.path === '/patient/offers' }">
       <i class="pi pi-tag"></i>
       <span>{{ t('Offers') }}</span>
     </NuxtLink>
@@ -25,7 +25,7 @@
     </div>
 
     <!-- Tab 4: Bookings (حجوزاتي) -->
-    <NuxtLink to="/appointments" class="nav-btn" :class="{ 'active': route.path === '/appointments' }">
+    <NuxtLink to="/patient/appointments" class="nav-btn" :class="{ 'active': route.path === '/patient/appointments' }">
       <i class="pi pi-calendar"></i>
       <span>{{ t('Appointments') }}</span>
     </NuxtLink>

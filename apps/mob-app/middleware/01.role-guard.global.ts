@@ -18,11 +18,24 @@ export default defineNuxtRouteMiddleware((to) => {
   const authStore = useAuthStore();
   authStore.initAuth();
 
+  const path = to.path;
+
+  // Strictly protect all /admin routes (Admin & Receptionist) for unauthenticated users and non-staff
+  if (path.startsWith('/admin')) {
+    if (!authStore.isAuthenticated) {
+      return navigateTo({
+        path: '/auth/login',
+        query: { redirect: to.fullPath },
+      });
+    }
+    if (!authStore.isAdmin && !authStore.isReceptionist) {
+      return navigateTo('/');
+    }
+  }
+
   if (!authStore.isAuthenticated) {
     return;
   }
-
-  const path = to.path;
 
   // Allow auth routes in case of logout / login
   if (path.startsWith('/auth')) {
