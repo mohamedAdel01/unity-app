@@ -455,8 +455,8 @@ onUnmounted(() => {
 
     h3 {
       margin: 0;
-      font-size: 1.02rem;
-      font-weight: 800;
+      font-size: 0.94rem;
+      font-weight: 700;
       color: var(--unity-text-main);
     }
 
@@ -657,7 +657,7 @@ onUnmounted(() => {
   border-radius: 14px;
   background: var(--unity-primary);
   color: #ffffff;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 700;
   display: flex;
   align-items: center;

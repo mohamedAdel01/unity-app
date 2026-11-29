@@ -293,8 +293,8 @@ onUnmounted(() => {
 
       h4 {
         margin: 0;
-        font-size: 1rem;
-        font-weight: 800;
+        font-size: 0.94rem;
+        font-weight: 700;
         color: var(--unity-text-main);
       }
     }

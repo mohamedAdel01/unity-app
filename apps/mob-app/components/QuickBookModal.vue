@@ -185,8 +185,8 @@ const chooseService = () => {
   margin-bottom: 16px;
 
   h3 {
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 0.94rem;
+    font-weight: 700;
     color: var(--unity-text-main);
   }
 
@@ -221,9 +221,9 @@ const chooseService = () => {
 .option {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border-radius: 16px;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
   border: 1.5px solid var(--unity-border);
   background: var(--unity-surface);
   cursor: pointer;
@@ -236,13 +236,13 @@ const chooseService = () => {
 }
 
 .option-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   flex-shrink: 0;
 
   &.clinic,
@@ -293,7 +293,7 @@ const chooseService = () => {
 
 .option-label {
   flex: 1;
-  font-size: 1rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--unity-text-main);
   text-align: start;
