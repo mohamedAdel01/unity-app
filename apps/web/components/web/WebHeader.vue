@@ -1,27 +1,28 @@
 <template>
-  <header class="web-header">
+  <header
+    class="web-header"
+    :class="{
+      'is-fixed': isFixedHeader,
+      'is-hero-overlay': isHeroOverlay,
+      'is-scrolled': isScrolled
+    }"
+  >
     <div class="header-container">
       <!-- Brand Logo & Name -->
       <NuxtLink to="/" class="brand-link">
         <img src="/logo.webp" alt="Unity Specialized Clinics" class="brand-logo" />
-        <div class="brand-titles">
-          <span class="brand-name">{{ t('Unity Specialized Clinics') }}</span>
-          <span class="brand-subtitle">{{ t('Official Medical Services & Patient Information Portal') }}</span>
-        </div>
+        <span class="brand-name">{{ t('Unity Specialized Clinics') }}</span>
       </NuxtLink>
 
       <!-- Desktop Navigation Links -->
       <nav class="nav-links">
         <NuxtLink to="/" class="nav-link" :class="{ active: route.path === '/' }">
-          <i class="pi pi-home"></i>
           <span>{{ t('Home') }}</span>
         </NuxtLink>
         <NuxtLink to="/patient/services" class="nav-link" :class="{ active: route.path.startsWith('/patient/services') }">
-          <i class="pi pi-th-large"></i>
           <span>{{ t('Services & Labs') }}</span>
         </NuxtLink>
         <NuxtLink to="/patient/offers" class="nav-link" :class="{ active: route.path.startsWith('/patient/offers') }">
-          <i class="pi pi-tag"></i>
           <span>{{ t('Medical Offers') }}</span>
         </NuxtLink>
         <NuxtLink 
@@ -30,7 +31,6 @@
           class="nav-link" 
           :class="{ active: route.path.startsWith('/patient/appointments') }"
         >
-          <i class="pi pi-calendar"></i>
           <span>{{ t('Appointments') }}</span>
         </NuxtLink>
         <NuxtLink 
@@ -39,7 +39,6 @@
           class="nav-link" 
           :class="{ active: route.path.startsWith('/patient/records') }"
         >
-          <i class="pi pi-file"></i>
           <span>{{ t('Medical Records') }}</span>
         </NuxtLink>
         <NuxtLink 
@@ -55,15 +54,23 @@
 
       <!-- Action Utilities -->
       <div class="header-actions">
-        <!-- Book Now Primary Action -->
+        <!-- Language & Theme Minimal Toggles -->
         <button 
-          v-if="!authStore.isAdmin" 
           type="button" 
-          class="book-cta-btn" 
-          @click="bookingModal.openBookingFlow()"
+          class="tool-btn" 
+          :title="locale === 'ar' ? 'Switch to English' : 'التحويل للعربية'" 
+          @click="toggleLang"
         >
-          <i class="pi pi-calendar-plus"></i>
-          <span>{{ t('Book Appointment') }}</span>
+          <span class="lang-text">{{ locale === 'ar' ? 'EN' : 'عربي' }}</span>
+        </button>
+
+        <button 
+          type="button" 
+          class="tool-btn" 
+          :aria-label="t('Toggle Theme')" 
+          @click="theme.toggleDark()"
+        >
+          <i :class="theme.currentTheme.value === 'dark' ? 'pi pi-sun' : 'pi pi-moon'"></i>
         </button>
 
         <!-- User Authentication Pill -->
@@ -79,26 +86,6 @@
             <span>{{ t('Login') }}</span>
           </button>
         </template>
-
-        <!-- Language Switcher -->
-        <button 
-          type="button" 
-          class="tool-btn" 
-          :title="locale === 'ar' ? 'Switch to English' : 'التحويل للعربية'" 
-          @click="toggleLang"
-        >
-          <span class="lang-text">{{ locale === 'ar' ? 'EN' : 'عربي' }}</span>
-        </button>
-
-        <!-- Theme Switcher -->
-        <button 
-          type="button" 
-          class="tool-btn" 
-          :aria-label="t('Toggle Theme')" 
-          @click="theme.toggleDark()"
-        >
-          <i :class="theme.currentTheme.value === 'dark' ? 'pi pi-sun' : 'pi pi-moon'"></i>
-        </button>
 
         <!-- Mobile Menu Toggle Button -->
         <button 
@@ -193,7 +180,7 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from '@shared/composables/useI18n';
 import { useTheme } from '@shared/composables/useTheme';
@@ -208,8 +195,15 @@ const bookingModal = useBookingModal();
 
 // 2. Data (refs, reactive state)
 const isMobileMenuOpen = ref(false);
+const isScrolled = ref(false);
 
 // 3. Computed (computed properties)
+const isFixedHeader = computed(() => route.path === '/');
+
+const isHeroOverlay = computed(() => {
+  return isFixedHeader.value && !isScrolled.value && !isMobileMenuOpen.value;
+});
+
 const userName = computed(() => {
   return authStore.user?.name || authStore.user?.full_name || t('Guest');
 });
@@ -220,6 +214,12 @@ const userInitial = computed(() => {
 });
 
 // 4. Methods (functions, handlers)
+const handleScroll = () => {
+  if (typeof window !== 'undefined') {
+    isScrolled.value = window.scrollY > 28;
+  }
+};
+
 const toggleLang = () => {
   setLocale(locale.value === 'ar' ? 'en' : 'ar');
 };
@@ -232,6 +232,14 @@ const openModalFromDrawer = () => {
 // 5. Watches (watch, watchEffect)
 
 // 6. Hooks (onMounted, onUnmounted, etc.)
+onMounted(() => {
+  handleScroll();
+  window.addEventListener('scroll', handleScroll, { passive: true });
+});
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll);
+});
 
 // 7. Meta (useHead, useSeoMeta)
 </script>
@@ -245,7 +253,72 @@ const openModalFromDrawer = () => {
   border-bottom: 1px solid var(--unity-border);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.28s ease, background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+
+  &.is-fixed {
+    position: fixed;
+    left: 0;
+    right: 0;
+  }
+
+  &.is-scrolled {
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+  }
+
+  &.is-hero-overlay {
+    background: linear-gradient(180deg, rgba(16, 26, 12, 0.58) 0%, rgba(16, 26, 12, 0.24) 70%, transparent 100%);
+    border-bottom-color: transparent;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+    .brand-link {
+      .brand-logo {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .brand-name {
+        color: #ffffff;
+      }
+    }
+
+    .nav-links .nav-link {
+      color: rgba(255, 255, 255, 0.85);
+
+      &:hover,
+      &.active {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    .header-actions {
+      .user-profile-pill,
+      .login-action-btn {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.24);
+          border-color: rgba(255, 255, 255, 0.42);
+          color: #ffffff;
+        }
+      }
+
+      .tool-btn,
+      .mobile-menu-btn {
+        color: rgba(255, 255, 255, 0.9);
+        background: transparent;
+        border-color: transparent;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.14);
+          color: #ffffff;
+        }
+      }
+    }
+  }
 }
 
 .header-container {
@@ -261,38 +334,23 @@ const openModalFromDrawer = () => {
 .brand-link {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   text-decoration: none;
   color: inherit;
   flex-shrink: 0;
 
   .brand-logo {
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
     object-fit: contain;
-    border-radius: 12px;
+    border-radius: 10px;
   }
 
-  .brand-titles {
-    display: flex;
-    flex-direction: column;
-
-    .brand-name {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--unity-primary);
-      line-height: 1.25;
-    }
-
-    .brand-subtitle {
-      font-size: 0.72rem;
-      color: var(--unity-text-muted);
-      font-weight: 500;
-      max-width: 220px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+  .brand-name {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--unity-primary);
+    line-height: 1.25;
   }
 }
 
@@ -343,32 +401,7 @@ const openModalFromDrawer = () => {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-
-  .book-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 18px;
-    border-radius: 12px;
-    background: var(--unity-primary);
-    color: #fff;
-    font-size: 0.86rem;
-    font-weight: 700;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(var(--unity-primary-rgb), 0.25);
-    transition: all 0.2s ease;
-
-    &:hover {
-      background: var(--unity-primary-dark);
-      transform: translateY(-1px);
-    }
-
-    @media (max-width: 640px) {
-      display: none;
-    }
-  }
+  gap: 8px;
 
   .user-profile-pill {
     display: flex;

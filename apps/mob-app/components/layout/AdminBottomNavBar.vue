@@ -227,8 +227,8 @@ const toggleMoreMenu = () => {
 
 const handleLogout = async () => {
   isMoreMenuOpen.value = false;
-  authStore.logout();
-  await router.push('/auth/login');
+  await authStore.logout();
+  await router.replace('/');
 };
 
 // 5. Watches (watch, watchEffect)

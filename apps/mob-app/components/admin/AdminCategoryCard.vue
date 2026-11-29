@@ -2,7 +2,8 @@
   <div class="admin-category-card" :class="{ 'is-inactive': !category.is_active }" @click="emit('select', category)">
     <div class="card-top">
       <div class="icon-box category">
-        <i :class="categoryIcon"></i>
+        <img v-if="categoryIconSrc" :src="categoryIconSrc" :alt="primaryName" class="category-svg-icon" />
+        <i v-else :class="categoryIcon"></i>
       </div>
 
       <div class="entity-info">
@@ -59,6 +60,7 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { computed } from 'vue';
 import { useI18n } from '@shared/composables/useI18n';
+import { getExaminationCategoryIconSrc } from '@shared/constants/examinationCategoryIcons';
 
 interface Category {
   id: string | number;
@@ -92,6 +94,10 @@ const primaryName = computed(() => {
   return isRtl.value
     ? (props.category?.name_ar || props.category?.name || props.category?.name_en || '')
     : (props.category?.name_en || props.category?.name || props.category?.name_ar || '');
+});
+
+const categoryIconSrc = computed(() => {
+  return getExaminationCategoryIconSrc(props.category?.icon);
 });
 
 const categoryIcon = computed(() => {
@@ -165,6 +171,12 @@ const categoryIcon = computed(() => {
 
       i {
         font-size: 1.2rem;
+      }
+
+      img.category-svg-icon {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
       }
 
       &.category {

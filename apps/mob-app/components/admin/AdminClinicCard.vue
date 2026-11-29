@@ -2,7 +2,8 @@
   <div class="admin-clinic-card" :class="{ 'is-inactive': !clinic.is_active }" @click="emit('select', clinic)">
     <div class="card-top">
       <div class="icon-box clinic">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <img v-if="clinicIconSrc" :src="clinicIconSrc" :alt="primaryName || ''" class="clinic-svg-icon" />
+        <svg v-else viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/>
           <path d="M9 21v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>
           <path d="M10 8h4"/>
@@ -63,12 +64,14 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { computed } from 'vue';
 import { useI18n } from '@shared/composables/useI18n';
+import { getClinicIconSrc } from '@shared/constants/clinicIcons';
 
 interface Clinic {
   id: string | number;
   name_ar?: string;
   name_en?: string;
   name?: string;
+  icon?: string | null;
   doctors_count: number;
   is_active: boolean;
 }
@@ -90,6 +93,10 @@ const { t, isRtl, resolveI18n } = useI18n();
 // 3. Computed (computed properties)
 const primaryName = computed(() => {
   return isRtl.value ? props.clinic?.name_ar : props.clinic?.name_en;
+});
+
+const clinicIconSrc = computed(() => {
+  return getClinicIconSrc(props.clinic?.icon);
 });
 
 // 4. Methods (functions, handlers)
@@ -149,9 +156,11 @@ const primaryName = computed(() => {
       font-size: 1.2rem;
       flex-shrink: 0;
 
-      svg {
+      svg,
+      img.clinic-svg-icon {
         width: 22px;
         height: 22px;
+        object-fit: contain;
       }
 
       &.clinic {

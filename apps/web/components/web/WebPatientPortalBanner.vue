@@ -3,11 +3,6 @@
     <div class="banner-container">
       <div class="banner-card">
         <div class="banner-content">
-          <span class="portal-badge">
-            <i class="pi pi-mobile"></i>
-            <span>{{ t('Your Medical Life in One Place') }}</span>
-          </span>
-
           <h2 class="banner-title">{{ t('Track Your Prescriptions & Lab Results Anywhere') }}</h2>
           <p class="banner-desc">
             {{ t('Access your encrypted medical history, review doctor notes, reschedule appointments, and receive automated clinic notifications.') }}
@@ -38,6 +33,9 @@
 
         <div class="banner-visual">
           <div class="phone-mockup-frame">
+            <span class="hw-btn hw-power"></span>
+            <span class="hw-btn hw-vol-up"></span>
+            <span class="hw-btn hw-vol-down"></span>
             <div class="phone-notch"></div>
             <div class="phone-screen">
               <!-- Ambient Top Blobs -->
@@ -64,7 +62,7 @@
                 <span>{{ t('View All') }}</span>
               </div>
               <div class="mini-apt-card">
-                <div class="apt-avatar"><i class="pi pi-user-md"></i></div>
+                <div class="apt-avatar"><i class="pi pi-user"></i></div>
                 <div class="apt-info">
                   <strong>{{ t('Dr. Ahmed Mostafa') }}</strong>
                   <span>10:00 AM • {{ t('Cardiology') }}</span>
@@ -121,6 +119,9 @@
                 <span class="m-nav"><i class="pi pi-calendar"></i></span>
                 <span class="m-nav"><i class="pi pi-user"></i></span>
               </div>
+
+              <!-- iOS Home Indicator -->
+              <div class="home-indicator"></div>
             </div>
           </div>
         </div>
@@ -167,11 +168,11 @@ const authStore = useAuthStore();
               var(--unity-surface);
   border: 1.5px solid var(--unity-border);
   border-radius: 24px;
-  padding: 40px 48px;
+  padding: 28px 36px;
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-columns: 1.25fr 0.75fr;
   align-items: center;
-  gap: 36px;
+  gap: 28px;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.04);
 
   @media (max-width: 900px) {
@@ -276,34 +277,68 @@ const authStore = useAuthStore();
 
   .phone-mockup-frame {
     width: 100%;
-    max-width: 288px;
-    background: #0f172a;
-    border-radius: 36px;
-    padding: 9px;
-    box-shadow: 0 24px 55px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    max-width: 232px;
+    background: linear-gradient(145deg, #27272a 0%, #09090b 100%);
+    border-radius: 32px;
+    padding: 6px;
+    box-shadow: 0 22px 46px rgba(15, 23, 42, 0.22), inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
     position: relative;
+
+    .hw-btn {
+      position: absolute;
+      width: 2.5px;
+      background: #27272a;
+      border-radius: 2px;
+    }
+
+    .hw-power {
+      right: -2.5px;
+      top: 76px;
+      height: 32px;
+    }
+
+    .hw-vol-up {
+      left: -2.5px;
+      top: 66px;
+      height: 22px;
+    }
+
+    .hw-vol-down {
+      left: -2.5px;
+      top: 94px;
+      height: 22px;
+    }
 
     .phone-notch {
       position: absolute;
-      top: 14px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      width: 68px;
-      height: 16px;
+      width: 52px;
+      height: 12px;
       border-radius: 999px;
-      background: #0f172a;
+      background: #09090b;
       z-index: 10;
     }
 
     .phone-screen {
       position: relative;
       background: var(--unity-bg);
-      border-radius: 28px;
-      padding: 34px 12px 12px;
+      border-radius: 26px;
+      padding: 25px 10px 8px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 6px;
       overflow: hidden;
+    }
+
+    .home-indicator {
+      width: 68px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--unity-text-dim);
+      opacity: 0.4;
+      margin: 2px auto 0;
     }
 
     .phone-blobs {
@@ -473,27 +508,27 @@ const authStore = useAuthStore();
       z-index: 1;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 5px;
 
       .mini-cat-card {
         background: var(--unity-surface);
         border: 1px solid var(--unity-border);
-        border-radius: 12px;
-        padding: 9px 6px;
+        border-radius: 10px;
+        padding: 7px 5px;
         display: flex;
         flex-direction: column;
         align-items: center;
         text-align: center;
-        gap: 5px;
+        gap: 4px;
 
         .cat-icon {
-          width: 26px;
-          height: 26px;
-          border-radius: 8px;
+          width: 22px;
+          height: 22px;
+          border-radius: 7px;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 0.72rem;
+          font-size: 0.64rem;
 
           &.clinic {
             background: rgba(var(--unity-primary-rgb), 0.12);
@@ -558,15 +593,17 @@ const authStore = useAuthStore();
 
       .mini-offer-disc {
         position: absolute;
-        top: 7px;
-        inset-inline-end: 7px;
-        font-size: 0.52rem;
+        top: 6px;
+        inset-inline-end: 6px;
+        font-size: 0.50rem;
         font-weight: 700;
         padding: 1.5px 6px;
         border-radius: 999px;
         background: rgba(var(--unity-primary-rgb), 0.14);
         color: var(--unity-primary);
         z-index: 2;
+        direction: ltr;
+        display: inline-block;
       }
 
       .mini-offer-content {
@@ -610,18 +647,18 @@ const authStore = useAuthStore();
       position: relative;
       z-index: 2;
       margin-top: 2px;
-      height: 36px;
+      height: 30px;
       border-radius: 999px;
       background: var(--unity-surface);
       border: 1px solid var(--unity-border);
       display: flex;
       align-items: center;
       justify-content: space-around;
-      padding: 0 8px;
+      padding: 0 6px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 
       .m-nav {
-        font-size: 0.72rem;
+        font-size: 0.64rem;
         color: var(--unity-text-muted);
 
         &.active {
@@ -630,16 +667,16 @@ const authStore = useAuthStore();
       }
 
       .m-fab {
-        width: 28px;
-        height: 28px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         background: var(--unity-primary);
         color: #ffffff;
-        font-size: 0.72rem;
+        font-size: 0.64rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-top: -12px;
+        margin-top: -10px;
         box-shadow: 0 4px 10px rgba(var(--unity-primary-rgb), 0.35);
       }
     }

@@ -116,6 +116,7 @@ const ADMIN_CLINICS = async (page: any = 1) => {
       id: c.id,
       name_ar: c.name_ar,
       name_en: c.name_en,
+      icon: c.icon || null,
       name: isRtl.value ? (c.name_ar || c.name) : (c.name_en || c.name),
       doctors_count: Number(c.doctors_count || c._count?.doctors || 0),
       is_active: c.is_active ?? true,

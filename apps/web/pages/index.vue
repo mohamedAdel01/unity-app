@@ -2,9 +2,9 @@
   <HomeDashboardView v-if="showPatientDashboard" />
   <div v-else class="web-landing-page">
     <WebHeroSection />
-    <WebVideoShowcase />
-    <WebPartnersSection />
     <WebPatientPortalBanner />
+    <WebPartnersSection />
+    <WebVideoShowcase />
   </div>
 </template>
 

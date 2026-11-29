@@ -203,6 +203,13 @@
         </div>
         <div class="rx-lightbox-body">
           <img :src="booking.prescription_image" alt="Prescription" />
+          <div v-if="booking.notes" class="rx-notes-box">
+            <div class="rx-notes-head">
+              <i class="pi pi-align-right"></i>
+              <span>{{ t('Patient Notes') }}</span>
+            </div>
+            <p class="rx-notes-text">{{ booking.notes }}</p>
+          </div>
         </div>
       </div>
     </div>
@@ -1319,14 +1326,43 @@ onUnmounted(() => {
   padding: 12px;
   overflow: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
 
   img {
     width: 100%;
-    max-height: 68vh;
+    max-height: 62vh;
     object-fit: contain;
     border-radius: 12px;
+  }
+
+  .rx-notes-box {
+    background: var(--unity-bg);
+    border: 1px solid var(--unity-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .rx-notes-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--unity-primary);
+    }
+
+    .rx-notes-text {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--unity-text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
   }
 }
 </style>

@@ -173,7 +173,7 @@ const handleDeleteAccount = async () => {
       await authStore.logout();
     }
     showConfirmDialog.value = false;
-    router.replace('/auth/login');
+    router.replace('/');
   } catch (err) {
     console.error('Delete account error:', err);
   } finally {

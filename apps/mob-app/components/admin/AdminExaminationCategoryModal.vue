@@ -40,6 +40,26 @@
               required
             />
           </div>
+
+          <!-- Category Icon -->
+          <div class="form-group">
+            <label class="field-label">{{ t('Category Icon') }}</label>
+            <div class="icon-picker-grid">
+              <button
+                v-for="item in EXAMINATION_CATEGORY_ICONS"
+                :key="item.key"
+                type="button"
+                class="icon-option-btn"
+                :class="{ selected: form.icon === item.key }"
+                :title="isRtl ? item.label_ar : item.label_en"
+                :aria-label="isRtl ? item.label_ar : item.label_en"
+                @click="form.icon = form.icon === item.key ? '' : item.key"
+              >
+                <img :src="`/images/examinations/${item.key}.svg`" :alt="item.key" />
+                <span>{{ isRtl ? item.short_ar : item.short_en }}</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="modal-actions">
@@ -62,11 +82,13 @@ import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useAppToast } from '@shared/composables/useAppToast';
 import { useModalState } from '@shared/composables/useModalState';
 import { useGlobalStore } from '@shared/stores/global';
+import { EXAMINATION_CATEGORY_ICONS } from '@shared/constants/examinationCategoryIcons';
 
 interface Category {
   id?: string | number;
   name_ar?: string;
   name_en?: string;
+  icon?: string | null;
   sort_order?: number;
   is_active?: boolean;
 }
@@ -82,7 +104,7 @@ const emit = defineEmits<{
   (e: 'deleted', id: string | number): void;
 }>();
 
-const { t } = useI18n();
+const { t, isRtl } = useI18n();
 const api = useUnityApi();
 const toast = useAppToast();
 const globalStore = useGlobalStore();
@@ -93,10 +115,12 @@ const deleting = ref(false);
 const form = ref<{
   name_ar: string;
   name_en: string;
+  icon: string;
   sort_order: number | string;
 }>({
   name_ar: '',
   name_en: '',
+  icon: '',
   sort_order: 0,
 });
 
@@ -122,6 +146,7 @@ const saveCategory = async () => {
     const payload = {
       name_ar: form.value.name_ar.trim(),
       name_en: form.value.name_en.trim() || null,
+      icon: form.value.icon || null,
       sort_order: Number(form.value.sort_order) || 0,
     };
 
@@ -176,12 +201,14 @@ watch(
       form.value = {
         name_ar: val.name_ar || '',
         name_en: val.name_en || '',
+        icon: val.icon || '',
         sort_order: val.sort_order || 0,
       };
     } else {
       form.value = {
         name_ar: '',
         name_en: '',
+        icon: '',
         sort_order: 0,
       };
     }
@@ -230,8 +257,9 @@ onUnmounted(() => {
 
 .modal-sheet {
   width: 100%;
-  max-width: 440px;
-  max-height: 88vh;
+  max-width: 460px;
+  max-height: 92vh;
+  max-height: 92dvh;
   background: var(--unity-surface);
   border-radius: 28px 28px 0 0;
   padding: 0;
@@ -428,6 +456,69 @@ onUnmounted(() => {
           opacity: 0.55;
           cursor: not-allowed;
         }
+      }
+    }
+  }
+}
+
+.icon-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px 2px;
+
+  .icon-option-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 1.5px solid var(--unity-border);
+    background: var(--unity-bg);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    min-width: 0;
+
+    img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      opacity: 0.85;
+    }
+
+    span {
+      font-size: 0.62rem;
+      font-weight: 400;
+      color: var(--unity-text-muted);
+      text-align: center;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    &:hover {
+      border-color: var(--unity-primary);
+      background: var(--unity-surface);
+    }
+
+    &.selected {
+      border-color: var(--unity-primary);
+      background: var(--unity-primary-light);
+      box-shadow: 0 0 0 2px rgba(var(--unity-primary-rgb), 0.16);
+
+      img {
+        opacity: 1;
+      }
+
+      span {
+        color: var(--unity-primary);
+        font-weight: 600;
       }
     }
   }

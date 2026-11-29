@@ -2,10 +2,6 @@
   <section class="web-partners-section">
     <div class="section-container">
       <div class="partners-header">
-        <span class="section-eyebrow">
-          <i class="pi pi-verified"></i>
-          <span>{{ t('Our Trusted Partners') }}</span>
-        </span>
         <h2 class="section-title">{{ t('Medical & Insurance Partners') }}</h2>
         <p class="section-subtitle">
           {{ t('We collaborate with leading healthcare networks, insurance providers, and diagnostic centers.') }}

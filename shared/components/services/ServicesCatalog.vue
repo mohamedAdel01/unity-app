@@ -39,7 +39,7 @@
       <!-- 1. Categories Grid/Stack View (Displayed first when no category selected) -->
       <div v-if="!selectedCategoryId" class="categories-selection-view">
         <!-- Upload Prescription CTA Card -->
-        <button type="button" class="prescription-cta-card" @click="isRxModalOpen = true">
+        <button type="button" class="prescription-cta-card" @click="openPrescriptionModal">
           <div class="cta-icon-box">
             <i class="pi pi-file-arrow-up"></i>
           </div>
@@ -69,7 +69,13 @@
           >
             <div class="card-top">
               <div class="icon-box category">
-                <i :class="getCategoryIcon(cat)"></i>
+                <img
+                  v-if="getExaminationCategoryIconSrc(cat.icon)"
+                  :src="getExaminationCategoryIconSrc(cat.icon)!"
+                  :alt="getLocalizedName(cat)"
+                  class="clinic-svg-icon"
+                />
+                <i v-else :class="getCategoryIcon(cat)"></i>
               </div>
               <div class="entity-info">
                 <h4>{{ getLocalizedName(cat) }}</h4>
@@ -212,7 +218,13 @@
           >
             <div class="card-top">
               <div class="icon-box clinic">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <img
+                  v-if="getClinicIconSrc(clinic.icon)"
+                  :src="getClinicIconSrc(clinic.icon)!"
+                  :alt="getLocalizedName(clinic)"
+                  class="clinic-svg-icon"
+                />
+                <svg v-else viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/>
                   <path d="M9 21v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>
                   <path d="M10 8h4"/>
@@ -398,6 +410,9 @@ import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useI18n } from '@shared/composables/useI18n';
 import { useBookingModal } from '@shared/composables/useBookingModal';
 import { useGlobalStore } from '@shared/stores/global';
+import { useAuthStore } from '@shared/stores/auth';
+import { getClinicIconSrc } from '@shared/constants/clinicIcons';
+import { getExaminationCategoryIconSrc } from '@shared/constants/examinationCategoryIcons';
 import AppVirtualList from '../common/AppVirtualList.vue';
 import AppExamIcon from '../common/AppExamIcon.vue';
 import DoctorPreviewModal from '../doctor/DoctorPreviewModal.vue';
@@ -409,6 +424,7 @@ const api = useUnityApi();
 const { t, isRtl } = useI18n();
 const bookingModal = useBookingModal();
 const globalStore = useGlobalStore();
+const authStore = useAuthStore();
 
 // 2. Data (refs, reactive state)
 const activeTab = ref<'services' | 'doctors'>((route.query.tab as string) === 'services' ? 'services' : 'doctors');
@@ -461,6 +477,14 @@ const dismissHolidayBanner = (id: string) => {
   }
 };
 const isRxModalOpen = ref(false);
+
+const openPrescriptionModal = () => {
+  if (!authStore.isAuthenticated) {
+    bookingModal.openQuickLogin();
+    return;
+  }
+  isRxModalOpen.value = true;
+};
 
 // 3. Computed (computed properties)
 const config = useRuntimeConfig();
@@ -1459,6 +1483,12 @@ onMounted(() => {
 
       i {
         font-size: 1.2rem;
+      }
+
+      img.clinic-svg-icon {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
       }
 
       &.category {

@@ -4,11 +4,6 @@
       <div class="video-grid-layout">
         <!-- Info & Highlights Column -->
         <div class="video-info-col">
-          <span class="section-eyebrow">
-            <i class="pi pi-play-circle"></i>
-            <span>{{ t('Inside Unity Clinics') }}</span>
-          </span>
-
           <h2 class="section-title">
             {{ t('Discover an Integrated Medical Experience Built Around Your Comfort') }}
           </h2>
@@ -81,13 +76,6 @@
                 <span class="caption-badge">{{ t('Clinic Tour') }}</span>
                 <strong>{{ t('Unity Specialized Clinics • Nasr City') }}</strong>
               </div>
-            </div>
-          </div>
-
-          <!-- 4-Photo Mini Clinic Strip -->
-          <div class="clinic-gallery-strip">
-            <div v-for="(imgUrl, idx) in galleryImages" :key="idx" class="gallery-thumb">
-              <img :src="imgUrl" :alt="`Unity Clinic ${idx + 1}`" loading="lazy" />
             </div>
           </div>
         </div>
