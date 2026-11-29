@@ -33,7 +33,7 @@
         </div>
         <div class="channel-details">
           <span class="channel-name">{{ t('Call the Center') }}</span>
-          <span class="channel-status">{{ t('Available 24 Hours') }}</span>
+          <span class="channel-status">{{ t('Available daily except Friday, from 11:00 AM to 10:00 PM') }}</span>
         </div>
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'channel-arrow']"></i>
       </a>
@@ -52,8 +52,8 @@ const emit = defineEmits<{
 const { t, isRtl } = useI18n();
 
 // 2. Data (refs, reactive state)
-const centerPhone = '+201000000000';
-const whatsappUrl = 'https://wa.me/201000000000';
+const centerPhone = '+201044086633';
+const whatsappUrl = 'https://wa.me/201044086633';
 const supportEmail = 'support@unity-health.app';
 
 // 3. Computed (computed properties)

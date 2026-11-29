@@ -19,10 +19,12 @@
       <h3 class="page-title">{{ t('Profile & Settings') }}</h3>
     </div>
 
-    <button class="notif-btn" aria-label="Notifications" @click="bookingModal.openNotifications">
-      <i class="pi pi-bell"></i>
-      <span v-if="hasUnread" class="notif-dot"></span>
-    </button>
+    <div class="header-end-actions">
+      <button class="notif-btn" aria-label="Notifications" @click="bookingModal.openNotifications">
+        <i class="pi pi-bell"></i>
+        <span v-if="hasUnread" class="notif-dot"></span>
+      </button>
+    </div>
   </header>
 </template>
 
@@ -68,6 +70,12 @@ const resolvedPhotoUrl = computed(() => resolveAvatarUrl(props.user?.avatar));
   align-items: center;
   justify-content: space-between;
   padding: 4px 0 12px;
+
+  .header-end-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
   .user-avatar-btn {
     width: 38px;

@@ -7,12 +7,7 @@
 
       <div class="header-titles">
         <h1 class="page-title">{{ t('Help & Technical Support') }}</h1>
-        <p class="page-subtitle">{{ t('We are here to assist you 24/7') }}</p>
-      </div>
-
-      <div class="online-status-badge">
-        <span class="pulse-indicator"></span>
-        <span class="status-label">{{ t('Online') }}</span>
+        <p class="page-subtitle">{{ t('We are here to assist you every day except Friday') }}</p>
       </div>
     </div>
   </header>
@@ -97,41 +92,6 @@ const { t, isRtl } = useI18n();
       margin: 2px 0 0;
       line-height: 1.2;
     }
-  }
-
-  .online-status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(var(--unity-accent-rgb), 0.1);
-    color: var(--unity-primary-hover);
-    padding: 6px 12px;
-    border-radius: 20px;
-    border: 1px solid rgba(var(--unity-accent-rgb), 0.2);
-    font-size: 0.75rem;
-    font-weight: 700;
-    flex-shrink: 0;
-
-    .pulse-indicator {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--unity-accent);
-      box-shadow: 0 0 0 2px rgba(var(--unity-accent-rgb), 0.35);
-      animation: pulse 1.8s infinite;
-    }
-  }
-}
-
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(var(--unity-accent-rgb), 0.7);
-  }
-  70% {
-    box-shadow: 0 0 0 6px rgba(var(--unity-accent-rgb), 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(var(--unity-accent-rgb), 0);
   }
 }
 </style>

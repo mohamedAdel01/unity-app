@@ -210,19 +210,6 @@
                 />
               </div>
             </div>
-            <div class="form-group">
-              <label>{{ t('Follow-up Fee') }} ({{ t('EGP') }})</label>
-              <div class="input-shell">
-                <i class="pi pi-wallet"></i>
-                <input 
-                  v-model="form.follow_up_fee" 
-                  type="number" 
-                  min="0"
-                  step="1"
-                  placeholder="0" 
-                />
-              </div>
-            </div>
           </div>
         </div>
 
@@ -344,7 +331,6 @@ interface Doctor {
   is_active?: boolean;
   clinic_consultation_status?: boolean;
   consultation_fee?: number | string | null;
-  follow_up_fee?: number | string | null;
   home_consultation_fee?: number | string | null;
   home_consultation_status?: boolean;
   online_consultation_fee?: number | string | null;
@@ -390,7 +376,6 @@ const form = ref<{
   clinic_id: string | number;
   clinic_consultation_status: boolean;
   consultation_fee: number | string;
-  follow_up_fee: number | string;
   home_consultation_status: boolean;
   home_consultation_fee: number | string;
   online_consultation_status: boolean;
@@ -407,7 +392,6 @@ const form = ref<{
   clinic_id: '',
   clinic_consultation_status: true,
   consultation_fee: '',
-  follow_up_fee: '',
   home_consultation_status: false,
   home_consultation_fee: '',
   online_consultation_status: false,
@@ -491,8 +475,7 @@ const close = () => {
     avatar: '',
     clinic_id: '',
     clinic_consultation_status: true,
-  consultation_fee: '',
-    follow_up_fee: '',
+    consultation_fee: '',
     home_consultation_status: false,
     home_consultation_fee: '',
     online_consultation_status: false,
@@ -553,7 +536,6 @@ const handleSubmit = async () => {
 
     const clinicStatus = Boolean(form.value.clinic_consultation_status);
     const numConsultation = clinicStatus && form.value.consultation_fee !== '' && form.value.consultation_fee !== null ? Number(form.value.consultation_fee) : 0;
-    const numFollowUp = clinicStatus && form.value.follow_up_fee !== '' && form.value.follow_up_fee !== null ? Number(form.value.follow_up_fee) : 0;
     const homeStatus = Boolean(form.value.home_consultation_status);
     const numHomeFee = homeStatus && form.value.home_consultation_fee !== '' && form.value.home_consultation_fee !== null ? Number(form.value.home_consultation_fee) : 0;
     const onlineStatus = Boolean(form.value.online_consultation_status);
@@ -571,7 +553,6 @@ const handleSubmit = async () => {
       clinic_id: form.value.clinic_id,
       clinic_consultation_status: clinicStatus,
       consultation_fee: numConsultation,
-      follow_up_fee: numFollowUp,
       home_consultation_status: homeStatus,
       home_consultation_fee: numHomeFee,
       online_consultation_status: onlineStatus,
@@ -608,7 +589,6 @@ const handleSubmit = async () => {
         clinic_id: form.value.clinic_id,
         clinic_consultation_status: clinicStatus,
         consultation_fee: numConsultation,
-        follow_up_fee: numFollowUp,
         home_consultation_status: homeStatus,
         home_consultation_fee: numHomeFee,
         online_consultation_status: onlineStatus,
@@ -654,7 +634,6 @@ watch(
         clinic_id: val.clinic?.id || val.clinic_id || '',
         clinic_consultation_status: val.clinic_consultation_status !== undefined ? Boolean(val.clinic_consultation_status) : true,
         consultation_fee: val.consultation_fee !== undefined && val.consultation_fee !== null ? Number(val.consultation_fee) : '',
-        follow_up_fee: val.follow_up_fee !== undefined && val.follow_up_fee !== null ? Number(val.follow_up_fee) : '',
         home_consultation_status: Boolean(val.home_consultation_status),
         home_consultation_fee: val.home_consultation_fee !== undefined && val.home_consultation_fee !== null ? Number(val.home_consultation_fee) : '',
         online_consultation_status: Boolean(val.online_consultation_status),
@@ -672,8 +651,7 @@ watch(
         avatar: '',
         clinic_id: clinics.value[0]?.id || '',
         clinic_consultation_status: true,
-  consultation_fee: '',
-        follow_up_fee: '',
+        consultation_fee: '',
         home_consultation_status: false,
         home_consultation_fee: '',
         online_consultation_status: false,
@@ -716,7 +694,6 @@ watch(
           clinic_id: props.doctor.clinic?.id || props.doctor.clinic_id || '',
           clinic_consultation_status: props.doctor.clinic_consultation_status !== undefined ? Boolean(props.doctor.clinic_consultation_status) : true,
           consultation_fee: props.doctor.consultation_fee !== undefined && props.doctor.consultation_fee !== null ? Number(props.doctor.consultation_fee) : '',
-          follow_up_fee: props.doctor.follow_up_fee !== undefined && props.doctor.follow_up_fee !== null ? Number(props.doctor.follow_up_fee) : '',
           home_consultation_status: Boolean(props.doctor.home_consultation_status),
           home_consultation_fee: props.doctor.home_consultation_fee !== undefined && props.doctor.home_consultation_fee !== null ? Number(props.doctor.home_consultation_fee) : '',
           online_consultation_status: Boolean(props.doctor.online_consultation_status),
@@ -735,8 +712,7 @@ watch(
           avatar: '',
           clinic_id: defaultClinicId,
           clinic_consultation_status: true,
-  consultation_fee: '',
-          follow_up_fee: '',
+          consultation_fee: '',
           home_consultation_status: false,
           home_consultation_fee: '',
           online_consultation_status: false,

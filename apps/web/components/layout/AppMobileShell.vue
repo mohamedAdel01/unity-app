@@ -20,6 +20,9 @@
           <div v-if="!hideBottomNav" class="mobile-bottom-nav-spacer" aria-hidden="true" />
         </main>
 
+        <!-- Floating Home Actions (WhatsApp & About Us) -->
+        <HomeFloatingActions v-if="!isAuthRoute && isHomeRoute" :hide-buttons="hideBottomNav" />
+
         <!-- Bottom Navigation Bar (Patient) - Automatically hidden when any modal is open -->
         <BottomNavBar v-if="!hideBottomNav" />
 
@@ -42,6 +45,7 @@ import { useBookingModal } from '@shared/composables/useBookingModal';
 import { useModalState } from '@shared/composables/useModalState';
 import { useAppBackButton } from '@shared/composables/useAppBackButton';
 import BottomNavBar from '@shared/components/layout/BottomNavBar.vue';
+import HomeFloatingActions from '@shared/components/home/HomeFloatingActions.vue';
 import AppGlobalModals from '@shared/components/layout/AppGlobalModals.vue';
 import AppToastContainer from '@shared/components/common/AppToastContainer.vue';
 
@@ -67,6 +71,10 @@ const isNativePlatform = computed(() => {
 // 3. Computed (computed properties)
 const isAuthRoute = computed(() => {
   return route.path.startsWith('/auth');
+});
+
+const isHomeRoute = computed(() => {
+  return route.path === '/' || route.path === '/patient';
 });
 
 const hideBottomNav = computed(() => {

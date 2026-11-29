@@ -50,8 +50,7 @@
 
     <!-- 4. Initial Loading State -->
     <div v-else class="virtual-initial-loading">
-      <i class="pi pi-spin pi-spinner initial-spinner"></i>
-      <span>{{ t('Loading...') }}</span>
+      <AppListSkeleton :count="4" />
     </div>
   </div>
 </template>
@@ -60,6 +59,7 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from '@shared/composables/useI18n';
+import AppListSkeleton from './AppListSkeleton.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -296,20 +296,7 @@ onBeforeUnmount(() => {
   }
 
   .virtual-initial-loading {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 0;
-    gap: 10px;
-    color: var(--unity-text-muted);
-    font-size: 0.82rem;
-    font-weight: 600;
-
-    .initial-spinner {
-      font-size: 1.8rem;
-      color: var(--unity-primary);
-    }
+    width: 100%;
   }
 }
 </style>
