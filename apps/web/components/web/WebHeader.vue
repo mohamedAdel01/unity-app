@@ -8,10 +8,9 @@
     }"
   >
     <div class="header-container">
-      <!-- Brand Logo & Name -->
+      <!-- Brand Logo -->
       <NuxtLink to="/" class="brand-link">
-        <img src="/logo.webp" alt="Unity Specialized Clinics" class="brand-logo" />
-        <span class="brand-name">{{ t('Unity Specialized Clinics') }}</span>
+        <img src="/logo-small.webp" alt="Unity Clinics" class="brand-logo" />
       </NuxtLink>
 
       <!-- Desktop Navigation Links -->
@@ -334,23 +333,15 @@ onUnmounted(() => {
 .brand-link {
   display: flex;
   align-items: center;
-  gap: 10px;
   text-decoration: none;
   color: inherit;
   flex-shrink: 0;
 
   .brand-logo {
-    width: 38px;
-    height: 38px;
-    object-fit: contain;
-    border-radius: 10px;
-  }
-
-  .brand-name {
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--unity-primary);
-    line-height: 1.25;
+    height: 32px;
+    width: auto;
+    object-fit: cover;
+    border-radius: 8px;
   }
 }
 

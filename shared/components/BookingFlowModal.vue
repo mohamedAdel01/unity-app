@@ -102,7 +102,7 @@
                     <div class="meta-icon"><i class="pi pi-wallet"></i></div>
                     <div class="meta-text">
                       <span class="meta-label">{{ feeLabel }}</span>
-                      <strong class="meta-val">{{ subtotalFee }} {{ t('EGP') }}</strong>
+                      <strong class="meta-val">{{ Number(subtotalFee) > 0 ? `${subtotalFee} ${t('EGP')}` : t('Depends on case') }}</strong>
                     </div>
                   </div>
                 </div>
@@ -226,7 +226,7 @@
                       <i :class="isExamination ? 'pi pi-clock' : 'pi pi-building'"></i> 
                       {{ isExamination ? ((service?.duration || examination?.duration || 15) + ' ' + t('mins')) : doctorClinicType }}
                     </p>
-                    <span class="rev-type-pill">{{ isExamination ? t('Medical Examination') : (selectedType === 'follow_up' ? t('Follow-up Consultation') : t('Examination')) }}</span>
+                    <span class="rev-type-pill">{{ isExamination ? t('Medical Examination') : t('Examination') }}</span>
                   </div>
                 </div>
 
@@ -424,7 +424,7 @@
 
                     <div class="ticket-row">
                       <span class="lbl"><i class="pi pi-tag"></i> {{ t('Appointment Type') }}</span>
-                      <strong class="val type-highlight">{{ selectedType === 'follow_up' ? t('Follow-up Consultation') : t('Examination') }}</strong>
+                      <strong class="val type-highlight">{{ t('Examination') }}</strong>
                     </div>
 
                     <div class="ticket-row">
@@ -540,7 +540,7 @@ const props = defineProps<{
   appointment?: any;
   selectedDate?: string;
   selectedSlot?: any;
-  initialType?: 'consultation' | 'follow_up';
+  initialType?: 'consultation';
   consultationType?: 'clinic' | 'online' | 'home';
 }>();
 
@@ -566,7 +566,7 @@ const selectedBookingDate = ref<string>(props.selectedDate || new Date().toISOSt
 
 const currentSlot = ref<any>(props.selectedSlot || null);
 
-const selectedType = ref<'consultation' | 'follow_up'>('consultation');
+const selectedType = ref<'consultation'>('consultation');
 
 const canBookFollowUp = ref(false);
 
@@ -1344,7 +1344,7 @@ const submitBooking = async () => {
       date: dateStr,
       start_time: to24Hour(slot.start_time),
       end_time: slot.end_time ? to24Hour(slot.end_time) : to24Hour(slot.start_time),
-      type: selectedType.value === 'follow_up' ? 'follow_up' : 'consultation',
+      type: 'consultation',
       consultation_type: (!isExamination.value && !isOffer.value)
         ? (props.consultationType === 'home' ? 'home' : (hasOnlineConsultation.value ? selectedConsultationMode.value : 'clinic'))
         : 'clinic',

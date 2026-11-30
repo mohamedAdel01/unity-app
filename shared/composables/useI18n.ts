@@ -14,12 +14,34 @@ const dictionaries: Record<LocaleCode, Record<string, string>> = {
 export function useI18n() {
   const isRtl = computed(() => currentLocale.value === 'ar');
 
-  const setLocale = (lang: LocaleCode) => {
+  const applyLocaleDom = (lang: LocaleCode) => {
     currentLocale.value = lang;
     if (typeof window !== 'undefined') {
-      localStorage.setItem('unity_locale', lang);
       document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
       document.documentElement.setAttribute('lang', lang);
+    }
+  };
+
+  const detectDeviceLocale = (): LocaleCode => {
+    if (typeof navigator === 'undefined') return 'ar';
+    const candidates: string[] = [
+      ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+      navigator.language,
+      (navigator as any).userLanguage,
+    ].filter(Boolean);
+
+    for (const raw of candidates) {
+      const code = String(raw).toLowerCase().trim();
+      if (code.startsWith('ar')) return 'ar';
+      if (code.startsWith('en')) return 'en';
+    }
+    return 'ar';
+  };
+
+  const setLocale = (lang: LocaleCode) => {
+    applyLocaleDom(lang);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('unity_locale', lang);
     }
   };
 
@@ -27,9 +49,9 @@ export function useI18n() {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('unity_locale') as LocaleCode | null;
       if (saved && (saved === 'ar' || saved === 'en')) {
-        setLocale(saved);
+        applyLocaleDom(saved);
       } else {
-        setLocale('ar');
+        applyLocaleDom(detectDeviceLocale());
       }
     }
   };

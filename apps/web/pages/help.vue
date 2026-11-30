@@ -1,6 +1,5 @@
 <template>
   <SupportHeader @back="onBack" />
-  <SupportEmergencyNotice />
   <SupportContactChannels @open-ticket="openTicketModal" />
   <SupportFaqSection />
   <SupportTicketModal :is-open="isTicketModalOpen" @close="isTicketModalOpen = false" />
@@ -12,7 +11,6 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from '@shared/composables/useI18n';
 import SupportHeader from '@shared/components/support/SupportHeader.vue';
-import SupportEmergencyNotice from '@shared/components/support/SupportEmergencyNotice.vue';
 import SupportContactChannels from '@shared/components/support/SupportContactChannels.vue';
 import SupportFaqSection from '@shared/components/support/SupportFaqSection.vue';
 import SupportTicketModal from '@shared/components/support/SupportTicketModal.vue';

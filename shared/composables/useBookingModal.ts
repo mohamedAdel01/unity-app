@@ -7,7 +7,7 @@ export interface BookingFlowOptions {
   examination?: any;
   date?: string;
   slot?: any;
-  type?: 'consultation' | 'follow_up' | 'examination';
+  type?: 'consultation' | 'examination';
   consultationType?: 'clinic' | 'online' | 'home';
   appointment?: any;
 }
@@ -24,7 +24,7 @@ const activeDoctor = ref<any>(null);
 const activeService = ref<any>(null);
 const activeDate = ref<string>('');
 const activeSlot = ref<any>(null);
-const activeType = ref<'consultation' | 'follow_up'>('consultation');
+const activeType = ref<'consultation'>('consultation');
 const activeConsultationType = ref<'clinic' | 'online' | 'home'>('clinic');
 const activeAppointment = ref<any>(null);
 

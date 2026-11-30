@@ -11,10 +11,7 @@
       </NuxtLink>
     </div>
 
-    <div v-if="globalStore.loading.includes('doctors')" class="loading-state">
-      <i class="pi pi-spin pi-spinner"></i>
-      <span>{{ t('Loading...') }}</span>
-    </div>
+    <AppListSkeleton v-if="globalStore.loading.includes('doctors')" :count="3" variant="doctor" />
 
     <div v-else class="doctors-cards-list">
       <div 
@@ -80,6 +77,7 @@ import { useI18n } from '@shared/composables/useI18n';
 import { useBookingModal } from '@shared/composables/useBookingModal';
 import { useGlobalStore } from '@shared/stores/global';
 import DoctorPreviewModal from '../doctor/DoctorPreviewModal.vue';
+import AppListSkeleton from '../common/AppListSkeleton.vue';
 
 const props = defineProps<{
   searchQuery?: string;

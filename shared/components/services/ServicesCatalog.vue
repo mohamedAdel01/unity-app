@@ -107,10 +107,7 @@
           </div>
         </div>
 
-        <div v-else-if="isServicesLoading" class="loading-state">
-          <i class="pi pi-spin pi-spinner"></i>
-          <span>{{ t('Loading...') }}</span>
-        </div>
+        <AppListSkeleton v-else-if="isServicesLoading" :count="4" />
 
         <div v-else class="empty-catalog-state">
           <i :class="searchQuery ? 'pi pi-search' : 'pi pi-folder-open'"></i>
@@ -174,7 +171,8 @@
                 <div class="card-details">
                   <div class="details-top">
                     <h5>{{ getLocalizedName(service) }}</h5>
-                    <span class="price-tag">{{ service.price }} <small>{{ t('EGP') }}</small></span>
+                    <span v-if="Number(service.price) > 0" class="price-tag">{{ service.price }} <small>{{ t('EGP') }}</small></span>
+                    <span v-else class="price-tag price-tbd">{{ t('Depends on case') }}</span>
                   </div>
                   <p v-if="getLocalizedDesc(service)">{{ getLocalizedDesc(service) }}</p>
                 </div>
@@ -268,10 +266,7 @@
           </div>
         </div>
 
-        <div v-else-if="isClinicsLoading" class="loading-state">
-          <i class="pi pi-spin pi-spinner"></i>
-          <span>{{ t('Loading...') }}</span>
-        </div>
+        <AppListSkeleton v-else-if="isClinicsLoading" :count="4" />
 
         <div v-else class="empty-catalog-state">
           <i :class="searchQuery ? 'pi pi-search' : 'pi pi-building'"></i>
@@ -415,6 +410,7 @@ import { getClinicIconSrc } from '@shared/constants/clinicIcons';
 import { getExaminationCategoryIconSrc } from '@shared/constants/examinationCategoryIcons';
 import AppVirtualList from '../common/AppVirtualList.vue';
 import AppExamIcon from '../common/AppExamIcon.vue';
+import AppListSkeleton from '../common/AppListSkeleton.vue';
 import DoctorPreviewModal from '../doctor/DoctorPreviewModal.vue';
 import PrescriptionRequestModal from '../PrescriptionRequestModal.vue';
 
@@ -982,7 +978,6 @@ const DOCTORS = async (page = 1) => {
         rating: d.rating || null,
         avatar: d.avatar || d.user?.avatar || '',
         consultation_fee: d.consultation_fee || 250,
-        follow_up_fee: d.follow_up_fee || 150,
         slot_duration: d.slot_duration || 15,
         description: d.description,
         description_ar: d.description_ar,
@@ -2324,6 +2319,18 @@ onMounted(() => {
           font-size: 0.9rem;
           font-weight: 800;
           color: var(--unity-primary);
+          flex-shrink: 0;
+
+          &.price-tbd {
+            font-size: 0.64rem;
+            font-weight: 600;
+            color: var(--unity-text-muted);
+            background: var(--unity-bg);
+            border: 1px solid var(--unity-border);
+            padding: 1.5px 6px;
+            border-radius: 6px;
+            line-height: 1.3;
+          }
         }
       }
 

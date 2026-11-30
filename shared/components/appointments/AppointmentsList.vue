@@ -543,7 +543,7 @@ const rebook = (apt: any) => {
 };
 
 const bookFollowUp = (apt: any) => {
-  bookingModal.openBookingFlow({ doctor: apt.doctor, type: 'follow_up' });
+  bookingModal.openBookingFlow({ doctor: apt.doctor, type: 'consultation' });
 };
 
 const isAptPaid = (apt: any) => {
@@ -581,7 +581,7 @@ const handleCompletedAction = (apt: any) => {
     });
     return;
   }
-  bookingModal.openBookingFlow({ doctor: apt.doctor, type: 'follow_up' });
+  bookingModal.openBookingFlow({ doctor: apt.doctor, type: 'consultation' });
 };
 
 defineExpose({

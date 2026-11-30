@@ -15,24 +15,20 @@
 
         <!-- Scrollable Modal Content -->
         <div class="preview-body">
-          <!-- Big Doctor Image Banner -->
-          <div class="doctor-image-banner" @click="isImageZoomed = !isImageZoomed">
-            <img 
-              v-if="doctorAvatarUrl && !avatarFailed" 
-              :src="doctorAvatarUrl" 
-              :alt="doctorName" 
-              class="banner-photo" 
-              :class="{ 'is-zoomed': isImageZoomed }"
-              @error="avatarFailed = true" 
-            />
-            <div v-else class="banner-placeholder">
-              <span class="placeholder-initial">{{ (doctorName || 'D').charAt(0).toUpperCase() }}</span>
-            </div>
-
-            <!-- Floating Status / Verification Badge -->
-            <div class="banner-badge">
-              <i class="pi pi-verified"></i>
-              <span>{{ t('Certified Doctor') }}</span>
+          <!-- Circular Doctor Avatar Showcase -->
+          <div class="doctor-image-banner">
+            <div class="doctor-avatar-ring" @click="isImageZoomed = !isImageZoomed">
+              <img
+                v-if="doctorAvatarUrl && !avatarFailed"
+                :src="doctorAvatarUrl"
+                :alt="doctorName"
+                class="banner-photo"
+                :class="{ 'is-zoomed': isImageZoomed }"
+                @error="avatarFailed = true"
+              />
+              <div v-else class="banner-placeholder">
+                <span class="placeholder-initial">{{ (doctorName || 'D').charAt(0).toUpperCase() }}</span>
+              </div>
             </div>
           </div>
 
@@ -329,19 +325,27 @@ onUnmounted(() => {
     gap: 16px;
     -webkit-overflow-scrolling: touch;
 
-    // Doctor Image Banner
+    // Circular Doctor Avatar Showcase
     .doctor-image-banner {
-      position: relative;
-      width: 100%;
-      height: 220px;
-      border-radius: 20px;
-      overflow: hidden;
-      background: #f1f5f9;
-      border: 1.5px solid var(--unity-border);
-      cursor: pointer;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      padding-top: 4px;
+
+      .doctor-avatar-ring {
+        position: relative;
+        width: 148px;
+        height: 148px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: linear-gradient(135deg, var(--unity-primary-light) 0%, var(--unity-bg) 100%);
+        border: 3px solid var(--unity-primary-border);
+        box-shadow: 0 10px 26px rgba(var(--unity-primary-rgb), 0.14);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
       .banner-photo {
         width: 100%;
@@ -364,31 +368,10 @@ onUnmounted(() => {
         background: linear-gradient(135deg, rgba(var(--unity-primary-rgb), 0.12), rgba(var(--unity-accent-rgb), 0.06));
 
         .placeholder-initial {
-          font-size: 4rem;
+          font-size: 3.4rem;
           font-weight: 900;
           color: var(--unity-primary);
-          opacity: 0.8;
-        }
-      }
-
-      .banner-badge {
-        position: absolute;
-        bottom: 12px;
-        inset-inline-start: 12px;
-        background: rgba(var(--unity-primary-rgb), 0.9);
-        backdrop-filter: blur(8px);
-        color: #ffffff;
-        font-size: 0.74rem;
-        font-weight: 700;
-        padding: 5px 12px;
-        border-radius: 9999px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-
-        i {
-          font-size: 0.8rem;
+          opacity: 0.85;
         }
       }
     }
@@ -397,6 +380,8 @@ onUnmounted(() => {
     .doctor-meta-section {
       display: flex;
       flex-direction: column;
+      align-items: center;
+      text-align: center;
       gap: 6px;
 
       .doctor-full-name {
