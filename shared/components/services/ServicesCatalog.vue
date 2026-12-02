@@ -977,7 +977,7 @@ const DOCTORS = async (page = 1) => {
         clinic_id: d.clinic_id || d.clinic?.id,
         rating: d.rating || null,
         avatar: d.avatar || d.user?.avatar || '',
-        consultation_fee: d.consultation_fee || 250,
+        consultation_fee: d.consultation_fee ?? 0,
         slot_duration: d.slot_duration || 15,
         description: d.description,
         description_ar: d.description_ar,

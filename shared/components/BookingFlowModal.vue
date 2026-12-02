@@ -304,7 +304,7 @@
 
                 <div class="fee-row">
                   <span>{{ feeLabel }}</span>
-                  <strong class="fee-val">{{ subtotalFee }} {{ t('EGP') }}</strong>
+                  <strong class="fee-val">{{ Number(subtotalFee) > 0 ? `${subtotalFee} ${t('EGP')}` : t('Depends on case') }}</strong>
                 </div>
 
                 <!-- Dynamic Promo Discount row (Only shown when promo code is applied) -->
@@ -763,20 +763,24 @@ const feeLabel = computed(() => {
 });
 
 const subtotalFee = computed(() => {
-  if (props.service?.price) return Number(props.service.price);
-  if (props.examination?.price) return Number(props.examination.price);
+  if (props.service?.price !== undefined && props.service?.price !== null && props.service?.price !== '') {
+    return Number(props.service.price);
+  }
+  if (props.examination?.price !== undefined && props.examination?.price !== null && props.examination?.price !== '') {
+    return Number(props.examination.price);
+  }
   const doc = detailedDoctor.value || props.doctor || props.appointment?.doctor;
   const apt = props.appointment;
   if (doc) {
     if (props.consultationType === 'home') {
       const homeFee = doc.home_consultation_fee ?? doc.doctor?.home_consultation_fee;
-      if (homeFee !== undefined && homeFee !== null && !isNaN(Number(homeFee)) && Number(homeFee) > 0) {
+      if (homeFee !== undefined && homeFee !== null && !isNaN(Number(homeFee))) {
         return Number(homeFee);
       }
     }
     if (selectedConsultationMode.value === 'online') {
       const onlineFee = doc.online_consultation_fee ?? doc.doctor?.online_consultation_fee;
-      if (onlineFee !== undefined && onlineFee !== null && !isNaN(Number(onlineFee)) && Number(onlineFee) > 0) {
+      if (onlineFee !== undefined && onlineFee !== null && !isNaN(Number(onlineFee))) {
         return Number(onlineFee);
       }
     }
@@ -785,8 +789,8 @@ const subtotalFee = computed(() => {
       return Number(fee);
     }
   }
-  if (apt?.invoice?.amount) return Number(apt.invoice.amount);
-  return 300;
+  if (apt?.invoice?.amount !== undefined && apt?.invoice?.amount !== null) return Number(apt.invoice.amount);
+  return 0;
 });
 
 const totalFee = computed(() => {
