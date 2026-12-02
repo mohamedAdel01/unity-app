@@ -1,0 +1,84 @@
+name: Deploy Unity Client (Mob-App) to Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  deploy:
+    name: Build & Deploy Mob-App Client to VPS
+    environment: production
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout repository code
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Ensure remote deployment directory exists
+      - name: Prepare remote project directory
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_SSH_PORT || 22 }}
+          script: |
+            set -euo pipefail
+            TARGET_DIR="/root/projects/unity-clinics/client"
+            mkdir -p "$TARGET_DIR"
+            chown -R ${{ secrets.SERVER_USER }}:${{ secrets.SERVER_USER }} "$TARGET_DIR" 2>/dev/null || sudo chown -R ${{ secrets.SERVER_USER }}:${{ secrets.SERVER_USER }} "$TARGET_DIR"
+            # Clean up obsolete web portal files from previous deployments
+            rm -f "$TARGET_DIR/Dockerfile" "$TARGET_DIR/Dockerfile.standalone" "$TARGET_DIR/nginx.conf" "$TARGET_DIR/compose.yaml"
+            rm -rf "$TARGET_DIR/.output" "$TARGET_DIR/apps/web"
+
+      # 3. Upload client monorepo source (mob-app + shared) to server
+      - name: Upload client code to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_SSH_PORT || 22 }}
+          source: ".,!.git,!node_modules,!apps/*/node_modules,!shared/node_modules,!apps/web,!ios,!android,!cypress,!.nuxt,!apps/*/.nuxt,!.output,!apps/*/.output,!.turbo"
+          target: /root/projects/unity-clinics/client
+          overwrite: true
+
+      # 4. Build & run mob-app container with Docker Compose
+      - name: Deploy Mob-App with Docker Compose
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_SSH_PORT || 22 }}
+          script: |
+            set -euo pipefail
+            cd /root/projects/unity-clinics/client
+
+            # Optional client env file from parent directory
+            if [ -f ../.env-client ]; then
+              cp ../.env-client apps/mob-app/.env
+              cp ../.env-client .env
+              chmod 600 apps/mob-app/.env .env
+            fi
+
+            # Stop old web/client containers cleanly
+            docker compose -p unity-clinics-web down --remove-orphans 2>/dev/null || true
+            docker compose -f apps/mob-app/compose.yaml -p unity-clinics-client down --remove-orphans 2>/dev/null || true
+            docker rm -f unity_web unity_mob_app 2>/dev/null || true
+
+            # Clean up dangling images
+            docker image prune -f || true
+
+            # Build and start mob-app container on port 4000
+            docker compose -f apps/mob-app/compose.yaml -p unity-clinics-client up -d --build
+
+            sleep 5
+            docker compose -f apps/mob-app/compose.yaml -p unity-clinics-client ps
+            echo "✨ Unity Mob-App Client deployed successfully!"
