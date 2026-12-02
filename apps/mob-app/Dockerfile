@@ -1,6 +1,6 @@
 FROM node:22-alpine AS build
 
-ARG NUXT_PUBLIC_API_URL=http://localhost:3000
+ARG NUXT_PUBLIC_API_URL=https://api.unity-clinics.cyou
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -18,7 +18,7 @@ RUN pnpm install --frozen-lockfile || pnpm install
 
 COPY . .
 
-RUN NODE_OPTIONS="--max-old-space-size=4096" pnpm --filter @little-stars/mob-app build
+RUN NODE_OPTIONS="--max-old-space-size=4096" pnpm --filter @unity/mob-app build
 
 FROM node:22-alpine AS runner
 
