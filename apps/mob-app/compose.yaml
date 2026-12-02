@@ -1,0 +1,17 @@
+services:
+  mob-app:
+    build:
+      context: ../../
+      dockerfile: apps/mob-app/Dockerfile
+      args:
+        NUXT_PUBLIC_API_URL: ${NUXT_PUBLIC_API_URL:-https://api.unity-clinics.cyou}
+    image: ${SERVER_PROJECT_PATH:-unity_mob_app}:latest
+    container_name: ${SERVER_PROJECT_PATH:-unity_mob_app}
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-4000}:4000"
+    environment:
+      NODE_ENV: production
+      NITRO_HOST: "0.0.0.0"
+      NITRO_PORT: "4000"
+      NUXT_PUBLIC_API_URL: "${NUXT_PUBLIC_API_URL:-https://api.unity-clinics.cyou}"
+    restart: always
