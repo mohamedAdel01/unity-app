@@ -1701,4 +1701,9 @@ export default {
   "We are here to assist you every day except Friday": "نحن هنا لمساعدتك كل يوم عدا الجمعة",
   "Available daily except Friday, from 11:00 AM to 10:00 PM": "متاح كل يوم عدا الجمعة من 11:00 صباحاً إلى 10:00 مساءً",
   "Depends on case": "حسب الحالة",
+  "Install Unity Clinics App": "تثبيت تطبيق عيادات يونيتي",
+  "Unity Clinics App": "تطبيق عيادات يونيتي",
+  "Install the app for faster access & booking": "ثبّت التطبيق للوصول السريع وحجز المواعيد",
+  "Install": "تثبيت",
+  "Tap your browser menu (⋮) and choose \"Add to Home screen\" or \"Install app\".": "اضغط على قائمة المتصفح (⋮) ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».",
 };

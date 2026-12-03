@@ -13,6 +13,9 @@
         <!-- Global Mobile Floating Toast Notification Container -->
         <AppToastContainer />
 
+        <!-- Top Android PWA Install Banner (Web Browser Only) -->
+        <AppPwaInstallBanner />
+
         <!-- Main Page Scrollable Viewport -->
         <main class="mobile-content-viewport" :class="{ 'no-bottom-nav': hideBottomNav }">
           <slot />
@@ -50,6 +53,7 @@ import HomeFloatingActions from '@shared/components/home/HomeFloatingActions.vue
 import AdminBottomNavBar from './AdminBottomNavBar.vue';
 import AppGlobalModals from '@shared/components/layout/AppGlobalModals.vue';
 import AppToastContainer from '@shared/components/common/AppToastContainer.vue';
+import AppPwaInstallBanner from './AppPwaInstallBanner.vue';
 
 const route = useRoute();
 
