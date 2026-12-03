@@ -1,0 +1,25 @@
+{
+  "name": "Unity Clinics — عيادات يونيتي",
+  "short_name": "Unity Clinics",
+  "description": "احجز مواعيدك الطبية وتابع نتائجك في عيادات يونيتي التخصصية",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f8f5",
+  "theme_color": "#415b2e",
+  "icons": [
+    {
+      "src": "/logo-small.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
