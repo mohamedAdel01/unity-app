@@ -5,17 +5,42 @@
       <!-- Modal Header -->
       <div class="modal-header">
         <div class="header-title">
-          <i :class="props.doctor?.id ? 'pi pi-user-edit' : 'pi pi-user-plus'"></i>
-          <h4>{{ props.doctor?.id ? t('Edit Doctor') : t('Add New Doctor') }}</h4>
+          <i :class="activeDoctorId ? 'pi pi-user-edit' : 'pi pi-user-plus'"></i>
+          <h4>{{ props.doctor?.id ? t('Edit Doctor') : (currentStep === 2 ? t('Doctor Pricing') : t('Add New Doctor')) }}</h4>
         </div>
         <button class="btn-close" :aria-label="t('Close')" @click="close">
           <i class="pi pi-times"></i>
         </button>
       </div>
 
+      <!-- 2-Step Bar -->
+      <div class="doctor-steps-bar">
+        <button
+          type="button"
+          class="step-tab-btn"
+          :class="{ 'is-active': currentStep === 1, 'is-done': currentStep === 2 && Boolean(activeDoctorId) }"
+          :disabled="!props.doctor?.id && currentStep === 2"
+          @click="props.doctor?.id ? (currentStep = 1) : null"
+        >
+          <span class="step-badge">1</span>
+          <span>{{ t('Doctor Info') }}</span>
+        </button>
+        <div class="step-line" :class="{ 'is-active': currentStep === 2 }"></div>
+        <button
+          type="button"
+          class="step-tab-btn"
+          :class="{ 'is-active': currentStep === 2 }"
+          :disabled="!activeDoctorId"
+          @click="activeDoctorId ? (currentStep = 2) : null"
+        >
+          <span class="step-badge">2</span>
+          <span>{{ t('Doctor Pricing') }}</span>
+        </button>
+      </div>
+
       <!-- Modal Body -->
-      <form class="doctor-form" @submit.prevent="handleSubmit">
-        <div class="form-body">
+      <form class="doctor-form" @submit.prevent="currentStep === 1 ? handleSubmit() : handleSaveFees()">
+        <div v-show="currentStep === 1" class="form-body">
           <!-- Doctor Avatar Upload (Full section is clickable) -->
         <div 
           class="avatar-upload-section" 
@@ -183,92 +208,6 @@
           </div>
         </div>
 
-        <!-- Section 1: In-Clinic Consultation -->
-        <div class="consult-section-card" :class="{ 'is-enabled': form.clinic_consultation_status }">
-          <div class="consult-section-header">
-            <div class="section-title-group">
-              <span class="section-icon clinic"><i class="pi pi-building"></i></span>
-              <span class="section-title">{{ t('In-Clinic Consultation') }}</span>
-            </div>
-            <label class="unity-switch">
-              <input type="checkbox" v-model="form.clinic_consultation_status" />
-              <span class="switch-slider"></span>
-            </label>
-          </div>
-
-          <div v-if="form.clinic_consultation_status" class="two-col-grid">
-            <div class="form-group">
-              <label>{{ t('Consultation Fee') }} ({{ t('EGP') }}) <span class="required">*</span></label>
-              <div class="input-shell">
-                <i class="pi pi-wallet"></i>
-                <input 
-                  v-model="form.consultation_fee" 
-                  type="number" 
-                  min="0"
-                  step="1"
-                  placeholder="0" 
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 2: Home Visit Reservation -->
-        <div class="consult-section-card" :class="{ 'is-enabled': form.home_consultation_status }">
-          <div class="consult-section-header">
-            <div class="section-title-group">
-              <span class="section-icon home"><i class="pi pi-home"></i></span>
-              <span class="section-title">{{ t('Home Visit Reservation') }}</span>
-            </div>
-            <label class="unity-switch">
-              <input type="checkbox" v-model="form.home_consultation_status" />
-              <span class="switch-slider"></span>
-            </label>
-          </div>
-
-          <div v-if="form.home_consultation_status" class="form-group">
-            <label>{{ t('Home Visit Fee') }} ({{ t('EGP') }})</label>
-            <div class="input-shell">
-              <i class="pi pi-wallet"></i>
-              <input 
-                v-model="form.home_consultation_fee" 
-                type="number" 
-                min="0"
-                step="1"
-                placeholder="0" 
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 3: Online Video Consultation -->
-        <div class="consult-section-card" :class="{ 'is-enabled': form.online_consultation_status }">
-          <div class="consult-section-header">
-            <div class="section-title-group">
-              <span class="section-icon online"><i class="pi pi-video"></i></span>
-              <span class="section-title">{{ t('Online Video Consultation') }}</span>
-            </div>
-            <label class="unity-switch">
-              <input type="checkbox" v-model="form.online_consultation_status" />
-              <span class="switch-slider"></span>
-            </label>
-          </div>
-
-          <div v-if="form.online_consultation_status" class="form-group">
-            <label>{{ t('Online Consultation Fee') }} ({{ t('EGP') }})</label>
-            <div class="input-shell">
-              <i class="pi pi-wallet"></i>
-              <input 
-                v-model="form.online_consultation_fee" 
-                type="number" 
-                min="0"
-                step="1"
-                placeholder="0" 
-              />
-            </div>
-          </div>
-        </div>
-
         <!-- Doctor Description (Arabic) -->
         <div class="form-group">
           <label>{{ t('Doctor Description (Arabic)') }}</label>
@@ -295,12 +234,78 @@
 
         </div>
 
+        <!-- STEP 2: Doctor Fee Matrix (doctor_fee) -->
+        <div v-show="currentStep === 2" class="form-body">
+          <div v-if="!props.doctor?.id && createdDoctorId" class="step2-welcome-banner">
+            <i class="pi pi-check-circle"></i>
+            <span>{{ t('Doctor registered! Now set the consultation, follow-up & session prices.') }}</span>
+          </div>
+
+          <div v-for="mode in feeModes" :key="mode.key" class="consult-section-card is-enabled">
+            <div class="consult-section-header">
+              <div class="section-title-group">
+                <span class="section-icon" :class="mode.key"><i :class="mode.icon"></i></span>
+                <span class="section-title">{{ t(mode.title) }}</span>
+              </div>
+            </div>
+
+            <div class="fee-kinds-list">
+              <div
+                v-for="kind in feeKinds"
+                :key="`${mode.key}_${kind.key}`"
+                class="fee-kind-row"
+                :class="{ 'is-inactive': !feeForm[`${mode.key}_${kind.key}_status`] }"
+              >
+                <label class="fee-kind-toggle">
+                  <span class="unity-switch">
+                    <input
+                      type="checkbox"
+                      v-model="feeForm[`${mode.key}_${kind.key}_status`]"
+                    />
+                    <span class="switch-slider"></span>
+                  </span>
+                  <span class="fee-kind-label">{{ t(kind.label) }}</span>
+                </label>
+
+                <div class="input-shell fee-input-shell">
+                  <input
+                    v-model="feeForm[`${mode.key}_${kind.key}_fee`]"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="0"
+                    :disabled="!feeForm[`${mode.key}_${kind.key}_status`]"
+                  />
+                  <span class="currency-unit">{{ t('EGP') }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Modal Actions -->
         <div class="modal-actions">
-          <button type="submit" class="btn-submit" :disabled="!isFormValid || loading">
-            <i v-if="loading" class="pi pi-spin pi-spinner"></i>
-            <span v-else>{{ props.doctor?.id ? t('Save Changes') : t('Register Doctor') }}</span>
-          </button>
+          <template v-if="currentStep === 1">
+            <button type="submit" class="btn-submit" :disabled="!isFormValid || loading">
+              <i v-if="loading" class="pi pi-spin pi-spinner"></i>
+              <span v-else>{{ props.doctor?.id ? t('Save Changes') : t('Save & Continue to Pricing') }}</span>
+            </button>
+          </template>
+          <template v-else>
+            <button
+              v-if="!props.doctor?.id"
+              type="button"
+              class="btn-skip"
+              :disabled="loading"
+              @click="close"
+            >
+              {{ t('Skip for now') }}
+            </button>
+            <button type="submit" class="btn-submit" :disabled="loading">
+              <i v-if="loading" class="pi pi-spin pi-spinner"></i>
+              <span v-else>{{ t('Save Pricing') }}</span>
+            </button>
+          </template>
         </div>
       </form>
     </div>
@@ -363,9 +368,49 @@ const globalStore = useGlobalStore();
 const { registerModalOpen, registerModalClose } = useModalState();
 
 // 2. Data (refs, reactive state)
+const currentStep = ref<1 | 2>(1);
+const createdDoctorId = ref<string | number | null>(null);
+const createdDoctorData = ref<any>(null);
 const isClinicDropdownOpen = ref(false);
 const clinics = ref<any[]>([]);
 const fileInputRef = ref<HTMLInputElement | null>(null);
+
+const feeModes = [
+  { key: 'clinic', title: 'In-Clinic Consultation', icon: 'pi pi-building' },
+  { key: 'home', title: 'Home Visit Reservation', icon: 'pi pi-home' },
+  { key: 'online', title: 'Online Video Consultation', icon: 'pi pi-video' },
+];
+
+const feeKinds = [
+  { key: 'consultation', label: 'Consultation' },
+  { key: 'follow_up', label: 'Follow-up' },
+  { key: 'session', label: 'Session' },
+];
+
+const defaultFeeForm = () => ({
+  clinic_consultation_status: true,
+  clinic_consultation_fee: '' as number | string,
+  clinic_follow_up_status: false,
+  clinic_follow_up_fee: '' as number | string,
+  clinic_session_status: false,
+  clinic_session_fee: '' as number | string,
+
+  home_consultation_status: false,
+  home_consultation_fee: '' as number | string,
+  home_follow_up_status: false,
+  home_follow_up_fee: '' as number | string,
+  home_session_status: false,
+  home_session_fee: '' as number | string,
+
+  online_consultation_status: false,
+  online_consultation_fee: '' as number | string,
+  online_follow_up_status: false,
+  online_follow_up_fee: '' as number | string,
+  online_session_status: false,
+  online_session_fee: '' as number | string,
+});
+
+const feeForm = ref<Record<string, any>>(defaultFeeForm());
 
 const form = ref<{
   name_ar: string;
@@ -402,8 +447,14 @@ const form = ref<{
 });
 
 // 3. Computed (computed properties)
+const activeDoctorId = computed(() => props.doctor?.id || createdDoctorId.value || null);
+
 const loading = computed(() => {
-  return globalStore.loading.includes('ADMIN_CREATE_DOCTOR') || globalStore.loading.includes('ADMIN_UPDATE_DOCTOR');
+  return (
+    globalStore.loading.includes('ADMIN_CREATE_DOCTOR') ||
+    globalStore.loading.includes('ADMIN_UPDATE_DOCTOR') ||
+    globalStore.loading.includes('ADMIN_UPDATE_DOCTOR_FEES')
+  );
 });
 
 const selectedClinicName = computed(() => {
@@ -465,8 +516,43 @@ const selectClinic = (id: any) => {
   isClinicDropdownOpen.value = false;
 };
 
+const syncFeeFormFromDoctor = (doc: any) => {
+  if (!doc) {
+    feeForm.value = defaultFeeForm();
+    return;
+  }
+  const f = doc.doctor_fee || {};
+  const toVal = (v: any) => (v !== undefined && v !== null ? Number(v) : '');
+  feeForm.value = {
+    clinic_consultation_status: f.clinic_consultation_status !== undefined ? Boolean(f.clinic_consultation_status) : (doc.clinic_consultation_status !== undefined ? Boolean(doc.clinic_consultation_status) : true),
+    clinic_consultation_fee: toVal(f.clinic_consultation_fee ?? doc.consultation_fee),
+    clinic_follow_up_status: Boolean(f.clinic_follow_up_status),
+    clinic_follow_up_fee: toVal(f.clinic_follow_up_fee),
+    clinic_session_status: Boolean(f.clinic_session_status),
+    clinic_session_fee: toVal(f.clinic_session_fee),
+
+    home_consultation_status: f.home_consultation_status !== undefined ? Boolean(f.home_consultation_status) : Boolean(doc.home_consultation_status),
+    home_consultation_fee: toVal(f.home_consultation_fee ?? doc.home_consultation_fee),
+    home_follow_up_status: Boolean(f.home_follow_up_status),
+    home_follow_up_fee: toVal(f.home_follow_up_fee),
+    home_session_status: Boolean(f.home_session_status),
+    home_session_fee: toVal(f.home_session_fee),
+
+    online_consultation_status: f.online_consultation_status !== undefined ? Boolean(f.online_consultation_status) : Boolean(doc.online_consultation_status),
+    online_consultation_fee: toVal(f.online_consultation_fee ?? doc.online_consultation_fee),
+    online_follow_up_status: Boolean(f.online_follow_up_status),
+    online_follow_up_fee: toVal(f.online_follow_up_fee),
+    online_session_status: Boolean(f.online_session_status),
+    online_session_fee: toVal(f.online_session_fee),
+  };
+};
+
 const close = () => {
   isClinicDropdownOpen.value = false;
+  currentStep.value = 1;
+  createdDoctorId.value = null;
+  createdDoctorData.value = null;
+  feeForm.value = defaultFeeForm();
   form.value = {
     name_ar: '',
     name_en: '',
@@ -598,12 +684,65 @@ const handleSubmit = async () => {
         description_en: cleanDescEn,
       };
 
-      emit(props.doctor?.id ? 'updated' : 'created', doctorItem);
-      toast.success(props.doctor?.id ? t('Doctor updated successfully!') : t('Doctor registered successfully!'));
-      close();
+      if (props.doctor?.id) {
+        emit('updated', doctorItem);
+        toast.success(t('Doctor updated successfully!'));
+        close();
+      } else {
+        createdDoctorId.value = resultData.id || doctorItem.id;
+        createdDoctorData.value = doctorItem;
+        syncFeeFormFromDoctor(doctorItem);
+        emit('created', doctorItem);
+        toast.success(t('Doctor registered! Now set the pricing.'));
+        currentStep.value = 2;
+      }
     }
   } catch (err: any) {
     toast.error(err?.message || (props.doctor?.id ? t('Failed to update doctor') : t('Failed to register doctor')));
+  }
+};
+
+const handleSaveFees = async () => {
+  if (!activeDoctorId.value || loading.value) return;
+
+  try {
+    const payload: Record<string, any> = { id: activeDoctorId.value };
+    for (const mode of feeModes) {
+      for (const kind of feeKinds) {
+        const statusKey = `${mode.key}_${kind.key}_status`;
+        const feeKey = `${mode.key}_${kind.key}_fee`;
+        const enabled = Boolean(feeForm.value[statusKey]);
+        payload[statusKey] = enabled;
+        payload[feeKey] = enabled && feeForm.value[feeKey] !== '' && feeForm.value[feeKey] !== null
+          ? Number(feeForm.value[feeKey])
+          : 0;
+      }
+    }
+
+    const res = await api.apiRequest({
+      service: 'ADMIN_UPDATE_DOCTOR_FEES',
+      payload,
+    });
+
+    if (res?.status || res?.data) {
+      const savedFee = res?.data || payload;
+      const baseDoc = props.doctor?.id ? props.doctor : (createdDoctorData.value || {});
+      emit('updated', {
+        ...baseDoc,
+        id: activeDoctorId.value,
+        doctor_fee: savedFee,
+        clinic_consultation_status: savedFee.clinic_consultation_status,
+        consultation_fee: savedFee.clinic_consultation_fee,
+        home_consultation_status: savedFee.home_consultation_status,
+        home_consultation_fee: savedFee.home_consultation_fee,
+        online_consultation_status: savedFee.online_consultation_status,
+        online_consultation_fee: savedFee.online_consultation_fee,
+      });
+      toast.success(t('Doctor prices saved successfully!'));
+      close();
+    }
+  } catch (err: any) {
+    toast.error(err?.message || t('Failed to save doctor prices'));
   }
 };
 
@@ -684,7 +823,11 @@ watch(
       ADMIN_CLINICS();
 
       // 3. Populate Form
+      currentStep.value = 1;
+      createdDoctorId.value = null;
+      createdDoctorData.value = null;
       if (props.doctor) {
+        syncFeeFormFromDoctor(props.doctor);
         form.value = {
           name_ar: props.doctor.name_ar || props.doctor.name || '',
           name_en: props.doctor.name_en || '',
@@ -703,6 +846,7 @@ watch(
           description_en: props.doctor.description_en || '',
         };
       } else {
+        syncFeeFormFromDoctor(null);
         const defaultClinicId = (props.clinics && props.clinics[0]?.id) || clinics.value[0]?.id || '';
         form.value = {
           name_ar: '',
@@ -1359,8 +1503,186 @@ onUnmounted(() => {
         cursor: not-allowed;
       }
     }
+
+    .btn-skip {
+      flex: 0 0 auto;
+      padding: 0 18px;
+      background: var(--unity-bg);
+      color: var(--unity-text-main);
+      border: 1.5px solid var(--unity-border);
+
+      &:hover:not(:disabled) {
+        background: var(--unity-surface);
+      }
+    }
+  }
+
+  .step2-welcome-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(4, 120, 87, 0.08);
+    border: 1px solid rgba(4, 120, 87, 0.22);
+    color: var(--unity-primary);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .fee-kinds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .fee-kind-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--unity-bg);
+      border: 1px solid var(--unity-border);
+
+      &.is-inactive {
+        .fee-kind-label,
+        .fee-input-shell {
+          opacity: 0.55;
+        }
+      }
+
+      .fee-kind-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 105px;
+        cursor: pointer;
+        user-select: none;
+
+        .fee-kind-label {
+          font-size: 0.84rem;
+          font-weight: 700;
+          color: var(--unity-text-main);
+        }
+      }
+
+      .fee-input-shell {
+        flex: 1;
+        max-width: 155px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1.5px solid var(--unity-border);
+        background: var(--unity-surface);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+        &:focus-within {
+          border-color: var(--unity-primary);
+          box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
+        }
+
+        input {
+          flex: 1;
+          min-width: 0;
+          width: 100%;
+          border: none;
+          background: transparent;
+          outline: none;
+          font-family: inherit;
+          font-size: 0.86rem;
+          font-weight: 700;
+          color: var(--unity-text-main);
+          text-align: end;
+
+          &:disabled {
+            cursor: not-allowed;
+          }
+        }
+
+        .currency-unit {
+          font-size: 0.74rem;
+          font-weight: 700;
+          color: var(--unity-text-dim);
+          flex-shrink: 0;
+        }
+      }
+    }
   }
 }
+
+  .doctor-steps-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--unity-border);
+    background: var(--unity-bg);
+
+    .step-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--unity-text-dim);
+      font-size: 0.80rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+
+      .step-badge {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        background: var(--unity-border);
+        color: var(--unity-text-main);
+      }
+
+      &.is-active {
+        background: var(--unity-surface);
+        border-color: var(--unity-primary);
+        color: var(--unity-primary);
+
+        .step-badge {
+          background: var(--unity-primary);
+          color: #ffffff;
+        }
+      }
+
+      &.is-done .step-badge {
+        background: var(--unity-primary);
+        color: #ffffff;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--unity-border);
+      border-radius: 999px;
+
+      &.is-active {
+        background: var(--unity-primary);
+      }
+    }
+  }
 }
 
 .dropdown-fade-enter-active,

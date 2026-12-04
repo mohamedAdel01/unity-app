@@ -166,7 +166,7 @@ const doctorDescription = computed(() => {
 });
 
 const consultationFee = computed(() => {
-  const f = props.doctor?.consultation_fee;
+  const f = props.doctor?.doctor_fee?.clinic_consultation_fee ?? props.doctor?.consultation_fee;
   return f !== undefined && f !== null && Number(f) > 0 ? Number(f) : null;
 });
 

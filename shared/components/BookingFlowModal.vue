@@ -108,6 +108,26 @@
                 </div>
               </div>
 
+              <!-- Service Kind Selector (Consultation / Follow-up / Session from doctor_fee) -->
+              <div v-if="!isExamination && !isOffer && availableServiceKinds.length > 0" class="service-kind-box">
+                <div class="box-head">
+                  <h5 class="box-title"><i class="pi pi-list-check"></i> {{ t('Select Service Type') }}</h5>
+                </div>
+                <div class="service-kind-pills">
+                  <button
+                    v-for="item in availableServiceKinds"
+                    :key="item.key"
+                    type="button"
+                    class="service-kind-pill"
+                    :class="{ 'active': selectedServiceKind === item.key }"
+                    @click="selectedServiceKind = item.key"
+                  >
+                    <span class="kind-name">{{ t(item.label) }}</span>
+                    <span class="kind-fee">{{ Number(item.fee) > 0 ? `${item.fee} ${t('EGP')}` : t('Depends on case') }}</span>
+                  </button>
+                </div>
+              </div>
+
               <!-- Date Picker Chips & Full Calendar Mode -->
               <div v-if="activeHolidayBanner && !isHolidayDismissed(activeHolidayBanner.id)" class="holiday-notice-banner">
                 <div class="holiday-banner-icon">
@@ -574,6 +594,7 @@ const checkingEligibility = ref(false);
 
 const selectedMethod = ref<'paymob' | 'cash'>('cash');
 const selectedConsultationMode = ref<'clinic' | 'online'>('clinic');
+const selectedServiceKind = ref<'consultation' | 'follow_up' | 'session'>('consultation');
 
 const confirmedAppointment = ref<any>(null);
 
@@ -754,9 +775,43 @@ const hasOnlineConsultation = computed(() => {
   return Boolean(doc?.online_consultation_status || doc?.doctor?.online_consultation_status);
 });
 
+const activeModePrefix = computed(() => {
+  if (props.consultationType === 'home') return 'home';
+  if (selectedConsultationMode.value === 'online' || props.consultationType === 'online') return 'online';
+  return 'clinic';
+});
+
+const availableServiceKinds = computed(() => {
+  if (isExamination.value || isOffer.value) return [];
+  const doc = detailedDoctor.value || props.doctor || props.appointment?.doctor;
+  const mode = activeModePrefix.value;
+  const f = doc?.doctor_fee || doc?.doctor?.doctor_fee;
+
+  if (!f) {
+    const legacyFee =
+      mode === 'home'
+        ? (doc?.home_consultation_fee ?? doc?.consultation_fee ?? 0)
+        : mode === 'online'
+          ? (doc?.online_consultation_fee ?? doc?.consultation_fee ?? 0)
+          : (doc?.consultation_fee ?? 0);
+    return [{ key: 'consultation' as const, label: 'Consultation', fee: Number(legacyFee) || 0 }];
+  }
+
+  const kinds: Array<{ key: 'consultation' | 'follow_up' | 'session'; label: string; fee: number }> = [
+    { key: 'consultation', label: 'Consultation', fee: Number(f[`${mode}_consultation_fee`] ?? 0) },
+    { key: 'follow_up', label: 'Follow-up', fee: Number(f[`${mode}_follow_up_fee`] ?? 0) },
+    { key: 'session', label: 'Session', fee: Number(f[`${mode}_session_fee`] ?? 0) },
+  ];
+
+  const enabled = kinds.filter((k) => Boolean(f[`${mode}_${k.key}_status`]));
+  return enabled.length > 0 ? enabled : [kinds[0]];
+});
+
 const feeLabel = computed(() => {
   if (isOffer.value) return t('Special Offer Price');
   if (isExamination.value || props.service?.price) return t('Medical Examination Fee');
+  const activeKind = availableServiceKinds.value.find((k) => k.key === selectedServiceKind.value);
+  if (activeKind) return t(activeKind.label);
   if (props.consultationType === 'home') return t('Home Visit Fee');
   if (selectedConsultationMode.value === 'online') return t('Google Meet Consultation');
   return t('Consultation Fee');
@@ -772,6 +827,14 @@ const subtotalFee = computed(() => {
   const doc = detailedDoctor.value || props.doctor || props.appointment?.doctor;
   const apt = props.appointment;
   if (doc) {
+    const f = doc.doctor_fee || doc.doctor?.doctor_fee;
+    const mode = activeModePrefix.value;
+    if (f) {
+      const feeVal = f[`${mode}_${selectedServiceKind.value}_fee`];
+      if (feeVal !== undefined && feeVal !== null && !isNaN(Number(feeVal))) {
+        return Number(feeVal);
+      }
+    }
     if (props.consultationType === 'home') {
       const homeFee = doc.home_consultation_fee ?? doc.doctor?.home_consultation_fee;
       if (homeFee !== undefined && homeFee !== null && !isNaN(Number(homeFee))) {
@@ -1352,6 +1415,7 @@ const submitBooking = async () => {
       consultation_type: (!isExamination.value && !isOffer.value)
         ? (props.consultationType === 'home' ? 'home' : (hasOnlineConsultation.value ? selectedConsultationMode.value : 'clinic'))
         : 'clinic',
+      service_kind: (!isExamination.value && !isOffer.value) ? selectedServiceKind.value : 'consultation',
       payment_method: selectedMethod.value === 'cash' ? 'cash' : 'paymob',
       promocode: promoApplied.value ? appliedPromoCode.value : undefined,
       discount: promoDiscount.value,
@@ -1360,8 +1424,10 @@ const submitBooking = async () => {
         : (isExamination.value
           ? `حجز خدمة طبية: ${props.service?.name || props.examination?.name}`
           : (props.consultationType === 'home'
-            ? 'حجز زيارة منزلية'
-            : (selectedConsultationMode.value === 'online' ? 'استشارة طبية أونلاين عبر Google Meet' : 'حجز كشف طبي'))),
+            ? `حجز زيارة منزلية (${selectedServiceKind.value === 'follow_up' ? 'استشارة' : selectedServiceKind.value === 'session' ? 'جلسة' : 'كشف'})`
+            : (selectedConsultationMode.value === 'online'
+              ? `استشارة طبية أونلاين عبر Google Meet (${selectedServiceKind.value === 'follow_up' ? 'استشارة' : selectedServiceKind.value === 'session' ? 'جلسة' : 'كشف'})`
+              : `حجز ${selectedServiceKind.value === 'follow_up' ? 'استشارة طبية' : selectedServiceKind.value === 'session' ? 'جلسة طبية' : 'كشف طبي'}`))),
     };
 
     const appointmentRes = await api.apiRequest({
@@ -1455,6 +1521,16 @@ const close = () => {
 };
 
 // 5. Watches (watch, watchEffect)
+watch(
+  () => availableServiceKinds.value,
+  (kinds) => {
+    if (kinds.length > 0 && !kinds.some((k) => k.key === selectedServiceKind.value)) {
+      selectedServiceKind.value = kinds[0].key;
+    }
+  },
+  { immediate: true }
+);
+
 watch(
   () => selectedConsultationMode.value,
   () => {
@@ -1816,6 +1892,75 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 20px;
   width: 100%;
+}
+
+// Service Kind Selector Box
+.service-kind-box {
+  background: var(--unity-surface);
+  border: 1.5px solid var(--unity-border);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 16px;
+
+  .box-head {
+    margin-bottom: 10px;
+
+    .box-title {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--unity-text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      i {
+        color: var(--unity-primary);
+      }
+    }
+  }
+
+  .service-kind-pills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 8px;
+
+    .service-kind-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--unity-border);
+      background: var(--unity-bg);
+      color: var(--unity-text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      .kind-name {
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .kind-fee {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--unity-text-dim);
+      }
+
+      &.active {
+        background: rgba(var(--unity-primary-rgb), 0.08);
+        border-color: var(--unity-primary);
+        color: var(--unity-primary);
+
+        .kind-fee {
+          color: var(--unity-primary);
+        }
+      }
+    }
+  }
 }
 
 // Doctor Summary Card

@@ -436,6 +436,14 @@ export default {
     });
   },
 
+  async ADMIN_UPDATE_DOCTOR_FEES({ API, payload }: { API: any; payload: { id: string | number; [key: string]: any } }) {
+    const { id, ...data } = payload;
+    return await API(`admin/doctors/${id}/fees`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
+
   async ADMIN_DELETE_DOCTOR({ API, payload }: { API: any; payload: { id: string | number } }) {
     return await API(`admin/doctors/${payload.id}`, {
       method: 'DELETE',

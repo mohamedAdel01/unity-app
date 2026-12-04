@@ -536,15 +536,16 @@ const activeClinicName = computed(() => {
 
 const getDoctorDisplayFee = (doc: any) => {
   if (!doc) return 0;
+  const f = doc.doctor_fee;
   if (selectedConsultationType.value === 'home') {
-    const h = Number(doc.home_consultation_fee);
+    const h = Number(f?.home_consultation_fee ?? doc.home_consultation_fee);
     if (!isNaN(h) && h > 0) return h;
   }
   if (selectedConsultationType.value === 'online') {
-    const o = Number(doc.online_consultation_fee);
+    const o = Number(f?.online_consultation_fee ?? doc.online_consultation_fee);
     if (!isNaN(o) && o > 0) return o;
   }
-  return Number(doc.consultation_fee) || 0;
+  return Number(f?.clinic_consultation_fee ?? doc.consultation_fee) || 0;
 };
 
 const getClinicDoctorsCount = (clinic: any) => {
