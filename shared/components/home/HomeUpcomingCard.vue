@@ -55,13 +55,6 @@
                 <i class="pi pi-calendar"></i>
                 {{ formatAppointmentDate(apt.date) }}
               </span>
-              <template v-if="apt.offer">
-                <span class="bullet-dot">•</span>
-                <span class="offer-pill-tag">
-                  <i class="pi pi-tag"></i>
-                  {{ t('Special Offer') }}
-                </span>
-              </template>
             </div>
           </div>
         </div>
@@ -333,11 +326,11 @@ const openDetails = (apt: any) => {
   background: var(--unity-surface);
   border: 1.5px solid var(--unity-border);
   border-radius: 18px;
-  padding: 11px 14px;
+  padding: 15px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
   box-shadow: var(--unity-shadow-subtle);
   transition: all 0.2s ease;
@@ -354,15 +347,15 @@ const openDetails = (apt: any) => {
   .card-left-part {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     flex: 1;
     min-width: 0;
   }
 
   .avatar-wrap {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
     overflow: hidden;
     flex-shrink: 0;
 
@@ -390,27 +383,10 @@ const openDetails = (apt: any) => {
     }
   }
 
-  .offer-pill-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    background: rgba(245, 158, 11, 0.12);
-    color: #d97706;
-    font-size: 0.60rem;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 6px;
-
-    i {
-      font-size: 0.55rem;
-      color: #d97706;
-    }
-  }
-
   .info-wrap {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     flex: 1;
     min-width: 0;
 
