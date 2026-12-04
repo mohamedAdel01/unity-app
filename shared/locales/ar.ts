@@ -1706,4 +1706,8 @@ export default {
   "Install the app for faster access & booking": "ثبّت التطبيق للوصول السريع وحجز المواعيد",
   "Install": "تثبيت",
   "Tap your browser menu (⋮) and choose \"Add to Home screen\" or \"Install app\".": "اضغط على قائمة المتصفح (⋮) ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».",
+  "Daily except Friday, from 10:00 AM to 11:00 PM": "يومياً من 10:00 صباحاً حتى 11:00 مساءً ما عدا الجمعة",
+  "Fast Install": "تثبيت سريع",
+  "Download the official iPhone app from App Store": "حمّل تطبيق الآيفون الرسمي من App Store",
+  "Download": "تنزيل",
 };

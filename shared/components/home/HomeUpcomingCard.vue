@@ -343,7 +343,7 @@ const openDetails = (apt: any) => {
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: var(--unity-primary);
+    border-color: rgba(var(--unity-primary-rgb), 0.35);
     box-shadow: var(--unity-shadow-card);
   }
 

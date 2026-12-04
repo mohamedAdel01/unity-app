@@ -388,10 +388,6 @@ onMounted(() => {
 
     &:hover {
       opacity: 0.94;
-
-      .clickable-doc-avatar {
-        transform: scale(1.05);
-      }
     }
 
     .doc-rating-badge {

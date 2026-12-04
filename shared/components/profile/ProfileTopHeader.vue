@@ -20,6 +20,7 @@
     </div>
 
     <div class="header-end-actions">
+      <img src="/logo-small.webp" alt="Unity" class="header-unity-mark" />
       <button class="notif-btn" aria-label="Notifications" @click="bookingModal.openNotifications">
         <i class="pi pi-bell"></i>
         <span v-if="hasUnread" class="notif-dot"></span>
@@ -75,6 +76,15 @@ const resolvedPhotoUrl = computed(() => resolveAvatarUrl(props.user?.avatar));
     display: flex;
     align-items: center;
     gap: 8px;
+
+    .header-unity-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
   }
 
   .user-avatar-btn {

@@ -21,6 +21,9 @@
     </div>
 
     <div class="header-action-buttons">
+      <!-- Unity Brand Mark -->
+      <img src="/logo-small.webp" alt="Unity" class="header-unity-mark" />
+
       <!-- Notification Bell -->
       <button 
         class="icon-action-btn notif-bell-btn" 
@@ -147,6 +150,15 @@ onMounted(() => {
     display: flex;
     align-items: center;
     gap: 8px;
+
+    .header-unity-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
 
     .icon-action-btn {
       position: relative;

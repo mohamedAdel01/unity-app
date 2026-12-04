@@ -71,15 +71,7 @@
                 <div class="info-icon"><i class="pi pi-clock"></i></div>
                 <div class="info-content">
                   <strong>{{ t('Working Hours') }}</strong>
-                  <span>{{ t('Daily from 9:00 AM to 11:00 PM') }}</span>
-                </div>
-              </div>
-
-              <div class="about-info-item">
-                <div class="info-icon"><i class="pi pi-phone"></i></div>
-                <div class="info-content">
-                  <strong>{{ t('Contact & Hotline') }}</strong>
-                  <span dir="ltr">+20 104 408 6633 • care@unity-clinics.com</span>
+                  <span>{{ t('Daily except Friday, from 10:00 AM to 11:00 PM') }}</span>
                 </div>
               </div>
             </div>
@@ -115,7 +107,7 @@ const { registerModalOpen, registerModalClose } = useModalState();
 // 2. Data (refs, reactive state)
 const isAboutOpen = ref(false);
 const whatsappUrl = 'https://wa.me/201044086633';
-const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Unity+Specialized+Clinics+Nasr+City+Cairo';
+const mapsUrl = 'https://maps.app.goo.gl/6B8wNxbfb9yGqPrd8?g_st=ic';
 
 // 3. Computed (computed properties)
 

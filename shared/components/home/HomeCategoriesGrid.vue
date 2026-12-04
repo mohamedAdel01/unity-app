@@ -209,7 +209,7 @@ const navigateToCategory = (type: 'clinic' | 'online' | 'home' | 'lab') => {
 
         &:hover {
           background: var(--unity-primary);
-          color: #ffffff;
+          color: #ffffff !important;
           box-shadow: 0 4px 12px rgba(var(--unity-primary-rgb), 0.25);
         }
       }
@@ -300,12 +300,8 @@ const navigateToCategory = (type: 'clinic' | 'online' | 'home' | 'lab') => {
     }
 
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-
-      .cat-icon-wrap {
-        transform: scale(1.06);
-      }
+      border-color: rgba(var(--unity-primary-rgb), 0.35);
+      box-shadow: var(--unity-shadow-card);
     }
 
     &:active {
@@ -355,9 +351,10 @@ const navigateToCategory = (type: 'clinic' | 'online' | 'home' | 'lab') => {
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.70rem;
+      min-height: 38px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 0.76rem;
       font-weight: 700;
       width: 100%;
       margin-top: auto;
