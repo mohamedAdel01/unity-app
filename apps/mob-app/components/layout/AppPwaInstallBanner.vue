@@ -5,16 +5,8 @@
         <img src="/logo-small.webp" alt="Unity Clinics" class="banner-app-icon" />
 
         <div class="banner-copy">
-          <div class="banner-title-row">
-            <strong class="banner-title">{{ t('Unity Clinics App') }}</strong>
-            <span class="platform-pill">
-              <i :class="isIosBrowser ? 'pi pi-apple' : 'pi pi-android'"></i>
-              <span>{{ isIosBrowser ? 'App Store' : t('Fast Install') }}</span>
-            </span>
-          </div>
-          <span class="banner-sub">
-            {{ isIosBrowser ? t('Download the official iPhone app from App Store') : t('Install the app for faster access & booking') }}
-          </span>
+          <strong class="banner-title">{{ t('Unity Clinics App') }}</strong>
+          <span class="banner-sub">{{ t('Download the app for faster access & booking') }}</span>
         </div>
 
         <div class="banner-actions">

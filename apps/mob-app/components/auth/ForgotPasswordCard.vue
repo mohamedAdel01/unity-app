@@ -1,5 +1,5 @@
 <template>
-  <div class="forgot-card-container">
+  <div class="forgot-card-container" :class="{ 'is-embedded': embedded }">
     <!-- Step Progress Indicator -->
     <div class="step-indicator-bar">
       <div class="step-pill" :class="{ 'active': currentStep >= 1, 'completed': currentStep > 1 }">
@@ -52,10 +52,10 @@
       </button>
 
       <div class="back-link-row">
-        <NuxtLink to="/auth/login" class="back-link">
+        <button type="button" class="back-btn" @click="handleBackToLogin">
           <i :class="isRtl ? 'pi pi-arrow-right' : 'pi pi-arrow-left'"></i>
           <span>{{ t('Back to Sign In') }}</span>
-        </NuxtLink>
+        </button>
       </div>
     </form>
 
@@ -220,10 +220,10 @@
       </button>
 
       <div class="back-link-row">
-        <NuxtLink to="/auth/login" class="back-link">
+        <button type="button" class="back-btn" @click="handleBackToLogin">
           <i :class="isRtl ? 'pi pi-arrow-right' : 'pi pi-arrow-left'"></i>
           <span>{{ t('Back to Sign In') }}</span>
-        </NuxtLink>
+        </button>
       </div>
     </form>
   </div>
@@ -236,12 +236,23 @@ import { useRouter } from 'vue-router';
 import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useI18n } from '@shared/composables/useI18n';
 import { useAppToast } from '@shared/composables/useAppToast';
+import { useBookingModal } from '@shared/composables/useBookingModal';
 import AppPhoneInput from '@shared/components/common/AppPhoneInput.vue';
+
+const props = defineProps<{
+  embedded?: boolean;
+}>();
+
+const emit = defineEmits<{
+  (e: 'back-to-login'): void;
+  (e: 'reset-success'): void;
+}>();
 
 const router = useRouter();
 const api = useUnityApi();
 const { t, isRtl } = useI18n();
 const toast = useAppToast();
+const bookingModal = useBookingModal();
 
 // 2. Data (refs, reactive state)
 const currentStep = ref<1 | 2 | 3>(1);
@@ -276,6 +287,15 @@ const formattedCountdown = computed(() => {
 });
 
 // 4. Methods (functions, handlers)
+const handleBackToLogin = () => {
+  if (props.embedded) {
+    emit('back-to-login');
+    return;
+  }
+  router.push('/');
+  bookingModal.openQuickLogin();
+};
+
 const startCountdown = (seconds = 120) => {
   clearInterval(countdownTimer);
   resendCountdown.value = seconds;
@@ -407,7 +427,12 @@ const handleResetPassword = async () => {
     });
 
     toast.success(res?.message || t('Password reset successfully! Please sign in.'));
-    router.push('/auth/login');
+    if (props.embedded) {
+      emit('reset-success');
+    } else {
+      router.push('/');
+      bookingModal.openQuickLogin();
+    }
   } catch (err: any) {
     toast.error(err?.message || t('Failed to reset password. Please try again.'));
   } finally {
@@ -437,6 +462,15 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 20px;
   box-sizing: border-box;
+
+  &.is-embedded {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    gap: 14px;
+  }
 }
 
 // Step Progress Bar

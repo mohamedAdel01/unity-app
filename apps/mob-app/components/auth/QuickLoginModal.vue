@@ -8,11 +8,19 @@
           <!-- Header -->
           <div class="sheet-header">
             <div class="header-badge">
-              <i class="pi pi-shield"></i>
+              <i :class="mode === 'forgot' ? 'pi pi-key' : 'pi pi-shield'"></i>
             </div>
             <div class="header-text">
-              <h3>{{ t('Quick Sign In') }}</h3>
-              <p>{{ pendingBooking ? t('Sign in quickly to complete your booking') : t('Sign in or create an account to continue') }}</p>
+              <h3>{{ mode === 'forgot' ? t('Reset Password') : t('Quick Sign In') }}</h3>
+              <p>
+                {{
+                  mode === 'forgot'
+                    ? t('Enter your registered phone number to receive a verification code.')
+                    : pendingBooking
+                      ? t('Sign in quickly to complete your booking')
+                      : t('Sign in or create an account to continue')
+                }}
+              </p>
             </div>
             <button type="button" class="close-btn" :aria-label="t('Close')" @click="close">
               <i class="pi pi-times"></i>
@@ -20,7 +28,7 @@
           </div>
 
           <!-- Pending Booking Preview Chip -->
-          <div v-if="pendingItemTitle" class="pending-booking-chip">
+          <div v-if="pendingItemTitle && mode !== 'forgot'" class="pending-booking-chip">
             <div class="chip-icon">
               <i :class="pendingItemIcon"></i>
             </div>
@@ -32,7 +40,7 @@
           </div>
 
           <!-- Mode Switcher (Sign In / Create Account) -->
-          <div class="mode-tabs">
+          <div v-if="mode !== 'forgot'" class="mode-tabs">
             <button
               type="button"
               class="mode-tab"
@@ -94,9 +102,9 @@
             </div>
 
             <div class="forgot-row">
-              <NuxtLink to="/auth/forgot-password" class="forgot-link" @click="close">
+              <button type="button" class="forgot-link" @click="mode = 'forgot'">
                 {{ t('Forgot Password?') }}
-              </NuxtLink>
+              </button>
             </div>
 
             <button
@@ -111,6 +119,14 @@
               </template>
             </button>
           </form>
+
+          <!-- Forgot Password (Embedded In-Modal Flow) -->
+          <ForgotPasswordCard
+            v-else-if="mode === 'forgot'"
+            :embedded="true"
+            @back-to-login="mode = 'login'"
+            @reset-success="mode = 'login'"
+          />
 
           <!-- Quick Register Form -->
           <form v-else class="quick-auth-form" autocomplete="off" @submit.prevent="handleRegister">
@@ -203,6 +219,7 @@ import { useGlobalStore } from '@shared/stores/global';
 import { useModalState } from '@shared/composables/useModalState';
 import type { BookingFlowOptions } from '@shared/composables/useBookingModal';
 import AppPhoneInput from '@shared/components/common/AppPhoneInput.vue';
+import ForgotPasswordCard from './ForgotPasswordCard.vue';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -223,7 +240,7 @@ const globalStore = useGlobalStore();
 const { registerModalOpen, registerModalClose } = useModalState();
 
 // 2. Data (refs, reactive state)
-const mode = ref<'login' | 'register'>('login');
+const mode = ref<'login' | 'register' | 'forgot'>('login');
 const showLoginPassword = ref(false);
 const showRegisterPassword = ref(false);
 const isLoginPhoneValid = ref(false);
@@ -644,10 +661,15 @@ onUnmounted(() => {
   justify-content: flex-end;
 
   .forgot-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: inherit;
     font-size: 0.78rem;
     font-weight: 600;
     color: var(--unity-primary);
     text-decoration: none;
+    cursor: pointer;
   }
 }
 

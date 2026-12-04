@@ -1710,4 +1710,5 @@ export default {
   "Fast Install": "تثبيت سريع",
   "Download the official iPhone app from App Store": "حمّل تطبيق الآيفون الرسمي من App Store",
   "Download": "تنزيل",
+  "Download the app for faster access & booking": "حمّل التطبيق للوصول السريع وحجز المواعيد",
 };

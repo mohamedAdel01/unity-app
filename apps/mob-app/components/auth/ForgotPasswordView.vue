@@ -3,7 +3,6 @@
     <div class="auth-content-wrapper">
       <AuthHeader :title="t('Reset Password')" />
       <ForgotPasswordCard />
-      <AuthFooterLink :is-register="false" />
     </div>
   </div>
 </template>
@@ -13,7 +12,6 @@
 import { useI18n } from '@shared/composables/useI18n';
 import AuthHeader from './AuthHeader.vue';
 import ForgotPasswordCard from './ForgotPasswordCard.vue';
-import AuthFooterLink from './AuthFooterLink.vue';
 
 const { t } = useI18n();
 
