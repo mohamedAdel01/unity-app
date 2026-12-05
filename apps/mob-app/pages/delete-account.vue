@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <DeleteAccountForm />
 </template>
 
@@ -17,4 +17,14 @@ import DeleteAccountForm from '@shared/components/compliance/DeleteAccountForm.v
 // 6. Hooks (onMounted, onUnmounted, etc.)
 
 // 7. Meta (useHead, useSeoMeta)
+const { t } = useI18n();
+const config = useRuntimeConfig();
+const siteUrl = (config.public?.SITE_URL as string) || 'https://unity-clinics.cyou';
+useSeoMeta({
+  title: `${t('Delete Account')} | ${t('Unity Specialized Clinics')}`,
+  robots: 'index, follow',
+});
+useHead({
+  link: [{ rel: 'canonical', href: `${siteUrl}/delete-account` }],
+});
 </script>

@@ -60,6 +60,11 @@ const onProfileUpdated = (_updatedUser: any) => {
 // 6. Hooks (onMounted, onUnmounted, etc.)
 
 // 7. Meta (useHead, useSeoMeta)
+const { t } = useI18n();
+useSeoMeta({
+  title: `${t('My Profile')} | ${t('Unity Specialized Clinics')}`,
+  robots: 'noindex, nofollow',
+});
 </script>
 
 <style scoped lang="scss">

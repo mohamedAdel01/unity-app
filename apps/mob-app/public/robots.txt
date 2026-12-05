@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /auth/
+Disallow: /profile
+Disallow: /patient/appointments
+Disallow: /patient/records
+
+Sitemap: https://unity-clinics.cyou/sitemap.xml

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="offers-page">
     <OffersHeader :loading="loading" @refresh="onRefresh" />
     <OffersCatalog ref="catalogRef" />
@@ -10,8 +10,11 @@
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref } from 'vue';
+import { useI18n } from '@shared/composables/useI18n';
 import OffersHeader from '@shared/components/offers/OffersHeader.vue';
 import OffersCatalog from '@shared/components/offers/OffersCatalog.vue';
+
+const { t } = useI18n();
 
 // 2. Data (refs, reactive state)
 const catalogRef = ref<any>(null);
@@ -39,6 +42,24 @@ const onRefresh = async () => {
 // 6. Hooks (onMounted, onUnmounted, etc.)
 
 // 7. Meta (useHead, useSeoMeta)
+const config = useRuntimeConfig();
+const siteUrl = (config.public?.SITE_URL as string) || 'https://unity-clinics.cyou';
+const offersTitle = `${t('Special Offers')} | ${t('Unity Specialized Clinics')}`;
+const offersDesc = t('Explore exclusive medical packages and seasonal offers at Unity Specialized Clinics.');
+
+useSeoMeta({
+  title: offersTitle,
+  description: offersDesc,
+  ogTitle: offersTitle,
+  ogDescription: offersDesc,
+  twitterTitle: offersTitle,
+  twitterDescription: offersDesc,
+  robots: 'index, follow',
+});
+
+useHead({
+  link: [{ rel: 'canonical', href: `${siteUrl}/patient/offers` }],
+});
 </script>
 
 <style scoped lang="scss">

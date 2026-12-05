@@ -45,8 +45,23 @@ const openTicketModal = () => {
 // 6. Hooks (onMounted, onUnmounted, etc.)
 
 // 7. Meta (useHead, useSeoMeta)
+const config = useRuntimeConfig();
+const siteUrl = (config.public?.SITE_URL as string) || 'https://unity-clinics.cyou';
+const supportTitle = `${t('Help & Technical Support')} | ${t('Unity Specialized Clinics')}`;
+const supportDesc = t('Contact Unity Specialized Clinics support team, WhatsApp, and frequently asked questions.');
+
+useSeoMeta({
+  title: supportTitle,
+  description: supportDesc,
+  ogTitle: supportTitle,
+  ogDescription: supportDesc,
+  twitterTitle: supportTitle,
+  twitterDescription: supportDesc,
+  robots: 'index, follow',
+});
+
 useHead({
-  title: t('Help & Technical Support'),
+  link: [{ rel: 'canonical', href: `${siteUrl}/patient/support` }],
 });
 </script>
 

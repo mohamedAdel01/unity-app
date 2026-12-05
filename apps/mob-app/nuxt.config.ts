@@ -2,6 +2,7 @@ import { defineNuxtConfig } from 'nuxt/config';
 import { fileURLToPath } from 'node:url';
 
 const apiUrl = process.env.NUXT_PUBLIC_API_URL || process.env.API_URL || 'https://api.unity-clinics.cyou';
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://unity-clinics.cyou';
 
 export default defineNuxtConfig({
   extends: ['../../shared'],
@@ -12,6 +13,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
+      SITE_URL: siteUrl,
       BASE_URL: apiUrl,
       API_URL: apiUrl,
       apiUrl: apiUrl,
@@ -98,8 +100,28 @@ export default defineNuxtConfig({
         { charset: 'utf-8' },
         {
           name: 'viewport',
-          content: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no',
+          content: 'width=device-width, initial-scale=1, viewport-fit=cover',
         },
+        {
+          name: 'description',
+          content: 'عيادات يونيتي التخصصية — احجز كشفك بالعيادة، كشف منزلي، استشارة أونلاين، تحاليل وأشعة بسهولة.',
+        },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'عيادات يونيتي التخصصية — Unity Clinics' },
+        { property: 'og:title', content: 'عيادات يونيتي التخصصية — Unity Clinics' },
+        {
+          property: 'og:description',
+          content: 'احجز موعدك مع نخبة الاستشاريين، كشف منزلي، استشارة أونلاين، وخدمات التحاليل والأشعة.',
+        },
+        { property: 'og:url', content: siteUrl },
+        { property: 'og:image', content: `${siteUrl}/logo.png` },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: 'عيادات يونيتي التخصصية — Unity Clinics' },
+        {
+          name: 'twitter:description',
+          content: 'احجز موعدك مع نخبة الاستشاريين، كشف منزلي، استشارة أونلاين، وخدمات التحاليل والأشعة.',
+        },
+        { name: 'twitter:image', content: `${siteUrl}/logo.png` },
         { name: 'theme-color', content: '#415b2e' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },

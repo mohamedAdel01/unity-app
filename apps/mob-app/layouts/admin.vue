@@ -19,5 +19,10 @@ import AppMobileShell from '../components/layout/AppMobileShell.vue';
 // 6. Hooks (onMounted, onUnmounted, etc.)
 
 // 7. Meta (useHead, useSeoMeta)
+const { t } = useI18n();
+useSeoMeta({
+  title: `${t('Admin Portal')} | ${t('Unity Specialized Clinics')}`,
+  robots: 'noindex, nofollow',
+});
 </script>
 

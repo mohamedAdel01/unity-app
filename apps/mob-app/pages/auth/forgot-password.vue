@@ -21,5 +21,10 @@ definePageMeta({
 // 6. Hooks (onMounted, onUnmounted, etc.)
 
 // 7. Meta (useHead, useSeoMeta)
+const { t } = useI18n();
+useSeoMeta({
+  title: `${t('Reset Password')} | ${t('Unity Specialized Clinics')}`,
+  robots: 'noindex, nofollow',
+});
 </script>
 

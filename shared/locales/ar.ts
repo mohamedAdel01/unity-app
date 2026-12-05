@@ -1726,4 +1726,11 @@ export default {
   "Clinic Mode": "عيادة",
   "Home Mode": "منزلي",
   "Online Mode": "أونلاين",
+  "Unity Specialized Clinics": "عيادات يونيتي التخصصية",
+  "Book in-clinic visits, home visits, online consultations, and lab tests at Unity Specialized Clinics.": "احجز كشفك بالعيادة، كشف منزلي، استشارة أونلاين، وتحاليل وأشعة بسهولة في عيادات يونيتي التخصصية.",
+  "Browse clinics, senior doctors, lab tests, radiology, and special medical offers at Unity Clinics.": "تصفح العيادات ونخبة الأطباء، والتحاليل والأشعة، والعروض الطبية الخاصة في عيادات يونيتي.",
+  "Explore exclusive medical packages and seasonal offers at Unity Specialized Clinics.": "اكتشف الباقات الطبية الحصرية والعروض الموسمية في عيادات يونيتي التخصصية.",
+  "Contact Unity Specialized Clinics support team, WhatsApp, and frequently asked questions.": "تواصل مع فريق دعم عيادات يونيتي التخصصية، واتساب، والأسئلة الشائعة.",
+  "Terms & Conditions": "الشروط والأحكام",
+  "Admin Portal": "لوحة الإدارة",
 };
