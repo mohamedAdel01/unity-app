@@ -43,24 +43,30 @@
           <div class="appointment-item-card">
             <!-- Top Floating Badges Bar (Half in, half out of card) -->
             <div class="card-floating-badges-bar">
-              <span v-if="apt.consultation_type === 'online' || apt.meeting_link" class="floating-badge pill-online">
-                <i class="pi pi-video"></i>
-                <span>{{ t('Online Video') }}</span>
-              </span>
-              <span v-else-if="apt.consultation_type === 'home'" class="floating-badge pill-consult">
-                <i class="pi pi-home"></i>
-                <span>{{ t('Home Visit') }}</span>
-              </span>
-              <span v-else-if="isOfferAppointment(apt)" class="floating-badge pill-offer">
+              <span v-if="isOfferAppointment(apt)" class="floating-badge pill-offer">
                 <i class="pi pi-tag"></i>
                 <span>{{ t('Special Offer') }}</span>
               </span>
               <span v-else-if="isExaminationAppointment(apt)" class="floating-badge pill-exam">
                 {{ t('Medical Exam') }}
               </span>
-              <span v-else class="floating-badge pill-consult">
-                {{ t('Consultation') }}
-              </span>
+              <template v-else>
+                <span v-if="apt.consultation_type === 'online' || apt.meeting_link" class="floating-badge mode-online">
+                  <i class="pi pi-video"></i>
+                  <span>{{ t('Online Mode') }}</span>
+                </span>
+                <span v-else-if="apt.consultation_type === 'home'" class="floating-badge mode-home">
+                  <i class="pi pi-home"></i>
+                  <span>{{ t('Home Mode') }}</span>
+                </span>
+                <span v-else class="floating-badge mode-clinic">
+                  <i class="pi pi-building"></i>
+                  <span>{{ t('Clinic Mode') }}</span>
+                </span>
+                <span class="floating-badge" :class="`kind-${getServiceKindKey(apt)}`">
+                  {{ getServiceKindLabel(apt) }}
+                </span>
+              </template>
               <div class="floating-badge status-badge" :class="getStatusClass(apt.status)">
                 <span class="dot"></span>
                 <span>{{ getStatusLabel(apt.status) }}</span>
@@ -584,6 +590,25 @@ const handleCompletedAction = (apt: any) => {
   bookingModal.openBookingFlow({ doctor: apt.doctor, type: 'consultation' });
 };
 
+const getServiceKindKey = (apt: any): 'consultation' | 'follow_up' | 'session' => {
+  const kind = String(apt?.service_kind || '').toLowerCase();
+  if (kind === 'follow_up') return 'follow_up';
+  if (kind === 'session') return 'session';
+  if (kind === 'consultation') return 'consultation';
+
+  const noteText = `${apt?.notes || ''} ${apt?.invoice?.notes || ''}`;
+  if (noteText.includes('استشارة') || /follow[\s-]?up/i.test(noteText)) return 'follow_up';
+  if (noteText.includes('جلسة') || /session/i.test(noteText)) return 'session';
+  return 'consultation';
+};
+
+const getServiceKindLabel = (apt: any) => {
+  const key = getServiceKindKey(apt);
+  if (key === 'follow_up') return t('Follow-up');
+  if (key === 'session') return t('Session');
+  return t('Consultation');
+};
+
 defineExpose({
   PATIENT_APPOINTMENTS: (page = 1) => PATIENT_APPOINTMENTS(page),
   loadAppointments: (page = 1) => PATIENT_APPOINTMENTS(page),
@@ -717,19 +742,19 @@ onMounted(() => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     z-index: 5;
-    max-width: calc(100% - 24px);
+    max-width: calc(100% - 16px);
     white-space: nowrap;
 
     .floating-badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      height: 22px;
-      padding: 0 8px;
+      gap: 3px;
+      height: 21px;
+      padding: 0 7px;
       border-radius: 9999px;
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       font-weight: 600;
       line-height: 1;
       white-space: nowrap;
@@ -737,7 +762,7 @@ onMounted(() => {
       transition: all 0.2s ease;
 
       i {
-        font-size: 0.68rem;
+        font-size: 0.64rem;
         opacity: 0.8;
       }
 
@@ -751,6 +776,42 @@ onMounted(() => {
         background: var(--unity-surface);
         color: var(--unity-text-muted);
         border: 1px solid var(--unity-border);
+      }
+
+      &.mode-clinic {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+      }
+
+      &.mode-online {
+        background: #eff6ff;
+        color: #0284c7;
+        border: 1px solid #bae6fd;
+      }
+
+      &.mode-home {
+        background: #fff7ed;
+        color: #c2410c;
+        border: 1px solid #fed7aa;
+      }
+
+      &.kind-consultation {
+        background: #f0fdfa;
+        color: #0f766e;
+        border: 1px solid #99f6e4;
+      }
+
+      &.kind-follow_up {
+        background: #eef2ff;
+        color: #4338ca;
+        border: 1px solid #c7d2fe;
+      }
+
+      &.kind-session {
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
       }
 
       &.pill-exam {

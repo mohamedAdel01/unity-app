@@ -8,10 +8,19 @@
       <!-- Top Floating Badges Bar (Half in, half out)    -->
       <!-- ============================================== -->
       <div class="card-floating-badges-bar">
-        <!-- 1. Booking Type Badge -->
-        <span class="floating-badge badge-type" :class="isExamination ? 'type-exam' : 'type-consult'">
-          {{ bookingTypeLabel }}
+        <!-- 1. Booking Type & Mode Badges -->
+        <span v-if="isExamination" class="floating-badge badge-type type-exam">
+          {{ t('Medical Exam') }}
         </span>
+        <template v-else>
+          <span class="floating-badge badge-type" :class="`mode-${consultationMode}`">
+            <i :class="consultationModeIcon"></i>
+            <span>{{ consultationModeLabel }}</span>
+          </span>
+          <span class="floating-badge badge-type" :class="`kind-${bookingServiceKind}`">
+            {{ bookingServiceKindLabel }}
+          </span>
+        </template>
 
         <!-- 2. Booking Status Badge (Clickable to change status directly) -->
         <span 
@@ -20,7 +29,6 @@
           :title="t('Change Status')"
           @click.stop="emit('change-status', booking)"
         >
-          <span class="dot"></span>
           <span>{{ getStatusLabel(booking.status) }}</span>
           <i class="pi pi-chevron-down pill-chevron"></i>
         </span>
@@ -271,8 +279,40 @@ const isExamination = computed(() => {
   );
 });
 
-const bookingTypeLabel = computed(() => {
-  return isExamination.value ? t('Medical Exam') : t('Consultation');
+const consultationMode = computed(() => {
+  if (props.booking?.consultation_type === 'online' || props.booking?.meeting_link) return 'online';
+  if (props.booking?.consultation_type === 'home') return 'home';
+  return 'clinic';
+});
+
+const consultationModeLabel = computed(() => {
+  if (consultationMode.value === 'online') return t('Online Mode');
+  if (consultationMode.value === 'home') return t('Home Mode');
+  return t('Clinic Mode');
+});
+
+const consultationModeIcon = computed(() => {
+  if (consultationMode.value === 'online') return 'pi pi-video';
+  if (consultationMode.value === 'home') return 'pi pi-home';
+  return 'pi pi-building';
+});
+
+const bookingServiceKind = computed<'consultation' | 'follow_up' | 'session'>(() => {
+  const kind = String(props.booking?.service_kind || props.booking?.raw?.service_kind || '').toLowerCase();
+  if (kind === 'follow_up') return 'follow_up';
+  if (kind === 'session') return 'session';
+  if (kind === 'consultation') return 'consultation';
+
+  const noteText = `${props.booking?.notes || ''} ${props.booking?.raw?.invoice?.notes || ''}`;
+  if (noteText.includes('استشارة') || /follow[\s-]?up/i.test(noteText)) return 'follow_up';
+  if (noteText.includes('جلسة') || /session/i.test(noteText)) return 'session';
+  return 'consultation';
+});
+
+const bookingServiceKindLabel = computed(() => {
+  if (bookingServiceKind.value === 'follow_up') return t('Follow-up');
+  if (bookingServiceKind.value === 'session') return t('Session');
+  return t('Consultation');
 });
 
 const isPaid = computed(() => {
@@ -463,17 +503,18 @@ onUnmounted(() => {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 4px;
+      max-width: calc(100% - 16px);
       z-index: 5;
 
       .floating-badge {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        height: 24px;
-        padding: 0 9px;
+        gap: 3px;
+        height: 21px;
+        padding: 0 7px;
         border-radius: 9999px;
-        font-size: 0.68rem;
+        font-size: 0.62rem;
         font-weight: 600;
         line-height: 1;
         white-space: nowrap;
@@ -481,7 +522,7 @@ onUnmounted(() => {
         transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 
         i {
-          font-size: 0.72rem;
+          font-size: 0.64rem;
           opacity: 0.85;
         }
 
@@ -493,8 +534,8 @@ onUnmounted(() => {
         }
 
         .pill-chevron {
-          font-size: 0.64rem;
-          margin-inline-start: 2px;
+          font-size: 0.46rem !important;
+          margin-inline-start: 1px;
           opacity: 0.65;
           transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
         }
@@ -535,6 +576,42 @@ onUnmounted(() => {
             border: 1.5px solid #bae6fd;
           }
 
+          &.mode-clinic {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+          }
+
+          &.mode-online {
+            background: #eff6ff;
+            color: #0284c7;
+            border: 1px solid #bae6fd;
+          }
+
+          &.mode-home {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #fed7aa;
+          }
+
+          &.kind-consultation {
+            background: #f0fdfa;
+            color: #0f766e;
+            border: 1px solid #99f6e4;
+          }
+
+          &.kind-follow_up {
+            background: #eef2ff;
+            color: #4338ca;
+            border: 1px solid #c7d2fe;
+          }
+
+          &.kind-session {
+            background: #fff1f2;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+          }
+
           :global([data-theme='dark']) &,
           :global(html.dark) & {
             &.type-consult {
@@ -551,11 +628,8 @@ onUnmounted(() => {
           }
         }
 
-        // 2. Booking Status Badges (slightly larger for clarity)
+        // 2. Booking Status Badges (compact size matching other badges)
         &.badge-status {
-          height: 28px;
-          padding: 0 12px;
-          font-size: 0.74rem;
           font-weight: 700;
 
           &.status-pending {

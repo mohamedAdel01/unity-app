@@ -444,7 +444,7 @@
 
                     <div class="ticket-row">
                       <span class="lbl"><i class="pi pi-tag"></i> {{ t('Appointment Type') }}</span>
-                      <strong class="val type-highlight">{{ t('Examination') }}</strong>
+                      <strong class="val type-highlight">{{ confirmationTypeLabel }}</strong>
                     </div>
 
                     <div class="ticket-row">
@@ -805,6 +805,25 @@ const availableServiceKinds = computed(() => {
 
   const enabled = kinds.filter((k) => Boolean(f[`${mode}_${k.key}_status`]));
   return enabled.length > 0 ? enabled : [kinds[0]];
+});
+
+const confirmationTypeLabel = computed(() => {
+  if (isOffer.value) return t('Special Offer');
+  if (isExamination.value) return t('Medical Exam');
+
+  const modeLabel =
+    activeModePrefix.value === 'online'
+      ? t('Online Mode')
+      : activeModePrefix.value === 'home'
+        ? t('Home Mode')
+        : t('Clinic Mode');
+  const kindLabel =
+    selectedServiceKind.value === 'follow_up'
+      ? t('Follow-up')
+      : selectedServiceKind.value === 'session'
+        ? t('Session')
+        : t('Consultation');
+  return `${modeLabel} • ${kindLabel}`;
 });
 
 const feeLabel = computed(() => {

@@ -252,6 +252,7 @@ const ADMIN_APPOINTMENTS = async (page = 1) => {
         meeting_link: a.meeting_link || null,
         meeting_id: a.meeting_id || null,
         consultation_type: a.consultation_type || 'clinic',
+        service_kind: a.service_kind || null,
         raw: a,
       };
     });

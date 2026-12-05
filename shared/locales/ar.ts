@@ -1722,4 +1722,8 @@ export default {
   "Follow-up": "استشارة",
   "Session": "جلسة",
   "Select Service Type": "اختر نوع الخدمة",
+  "In-Clinic": "في العيادة",
+  "Clinic Mode": "عيادة",
+  "Home Mode": "منزلي",
+  "Online Mode": "أونلاين",
 };
