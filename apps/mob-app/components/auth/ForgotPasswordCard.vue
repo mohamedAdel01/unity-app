@@ -21,7 +21,8 @@
     <!-- ============================================== -->
     <!-- STEP 1: Phone Number Input                      -->
     <!-- ============================================== -->
-    <form v-if="currentStep === 1" class="step-form-body" autocomplete="off" @submit.prevent="handleRequestOtp">
+    <Transition :name="stepTransitionName" mode="out-in">
+    <form v-if="currentStep === 1" key="step-1" class="step-form-body" autocomplete="off" @submit.prevent="handleRequestOtp">
       <div class="step-info-header">
         <div class="step-icon-circle">
           <i class="pi pi-phone"></i>
@@ -62,7 +63,7 @@
     <!-- ============================================== -->
     <!-- STEP 2: Verify OTP                             -->
     <!-- ============================================== -->
-    <form v-else-if="currentStep === 2" class="step-form-body" autocomplete="off" @submit.prevent="handleVerifyOtp">
+    <form v-else-if="currentStep === 2" key="step-2" class="step-form-body" autocomplete="off" @submit.prevent="handleVerifyOtp">
       <div class="step-info-header">
         <div class="step-icon-circle accent-green">
           <i class="pi pi-shield"></i>
@@ -133,7 +134,7 @@
     <!-- ============================================== -->
     <!-- STEP 3: Set New Password                       -->
     <!-- ============================================== -->
-    <form v-else class="step-form-body" autocomplete="off" @submit.prevent="handleResetPassword">
+    <form v-else key="step-3" class="step-form-body" autocomplete="off" @submit.prevent="handleResetPassword">
       <div class="step-info-header">
         <div class="step-icon-circle accent-emerald">
           <i class="pi pi-lock"></i>
@@ -226,6 +227,7 @@
         </button>
       </div>
     </form>
+    </Transition>
   </div>
 </template>
 
@@ -237,6 +239,7 @@ import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useI18n } from '@shared/composables/useI18n';
 import { useAppToast } from '@shared/composables/useAppToast';
 import { useBookingModal } from '@shared/composables/useBookingModal';
+import { useStepTransition } from '@shared/composables/useStepTransition';
 import AppPhoneInput from '@shared/components/common/AppPhoneInput.vue';
 
 const props = defineProps<{
@@ -256,6 +259,7 @@ const bookingModal = useBookingModal();
 
 // 2. Data (refs, reactive state)
 const currentStep = ref<1 | 2 | 3>(1);
+const { stepTransitionName } = useStepTransition(currentStep);
 const loading = ref(false);
 
 // Step 1: Phone

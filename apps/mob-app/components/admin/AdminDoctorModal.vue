@@ -40,7 +40,8 @@
 
       <!-- Modal Body -->
       <form class="doctor-form" @submit.prevent="currentStep === 1 ? handleSubmit() : handleSaveFees()">
-        <div v-show="currentStep === 1" class="form-body">
+        <Transition :name="stepTransitionName" mode="out-in">
+        <div v-if="currentStep === 1" key="step-1" class="form-body">
           <!-- Doctor Avatar Upload (Full section is clickable) -->
         <div 
           class="avatar-upload-section" 
@@ -235,7 +236,7 @@
         </div>
 
         <!-- STEP 2: Doctor Fee Matrix (doctor_fee) -->
-        <div v-show="currentStep === 2" class="form-body">
+        <div v-else key="step-2" class="form-body">
           <div v-if="!props.doctor?.id && createdDoctorId" class="step2-welcome-banner">
             <i class="pi pi-check-circle"></i>
             <span>{{ t('Doctor registered! Now set the consultation, follow-up & session prices.') }}</span>
@@ -282,6 +283,7 @@
             </div>
           </div>
         </div>
+        </Transition>
 
         <!-- Modal Actions -->
         <div class="modal-actions">
@@ -321,6 +323,7 @@ import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useAppToast } from '@shared/composables/useAppToast';
 import { useModalState } from '@shared/composables/useModalState';
 import { useGlobalStore } from '@shared/stores/global';
+import { useStepTransition } from '@shared/composables/useStepTransition';
 import { compressImageFile } from '@shared/utils/image';
 
 interface Doctor {
@@ -369,6 +372,7 @@ const { registerModalOpen, registerModalClose } = useModalState();
 
 // 2. Data (refs, reactive state)
 const currentStep = ref<1 | 2>(1);
+const { stepTransitionName } = useStepTransition(currentStep);
 const createdDoctorId = ref<string | number | null>(null);
 const createdDoctorData = ref<any>(null);
 const isClinicDropdownOpen = ref(false);

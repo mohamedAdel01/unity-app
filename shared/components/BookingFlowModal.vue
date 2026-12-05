@@ -38,10 +38,11 @@
 
           <!-- Scrollable Content -->
           <div class="booking-scroll-content">
+            <Transition :name="stepTransitionName" mode="out-in">
             <!-- ========================================== -->
             <!-- STEP 1: SELECT DATE & TIME                 -->
             <!-- ========================================== -->
-            <div v-if="currentStep === 1" class="step-view step-1-view">
+            <div v-if="currentStep === 1" key="step-1" class="step-view step-1-view">
               <!-- Doctor / Service / Offer Card -->
               <div class="doctor-summary-card" :class="{ 'is-exam-card': isExamination, 'is-offer-card': isOffer }">
                 <div v-if="isOffer" class="doc-badge-rating offer-badge">
@@ -218,7 +219,7 @@
             <!-- ========================================== -->
             <!-- STEP 2: REVIEW & PAYMENT                   -->
             <!-- ========================================== -->
-            <div v-else-if="currentStep === 2" class="step-view step-2-view">
+            <div v-else-if="currentStep === 2" key="step-2" class="step-view step-2-view">
               <!-- Confirmed Appointment Banner -->
               <div class="appointment-review-card">
                 <div class="review-head">
@@ -402,7 +403,7 @@
             <!-- ========================================== -->
             <!-- STEP 3: BOOKING CONFIRMED (SUCCESS)        -->
             <!-- ========================================== -->
-            <div v-else class="step-view step-3-view">
+            <div v-else key="step-3" class="step-view step-3-view">
               <div class="success-screen">
                 <div class="success-ring-wrap">
                   <div class="success-ring">
@@ -465,6 +466,7 @@
                 </div>
               </div>
             </div>
+            </Transition>
           </div>
 
           <!-- Bottom Sticky Action Bar (Step 1 & 2) -->
@@ -548,6 +550,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useI18n } from '@shared/composables/useI18n';
 import { useAppToast } from '@shared/composables/useAppToast';
+import { useStepTransition } from '@shared/composables/useStepTransition';
 import { useGlobalStore } from '@shared/stores/global';
 import AppBookingCalendar from './common/AppBookingCalendar.vue';
 import AppExamIcon from './common/AppExamIcon.vue';
@@ -580,6 +583,7 @@ const toast = useAppToast();
 
 // 2. Data (refs, reactive state)
 const currentStep = ref<1 | 2 | 3>(1);
+const { stepTransitionName } = useStepTransition(currentStep);
 const avatarLoadError = ref(false);
 
 const selectedBookingDate = ref<string>(props.selectedDate || new Date().toISOString().split('T')[0]);

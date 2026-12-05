@@ -323,6 +323,97 @@ input, textarea {
   opacity: 0;
 }
 
+// Native Lateral Page Transitions (Direction & RTL aware)
+.native-slide-enter-active {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+.native-slide-leave-active {
+  transition: transform 0.16s cubic-bezier(0.4, 0, 1, 1), opacity 0.14s ease;
+  will-change: transform, opacity;
+}
+
+// Default (LTR forward: enter from right, leave to left)
+.native-slide-enter-from {
+  transform: translate3d(28px, 0, 0);
+  opacity: 0;
+}
+.native-slide-leave-to {
+  transform: translate3d(-20px, 0, 0);
+  opacity: 0;
+}
+
+// LTR back: enter from left, leave to right
+html[data-nav-dir='back'] {
+  .native-slide-enter-from {
+    transform: translate3d(-28px, 0, 0);
+    opacity: 0;
+  }
+  .native-slide-leave-to {
+    transform: translate3d(20px, 0, 0);
+    opacity: 0;
+  }
+}
+
+// RTL forward: enter from left, leave to right
+html[dir='rtl'] {
+  .native-slide-enter-from {
+    transform: translate3d(-28px, 0, 0);
+    opacity: 0;
+  }
+  .native-slide-leave-to {
+    transform: translate3d(20px, 0, 0);
+    opacity: 0;
+  }
+
+  &[data-nav-dir='back'] {
+    .native-slide-enter-from {
+      transform: translate3d(28px, 0, 0);
+      opacity: 0;
+    }
+    .native-slide-leave-to {
+      transform: translate3d(-20px, 0, 0);
+      opacity: 0;
+    }
+  }
+}
+
+// Multi-Step Modal Lateral Transitions (Direction & RTL aware)
+.step-slide-forward-enter-active,
+.step-slide-back-enter-active {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+.step-slide-forward-leave-active,
+.step-slide-back-leave-active {
+  transition: transform 0.16s cubic-bezier(0.4, 0, 1, 1), opacity 0.14s ease;
+  will-change: transform, opacity;
+}
+
+.step-slide-forward-enter-from,
+.step-slide-back-leave-to {
+  transform: translate3d(26px, 0, 0);
+  opacity: 0;
+}
+.step-slide-forward-leave-to,
+.step-slide-back-enter-from {
+  transform: translate3d(-20px, 0, 0);
+  opacity: 0;
+}
+
+html[dir='rtl'] {
+  .step-slide-forward-enter-from,
+  .step-slide-back-leave-to {
+    transform: translate3d(-26px, 0, 0);
+    opacity: 0;
+  }
+  .step-slide-forward-leave-to,
+  .step-slide-back-enter-from {
+    transform: translate3d(20px, 0, 0);
+    opacity: 0;
+  }
+}
+
 // Standard Disabled State (Clean Opacity Standard)
 button:disabled,
 input:disabled,

@@ -84,6 +84,10 @@ export default defineNuxtConfig({
   ],
 
   app: {
+    pageTransition: {
+      name: 'native-slide',
+      mode: 'out-in',
+    },
     head: {
       title: 'عيادات يونيتي التخصصية — Unity Clinics',
       htmlAttrs: {

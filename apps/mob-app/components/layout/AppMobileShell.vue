@@ -17,10 +17,20 @@
         <AppPwaInstallBanner />
 
         <!-- Main Page Scrollable Viewport -->
-        <main class="mobile-content-viewport" :class="{ 'no-bottom-nav': hideBottomNav }">
-          <slot />
-          <!-- Global Bottom Spacing Sentinel to guarantee content clears the floating navbar -->
-          <div v-if="!hideBottomNav" class="mobile-bottom-nav-spacer" aria-hidden="true" />
+        <main
+          ref="viewportRef"
+          class="mobile-content-viewport"
+          :class="{ 'no-bottom-nav': hideBottomNav }"
+          @touchstart.passive="onViewportTouchStart"
+          @touchmove.passive="onViewportTouchMove"
+          @touchend.passive="releaseOverscroll"
+          @touchcancel.passive="releaseOverscroll"
+        >
+          <div class="viewport-bounce-inner" :style="bounceStyle">
+            <slot />
+            <!-- Global Bottom Spacing Sentinel to guarantee content clears the floating navbar -->
+            <div v-if="!hideBottomNav" class="mobile-bottom-nav-spacer" aria-hidden="true" />
+          </div>
         </main>
 
         <!-- Floating Home Actions (WhatsApp & About Us) -->
@@ -39,7 +49,7 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { Capacitor } from '@capacitor/core';
 import { useTheme } from '@shared/composables/useTheme';
@@ -70,6 +80,13 @@ const { initBackButtonHandler, destroyBackButtonHandler } = useAppBackButton();
 const { initLocale } = useI18n();
 
 // 2. Data (refs, reactive state)
+const viewportRef = ref<HTMLElement | null>(null);
+const edgeCompress = ref(0); // 0 to 0.035
+const edgeAnchor = ref<'top' | 'bottom'>('top');
+const isReleasing = ref(false);
+let touchStartY = 0;
+let releaseTimer: ReturnType<typeof setTimeout> | null = null;
+
 const isNativePlatform = computed(() => {
   return Capacitor.isNativePlatform();
 });
@@ -102,7 +119,62 @@ const hideBottomNav = computed(() => {
   );
 });
 
+const bounceStyle = computed(() => {
+  if (edgeCompress.value === 0 && !isReleasing.value) {
+    return {};
+  }
+  const scaleY = Math.max(0.965, 1 - edgeCompress.value);
+  return {
+    transformOrigin: edgeAnchor.value === 'top' ? 'top center' : 'bottom center',
+    transform: edgeCompress.value === 0 ? 'scaleY(1)' : `scaleY(${scaleY.toFixed(4)})`,
+    transition: isReleasing.value
+      ? 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)'
+      : 'none',
+  };
+});
+
 // 4. Methods (functions, handlers)
+const onViewportTouchStart = (e: TouchEvent) => {
+  if (isAnyModalOpen.value || e.touches.length !== 1) return;
+  if (releaseTimer) clearTimeout(releaseTimer);
+  touchStartY = e.touches[0].clientY;
+  isReleasing.value = false;
+};
+
+const onViewportTouchMove = (e: TouchEvent) => {
+  const el = viewportRef.value;
+  if (!el || isAnyModalOpen.value || e.touches.length !== 1) return;
+
+  const deltaY = e.touches[0].clientY - touchStartY;
+  const atTop = el.scrollTop <= 1;
+  const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+
+  if (atBottom && deltaY < -4) {
+    // Pushing up at the bottom -> anchor top so items compress upward, then relax down on release
+    edgeAnchor.value = 'top';
+    isReleasing.value = false;
+    const ratio = 0.035 * (1 - Math.exp(-Math.abs(deltaY) / 220));
+    edgeCompress.value = ratio;
+  } else if (atTop && deltaY > 4) {
+    // Pulling down at the top -> anchor bottom so items compress downward, then relax up on release
+    edgeAnchor.value = 'bottom';
+    isReleasing.value = false;
+    const ratio = 0.035 * (1 - Math.exp(-Math.abs(deltaY) / 220));
+    edgeCompress.value = ratio;
+  } else if (edgeCompress.value > 0) {
+    edgeCompress.value = 0;
+  }
+};
+
+const releaseOverscroll = () => {
+  if (edgeCompress.value === 0) return;
+  isReleasing.value = true;
+  edgeCompress.value = 0;
+  if (releaseTimer) clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(() => {
+    isReleasing.value = false;
+  }, 360);
+};
 
 // 5. Watches (watch, watchEffect)
 
@@ -116,6 +188,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  if (releaseTimer) clearTimeout(releaseTimer);
   destroyModalObserver();
   destroyBackButtonHandler();
 });
@@ -236,7 +309,16 @@ onUnmounted(() => {
   overflow-x: hidden;
   background: transparent;
   scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
+
+  .viewport-bounce-inner {
+    width: 100%;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+  }
   padding-top: max(20px, env(safe-area-inset-top, 20px));
   padding-bottom: 0;
 

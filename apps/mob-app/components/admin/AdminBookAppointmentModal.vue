@@ -124,8 +124,9 @@
         </div>
       </div>
 
+      <Transition :name="stepTransitionName" mode="out-in">
       <!-- Step 1: Select Booking Type (Doctor vs Examination) -->
-      <div v-if="currentStep === 1" class="step-container step-type">
+      <div v-if="currentStep === 1" key="step-1" class="step-container step-type">
         <h4 class="step-title">{{ t('Select Booking Type') }}</h4>
 
         <div class="type-cards-grid">
@@ -186,7 +187,7 @@
       </div>
 
       <!-- Step 2: Choose Doctor OR Examination -->
-      <div v-if="currentStep === 2" class="step-container step-selection">
+      <div v-else-if="currentStep === 2" key="step-2" class="step-container step-selection">
         <!-- DOCTOR BRANCH -->
         <template v-if="bookingType === 'doctor'">
           <h4 class="step-title">{{ t('Select Doctor') }}</h4>
@@ -364,7 +365,7 @@
       </div>
 
       <!-- Step 3: Date & Time Selection -->
-      <div v-if="currentStep === 3" class="step-container step-datetime">
+      <div v-else-if="currentStep === 3" key="step-3" class="step-container step-datetime">
         <h4 class="step-title">{{ t('Select Date & Time') }}</h4>
 
         <!-- Doctor Available Working Days Horizontal Chips -->
@@ -533,7 +534,7 @@
       </div>
 
       <!-- Step 4: Summary & Pay on Arrival (Only Method Displayed) -->
-      <div v-if="currentStep === 4" class="step-container step-summary">
+      <div v-else-if="currentStep === 4" key="step-4" class="step-container step-summary">
         <h4 class="step-title">{{ t('Payment & Confirmation') }}</h4>
 
         <!-- Booking Summary Card -->
@@ -611,6 +612,7 @@
           </button>
         </div>
       </div>
+      </Transition>
       </template>
     </div>
   </div>
@@ -624,6 +626,7 @@ import { useI18n } from '@shared/composables/useI18n';
 import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useAppToast } from '@shared/composables/useAppToast';
 import { useModalState } from '@shared/composables/useModalState';
+import { useStepTransition } from '@shared/composables/useStepTransition';
 import { useGlobalStore } from '@shared/stores/global';
 
 const props = defineProps<{
@@ -644,6 +647,7 @@ const { registerModalOpen, registerModalClose } = useModalState();
 
 // 2. Data (refs, reactive state)
 const currentStep = ref(1);
+const { stepTransitionName } = useStepTransition(currentStep);
 const bookingType = ref<'doctor' | 'examination' | null>(null);
 
 // Patient Search State (for Receptionist / Direct booking)
