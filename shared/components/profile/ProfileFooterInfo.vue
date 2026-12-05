@@ -8,7 +8,7 @@
       @click="handleLogout"
     >
       <i v-if="isLoggingOut" class="pi pi-spin pi-spinner"></i>
-      <i v-else class="pi pi-sign-out" :class="{ 'rtl-flip': isRtl }"></i>
+      <i v-else class="pi pi-sign-out"></i>
       <span>{{ isLoggingOut ? t('Logging out...') : t('Log Out of Account') }}</span>
     </button>
 

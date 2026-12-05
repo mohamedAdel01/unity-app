@@ -770,7 +770,7 @@ const resolveAvatar = (url?: string) => {
 };
 
 const getDoctorFee = (doc: any) => {
-  return Number(doc.consultation_fee || doc.fee || 200);
+  return Number(doc?.doctor_fee?.clinic_consultation_fee ?? doc?.consultation_fee ?? doc?.fee ?? 0);
 };
 
 const formatShortDate = (isoDate: string) => {

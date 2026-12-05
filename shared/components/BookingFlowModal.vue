@@ -772,6 +772,10 @@ const appointmentDateFormatted = computed(() => {
 const hasOnlineConsultation = computed(() => {
   if (props.consultationType === 'online' || selectedConsultationMode.value === 'online') return true;
   const doc = detailedDoctor.value || props.doctor || props.appointment?.doctor;
+  const f = doc?.doctor_fee || doc?.doctor?.doctor_fee;
+  if (f) {
+    return Boolean(f.online_consultation_status || f.online_follow_up_status || f.online_session_status);
+  }
   return Boolean(doc?.online_consultation_status || doc?.doctor?.online_consultation_status);
 });
 

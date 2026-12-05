@@ -628,14 +628,28 @@ const filteredCategories = computed(() => {
   });
 });
 
+const isDoctorModeEnabled = (doc: any, mode: 'clinic' | 'home' | 'online') => {
+  const f = doc?.doctor_fee || doc?.doctor?.doctor_fee;
+  if (f) {
+    return Boolean(
+      f[`${mode}_consultation_status`] ||
+      f[`${mode}_follow_up_status`] ||
+      f[`${mode}_session_status`]
+    );
+  }
+  if (mode === 'clinic') return Boolean(doc?.clinic_consultation_status ?? doc?.doctor?.clinic_consultation_status ?? true);
+  if (mode === 'online') return Boolean(doc?.online_consultation_status || doc?.doctor?.online_consultation_status);
+  return Boolean(doc?.home_consultation_status || doc?.doctor?.home_consultation_status);
+};
+
 const filteredDoctors = computed(() => {
   let list = doctors.value;
   if (selectedConsultationType.value === 'clinic') {
-    list = list.filter(d => Boolean(d.clinic_consultation_status ?? d.doctor?.clinic_consultation_status ?? true));
+    list = list.filter(d => isDoctorModeEnabled(d, 'clinic'));
   } else if (selectedConsultationType.value === 'online') {
-    list = list.filter(d => Boolean(d.online_consultation_status || d.doctor?.online_consultation_status));
+    list = list.filter(d => isDoctorModeEnabled(d, 'online'));
   } else if (selectedConsultationType.value === 'home') {
-    list = list.filter(d => Boolean(d.home_consultation_status || d.doctor?.home_consultation_status));
+    list = list.filter(d => isDoctorModeEnabled(d, 'home'));
   }
   if (selectedClinicId.value && selectedClinicId.value !== 'all') {
     list = list.filter(d => String(d.clinic_id || d.clinic?.id) === String(selectedClinicId.value));
