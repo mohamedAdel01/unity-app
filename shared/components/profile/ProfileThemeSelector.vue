@@ -123,6 +123,13 @@ const { t } = useI18n();
       border-color: var(--unity-primary);
       background: var(--unity-primary-light);
       color: var(--unity-primary-dark);
+
+      :global([data-theme='dark']) &,
+      :global(html.dark) & {
+        background: rgba(92, 128, 66, 0.16);
+        border-color: var(--unity-accent);
+        color: var(--unity-text-main);
+      }
     }
   }
 }

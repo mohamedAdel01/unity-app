@@ -218,6 +218,72 @@
       color: #f9fafb !important;
     }
   }
+
+  // Profile (My Account) Dark Mode Refinements
+  .profile-referral-card {
+    .header-icon {
+      background: rgba(245, 158, 11, 0.14) !important;
+      border-color: rgba(245, 158, 11, 0.30) !important;
+      color: #fbbf24 !important;
+    }
+
+    .points-balance-strip {
+      background: rgba(245, 158, 11, 0.12) !important;
+      border-color: rgba(245, 158, 11, 0.28) !important;
+
+      .points-label {
+        color: #fcd34d !important;
+      }
+
+      .points-value,
+      .points-value i {
+        color: #fbbf24 !important;
+      }
+    }
+
+    .btn-copy {
+      background: #1f2937 !important;
+      border-color: #374151 !important;
+      color: #f1f5f9 !important;
+
+      &.copied {
+        background: rgba(92, 128, 66, 0.18) !important;
+        border-color: var(--unity-accent) !important;
+        color: var(--unity-accent-light) !important;
+      }
+    }
+  }
+
+  .menu-item-row .item-icon-box {
+    &.mint,
+    &.teal,
+    &.emerald {
+      background: rgba(92, 128, 66, 0.16) !important;
+      color: var(--unity-accent-light) !important;
+    }
+
+    &.green,
+    &.light-green {
+      background: rgba(34, 197, 94, 0.14) !important;
+      color: #4ade80 !important;
+    }
+
+    &.cyan {
+      background: rgba(56, 189, 248, 0.14) !important;
+      color: #38bdf8 !important;
+    }
+
+    &.slate {
+      background: rgba(148, 163, 184, 0.14) !important;
+      color: #cbd5e1 !important;
+    }
+  }
+
+  .logout-action-btn {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #f87171 !important;
+    border-color: rgba(239, 68, 68, 0.28) !important;
+  }
 }
 
 // ==========================================
@@ -245,6 +311,15 @@ html, body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+}
+
+// Prevent iOS Safari / WKWebView auto-zoom on input focus
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 // Elegant & Balanced Weights (No exaggerated bold)

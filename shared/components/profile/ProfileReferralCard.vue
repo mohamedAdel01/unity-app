@@ -144,6 +144,13 @@ onMounted(() => {
         padding: 8px;
         border-radius: 10px;
         border: 1px solid #fde68a;
+
+        :global([data-theme='dark']) &,
+        :global(html.dark) & {
+          background: rgba(245, 158, 11, 0.14);
+          border-color: rgba(245, 158, 11, 0.30);
+          color: #fbbf24;
+        }
       }
 
       .card-title {
@@ -179,10 +186,21 @@ onMounted(() => {
       border: 1px solid #fde68a;
       border-radius: 12px;
 
+      :global([data-theme='dark']) &,
+      :global(html.dark) & {
+        background: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.28);
+      }
+
       .points-label {
         font-size: 0.82rem;
         font-weight: 700;
         color: #92400e;
+
+        :global([data-theme='dark']) &,
+        :global(html.dark) & {
+          color: #fcd34d;
+        }
       }
 
       .points-value {
@@ -191,9 +209,19 @@ onMounted(() => {
         gap: 6px;
         color: #b45309;
 
+        :global([data-theme='dark']) &,
+        :global(html.dark) & {
+          color: #fbbf24;
+        }
+
         i {
           font-size: 0.90rem;
           color: #d97706;
+
+          :global([data-theme='dark']) &,
+          :global(html.dark) & {
+            color: #fbbf24;
+          }
         }
 
         .points-count {

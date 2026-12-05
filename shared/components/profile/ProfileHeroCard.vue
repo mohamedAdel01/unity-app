@@ -140,7 +140,7 @@ const handleEditClick = (e?: Event) => {
         height: 100%;
         border-radius: 50%;
         object-fit: cover;
-        border: 2px solid #fff;
+        border: 2px solid var(--unity-surface);
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
       }
 
@@ -163,7 +163,7 @@ const handleEditClick = (e?: Event) => {
         height: 13px;
         border-radius: 50%;
         background: var(--unity-accent);
-        border: 2px solid #fff;
+        border: 2px solid var(--unity-surface);
       }
 
       .camera-badge-pill {
@@ -179,7 +179,7 @@ const handleEditClick = (e?: Event) => {
         align-items: center;
         justify-content: center;
         font-size: 0.65rem;
-        border: 2px solid #ffffff;
+        border: 2px solid var(--unity-surface);
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
         transition: transform 0.2s;
 

@@ -119,6 +119,17 @@ const handleLogout = async () => {
       background: #fee2e2;
     }
 
+    :global([data-theme='dark']) &,
+    :global(html.dark) & {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.28);
+
+      &:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.20);
+      }
+    }
+
     &:disabled {
       opacity: 0.5;
       cursor: not-allowed;
@@ -142,9 +153,10 @@ const handleLogout = async () => {
       margin-bottom: 2px;
 
       .footer-brand-logo {
-        height: 36px;
-        width: auto;
-        object-fit: contain;
+        height: 38px;
+        width: 38px;
+        border-radius: 12px;
+        object-fit: cover;
       }
     }
 

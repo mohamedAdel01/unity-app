@@ -167,6 +167,29 @@ const navigate = (path: string) => {
     &.cyan { background: #e0f2fe; color: #0284c7; }
     &.light-green { background: #f0fdf4; color: #16a34a; }
     &.slate { background: #f1f5f9; color: #475569; }
+
+    :global([data-theme='dark']) &,
+    :global(html.dark) & {
+      &.mint,
+      &.teal,
+      &.emerald {
+        background: rgba(92, 128, 66, 0.16);
+        color: var(--unity-accent-light);
+      }
+      &.green,
+      &.light-green {
+        background: rgba(34, 197, 94, 0.14);
+        color: #4ade80;
+      }
+      &.cyan {
+        background: rgba(56, 189, 248, 0.14);
+        color: #38bdf8;
+      }
+      &.slate {
+        background: rgba(148, 163, 184, 0.14);
+        color: #cbd5e1;
+      }
+    }
   }
 
   .item-text-box {

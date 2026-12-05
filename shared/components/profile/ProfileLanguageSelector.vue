@@ -128,6 +128,12 @@ const { t, locale, setLocale } = useI18n();
     &.selected {
       border-color: var(--unity-primary);
       background: var(--unity-primary-light);
+
+      :global([data-theme='dark']) &,
+      :global(html.dark) & {
+        background: rgba(92, 128, 66, 0.16);
+        border-color: var(--unity-accent);
+      }
       color: var(--unity-primary-dark);
     }
   }

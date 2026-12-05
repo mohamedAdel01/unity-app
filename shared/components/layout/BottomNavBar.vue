@@ -144,7 +144,7 @@ const navigateProtected = (targetPath: string) => {
     padding: 0;
     font-family: inherit;
     cursor: pointer;
-    color: var(--unity-text-muted);
+    color: var(--unity-text-muted) !important;
     text-decoration: none;
     font-size: 0.63rem;
     font-weight: 600;
@@ -155,25 +155,27 @@ const navigateProtected = (targetPath: string) => {
 
     span {
       white-space: nowrap;
+      color: inherit;
     }
 
     i {
       font-size: 1.2rem;
+      color: inherit;
       transition: transform 0.2s ease;
     }
 
     &:hover {
-      color: var(--unity-primary);
+      color: var(--unity-primary) !important;
     }
 
     &.active {
-      color: var(--unity-active-tab-text, var(--unity-primary-dark));
+      color: var(--unity-active-tab-text, var(--unity-primary-dark)) !important;
       background: var(--unity-primary-light);
       font-weight: 700;
 
       i {
         transform: scale(1.12);
-        color: var(--unity-primary);
+        color: var(--unity-primary) !important;
       }
     }
   }
