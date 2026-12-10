@@ -454,7 +454,7 @@ onUnmounted(() => {
   background: var(--unity-surface);
   width: 100%;
   max-width: 520px;
-  max-height: 88vh;
+  max-height: 88dvh;
   border-radius: 28px 28px 0 0;
   display: flex;
   flex-direction: column;
@@ -464,7 +464,7 @@ onUnmounted(() => {
 
   @media (min-width: 640px) {
     border-radius: 26px;
-    max-height: 84vh;
+    max-height: 84dvh;
   }
 
   // 1. Sheet Header

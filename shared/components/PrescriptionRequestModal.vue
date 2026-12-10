@@ -368,7 +368,7 @@ onUnmounted(() => {
 .rx-container {
   width: 100%;
   max-width: 460px;
-  max-height: 92vh;
+  max-height: 92dvh;
   background: var(--unity-bg);
   border-radius: 26px 26px 0 0;
   display: flex;

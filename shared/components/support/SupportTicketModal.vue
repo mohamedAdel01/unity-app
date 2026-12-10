@@ -246,7 +246,7 @@ onUnmounted(() => {
   background: var(--unity-surface);
   width: 100%;
   max-width: 480px;
-  max-height: 88vh;
+  max-height: 88dvh;
   border-radius: 24px 24px 0 0;
   padding: 0;
   display: flex;

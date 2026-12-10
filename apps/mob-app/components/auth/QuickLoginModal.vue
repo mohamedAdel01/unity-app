@@ -421,7 +421,7 @@ onUnmounted(() => {
 .quick-login-sheet {
   width: 100%;
   max-width: 440px;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
   background: var(--unity-surface);
   border-radius: 26px 26px 0 0;

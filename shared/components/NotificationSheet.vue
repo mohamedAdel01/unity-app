@@ -338,7 +338,7 @@ onMounted(() => {
 .notif-drawer {
   width: 100%;
   max-width: 440px;
-  max-height: 85vh;
+  max-height: 85dvh;
   background: var(--unity-surface);
   border-radius: 28px 28px 0 0;
   padding: 16px 20px 24px;

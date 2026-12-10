@@ -1724,7 +1724,7 @@ onUnmounted(() => {
 .booking-container {
   width: 100%;
   max-width: 480px;
-  max-height: 90vh;
+  max-height: 90dvh;
   background: var(--unity-bg);
   border-radius: 28px 28px 0 0;
   display: flex;
@@ -3128,7 +3128,7 @@ onUnmounted(() => {
     background: #ffffff;
     width: 100%;
     max-width: 480px;
-    height: 85vh;
+    height: 85dvh;
     max-height: 700px;
     border-radius: 24px;
     display: flex;

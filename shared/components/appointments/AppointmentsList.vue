@@ -1482,7 +1482,7 @@ onMounted(() => {
 .rx-lightbox-sheet {
   width: 100%;
   max-width: 420px;
-  max-height: 85vh;
+  max-height: 85dvh;
   background: var(--unity-surface);
   border-radius: 20px;
   overflow: hidden;
@@ -1529,7 +1529,7 @@ onMounted(() => {
 
   img {
     width: 100%;
-    max-height: 62vh;
+    max-height: 62dvh;
     object-fit: contain;
     border-radius: 12px;
   }

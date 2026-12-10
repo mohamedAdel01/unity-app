@@ -147,7 +147,7 @@ const chooseService = () => {
 .modal-sheet {
   width: 100%;
   max-width: 440px;
-  max-height: 88vh;
+  max-height: 88dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;

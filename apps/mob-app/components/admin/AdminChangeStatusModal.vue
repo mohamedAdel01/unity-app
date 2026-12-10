@@ -193,7 +193,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
 
   @media (min-width: 640px) {

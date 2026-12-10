@@ -195,7 +195,7 @@ onUnmounted(() => {
 .about-sheet {
   width: 100%;
   max-width: 440px;
-  max-height: 85vh;
+  max-height: 85dvh;
   background: var(--unity-surface);
   border-radius: 26px 26px 0 0;
   overflow: hidden;

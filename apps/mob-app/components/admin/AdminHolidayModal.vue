@@ -287,7 +287,7 @@ watch(
 .holiday-modal-card {
   width: 100%;
   max-width: 440px;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
   background: var(--unity-surface);
   border: 1px solid var(--unity-border);

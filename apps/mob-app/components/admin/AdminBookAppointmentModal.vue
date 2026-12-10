@@ -1222,7 +1222,7 @@ onUnmounted(() => {
   background: var(--unity-surface);
   width: 100%;
   max-width: 520px;
-  max-height: 92vh;
+  max-height: 92dvh;
   border-radius: 24px 24px 0 0;
   display: flex;
   flex-direction: column;
@@ -1232,7 +1232,7 @@ onUnmounted(() => {
 
   @media (min-width: 640px) {
     border-radius: 24px;
-    max-height: 85vh;
+    max-height: 85dvh;
   }
 }
 
@@ -1316,7 +1316,7 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 16px;
   overflow-y: auto;
-  max-height: 70vh;
+  max-height: 70dvh;
 
   .search-step-header {
     text-align: center;

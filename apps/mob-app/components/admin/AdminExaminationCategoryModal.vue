@@ -258,7 +258,7 @@ onUnmounted(() => {
 .modal-sheet {
   width: 100%;
   max-width: 460px;
-  max-height: 92vh;
+  max-height: 92dvh;
   max-height: 92dvh;
   background: var(--unity-surface);
   border-radius: 28px 28px 0 0;

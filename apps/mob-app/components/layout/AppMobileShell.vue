@@ -199,7 +199,6 @@ onUnmounted(() => {
 <style scoped lang="scss">
 .web-viewport-wrapper {
   width: 100%;
-  height: 100vh;
   height: 100dvh;
   max-height: 100dvh;
   background-color: var(--unity-bg);
