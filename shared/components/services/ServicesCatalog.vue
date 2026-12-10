@@ -325,13 +325,17 @@
             <div class="doctor-catalog-card">
               <div class="doc-card-header" :title="t('View Doctor Profile')" @click="openDoctorPreview(doc)">
                 <div class="doc-avatar-group">
-                  <img 
-                    v-if="doc.avatar && !failedAvatars.has(doc.id)" 
-                    :src="resolveDoctorAvatar(doc.avatar)" 
-                    :alt="doc.name" 
-                    class="clickable-doc-avatar"
-                    @error="failedAvatars.add(doc.id)"
-                  />
+                  <div v-if="doc.avatar && !failedAvatars.has(doc.id)" class="doc-avatar-wrap clickable-doc-avatar">
+                    <div v-if="!loadedAvatars.has(doc.id)" class="doc-avatar-shimmer"></div>
+                    <img 
+                      :src="resolveDoctorAvatar(doc.avatar)" 
+                      :alt="doc.name" 
+                      class="doc-avatar-img"
+                      :class="{ 'is-loaded': loadedAvatars.has(doc.id) }"
+                      @load="loadedAvatars.add(doc.id)"
+                      @error="failedAvatars.add(doc.id)"
+                    />
+                  </div>
                   <div v-else class="doc-initial-avatar clickable-doc-avatar">
                     <span>{{ (doc.name || 'D').charAt(0).toUpperCase() }}</span>
                   </div>
@@ -448,6 +452,7 @@ const totalDoctorsCount = ref(0);
 const isDoctorPreviewOpen = ref(false);
 const selectedDoctorForPreview = ref<any>(null);
 const failedAvatars = ref(new Set<string | number>());
+const loadedAvatars = ref(new Set<string | number>());
 const activeHolidays = ref<any[]>([]);
 const DISMISSED_HOLIDAYS_KEY = 'unity_dismissed_holidays';
 const loadDismissedHolidays = (): string[] => {
@@ -2214,13 +2219,46 @@ onMounted(() => {
         }
       }
 
-      img, .doc-initial-avatar {
+      .doc-avatar-wrap, img, .doc-initial-avatar {
         width: 52px;
         height: 52px;
         border-radius: 50%;
         object-fit: cover;
         flex-shrink: 0;
         transition: transform 0.2s ease;
+      }
+
+      .doc-avatar-wrap {
+        position: relative;
+        overflow: hidden;
+        background: var(--unity-surface-soft);
+
+        .doc-avatar-shimmer {
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          background: linear-gradient(
+            110deg,
+            rgba(var(--unity-primary-rgb), 0.08) 25%,
+            rgba(var(--unity-primary-rgb), 0.18) 50%,
+            rgba(var(--unity-primary-rgb), 0.08) 75%
+          );
+          background-size: 200% 100%;
+          animation: docAvatarShimmer 1.3s ease-in-out infinite;
+        }
+
+        .doc-avatar-img {
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          object-fit: cover;
+          opacity: 0;
+          transition: opacity 0.28s ease;
+
+          &.is-loaded {
+            opacity: 1;
+          }
+        }
       }
 
       .doc-initial-avatar {
@@ -2447,5 +2485,14 @@ onMounted(() => {
   font-size: 1.3rem;
   font-weight: 800;
   flex-shrink: 0;
+}
+
+@keyframes docAvatarShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 </style>

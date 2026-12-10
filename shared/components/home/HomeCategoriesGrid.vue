@@ -26,6 +26,7 @@
         </div>
 
         <div class="card-action-pill clinic-pill">
+          <i v-if="loadingCategory === 'clinic'" class="pi pi-spin pi-spinner"></i>
           <span>{{ t('Book Clinic Visit') }}</span>
         </div>
       </div>
@@ -48,6 +49,7 @@
         </div>
 
         <div class="card-action-pill online-pill">
+          <i v-if="loadingCategory === 'online'" class="pi pi-spin pi-spinner"></i>
           <span>{{ t('Book Video Call') }}</span>
         </div>
       </div>
@@ -72,6 +74,7 @@
         </div>
 
         <div class="card-action-pill home-pill">
+          <i v-if="loadingCategory === 'home'" class="pi pi-spin pi-spinner"></i>
           <span>{{ t('Book Home Visit') }}</span>
         </div>
       </div>
@@ -95,6 +98,7 @@
         </div>
 
         <div class="card-action-pill lab-pill">
+          <i v-if="loadingCategory === 'lab'" class="pi pi-spin pi-spinner"></i>
           <span>{{ t('Explore Tests') }}</span>
         </div>
       </div>
@@ -104,6 +108,7 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from '@shared/composables/useI18n';
 
@@ -111,19 +116,26 @@ const router = useRouter();
 const { t } = useI18n();
 
 // 2. Data (refs, reactive state)
+const loadingCategory = ref<'clinic' | 'online' | 'home' | 'lab' | null>(null);
 
 // 3. Computed (computed properties)
 
 // 4. Methods (functions, handlers)
-const navigateToCategory = (type: 'clinic' | 'online' | 'home' | 'lab') => {
-  if (type === 'clinic') {
-    router.push('/patient/services?tab=doctors&type=clinic');
-  } else if (type === 'online') {
-    router.push('/patient/services?tab=doctors&type=online');
-  } else if (type === 'home') {
-    router.push('/patient/services?tab=doctors&type=home');
-  } else {
-    router.push('/patient/services?tab=services');
+const navigateToCategory = async (type: 'clinic' | 'online' | 'home' | 'lab') => {
+  if (loadingCategory.value) return;
+  loadingCategory.value = type;
+  try {
+    if (type === 'clinic') {
+      await router.push('/patient/services?tab=doctors&type=clinic');
+    } else if (type === 'online') {
+      await router.push('/patient/services?tab=doctors&type=online');
+    } else if (type === 'home') {
+      await router.push('/patient/services?tab=doctors&type=home');
+    } else {
+      await router.push('/patient/services?tab=services');
+    }
+  } finally {
+    loadingCategory.value = null;
   }
 };
 

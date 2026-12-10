@@ -11,7 +11,7 @@
       </NuxtLink>
     </div>
 
-    <AppListSkeleton v-if="globalStore.loading.includes('doctors')" :count="3" variant="doctor" />
+    <AppListSkeleton v-if="globalStore.loading.includes('doctors') && doctors.length === 0" :count="3" variant="doctor" />
 
     <div v-else class="doctors-cards-list">
       <div 
@@ -21,13 +21,17 @@
       >
         <div class="doc-card-header" :title="t('View Doctor Profile')" @click="openDoctorPreview(doctor)">
           <div class="doc-avatar-group">
-            <img 
-              v-if="doctor.avatar && !failedAvatars.has(doctor.id)"
-              :src="resolveDoctorAvatar(doctor.avatar)" 
-              :alt="doctor.name"
-              class="clickable-doc-avatar"
-              @error="failedAvatars.add(doctor.id)" 
-            />
+            <div v-if="doctor.avatar && !failedAvatars.has(doctor.id)" class="doc-avatar-wrap clickable-doc-avatar">
+              <div v-if="!loadedAvatars.has(doctor.id)" class="doc-avatar-shimmer"></div>
+              <img 
+                :src="resolveDoctorAvatar(doctor.avatar)" 
+                :alt="doctor.name"
+                class="doc-avatar-img"
+                :class="{ 'is-loaded': loadedAvatars.has(doctor.id) }"
+                @load="loadedAvatars.add(doctor.id)"
+                @error="failedAvatars.add(doctor.id)" 
+              />
+            </div>
             <div v-else class="doc-initial-avatar clickable-doc-avatar">
               <span>{{ (doctor.name || 'D').charAt(0).toUpperCase() }}</span>
             </div>
@@ -93,8 +97,9 @@ const bookingModal = useBookingModal();
 const globalStore = useGlobalStore();
 
 // 2. Data (refs, reactive state)
-const doctors = ref<any[]>([]);
+const doctors = useState<any[]>('home_top_doctors', () => []);
 const failedAvatars = ref(new Set<string | number>());
+const loadedAvatars = ref(new Set<string | number>());
 const isDoctorPreviewOpen = ref(false);
 const selectedDoctorForPreview = ref<any>(null);
 
@@ -280,7 +285,9 @@ const DOCTORS = async () => {
       doctors.value = [];
     }
   } catch (err) {
-    doctors.value = [];
+    if (doctors.value.length === 0) {
+      doctors.value = [];
+    }
   }
 };
 
@@ -434,12 +441,45 @@ onMounted(() => {
         }
       }
 
-      img, .doc-initial-avatar {
+      .doc-avatar-wrap, img, .doc-initial-avatar {
         width: 52px;
         height: 52px;
         border-radius: 50%;
         object-fit: cover;
         flex-shrink: 0;
+      }
+
+      .doc-avatar-wrap {
+        position: relative;
+        overflow: hidden;
+        background: var(--unity-surface-soft);
+
+        .doc-avatar-shimmer {
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          background: linear-gradient(
+            110deg,
+            rgba(var(--unity-primary-rgb), 0.08) 25%,
+            rgba(var(--unity-primary-rgb), 0.18) 50%,
+            rgba(var(--unity-primary-rgb), 0.08) 75%
+          );
+          background-size: 200% 100%;
+          animation: avatarShimmer 1.3s ease-in-out infinite;
+        }
+
+        .doc-avatar-img {
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          object-fit: cover;
+          opacity: 0;
+          transition: opacity 0.28s ease;
+
+          &.is-loaded {
+            opacity: 1;
+          }
+        }
       }
 
       .doc-initial-avatar {
@@ -512,5 +552,14 @@ onMounted(() => {
   padding: 30px;
   color: var(--unity-text-muted);
   font-size: 0.85rem;
+}
+
+@keyframes avatarShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 </style>

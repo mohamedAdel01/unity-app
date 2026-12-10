@@ -39,8 +39,9 @@ import HomeSkeleton from './HomeSkeleton.vue';
 const api = useUnityApi();
 
 // 2. Data (refs, reactive state)
-const upcomingAppointments = ref<any[]>([]);
-const isInitialLoading = ref(true);
+const upcomingAppointments = useState<any[]>('home_upcoming_appointments', () => []);
+const hasLoadedHomeOnce = useState<boolean>('home_loaded_once', () => false);
+const isInitialLoading = ref(!hasLoadedHomeOnce.value);
 
 // 3. Computed (computed properties)
 
@@ -72,7 +73,9 @@ const PATIENT_APPOINTMENTS = async () => {
       upcomingAppointments.value = [];
     }
   } catch (err) {
-    upcomingAppointments.value = [];
+    if (!hasLoadedHomeOnce.value) {
+      upcomingAppointments.value = [];
+    }
   }
 };
 
@@ -90,12 +93,16 @@ watch(
 
 // 6. Hooks (onMounted, onUnmounted, etc.)
 onMounted(async () => {
+  if (hasLoadedHomeOnce.value) {
+    isInitialLoading.value = false;
+    PATIENT_APPOINTMENTS();
+    return;
+  }
   try {
     await PATIENT_APPOINTMENTS();
   } finally {
-    setTimeout(() => {
-      isInitialLoading.value = false;
-    }, 350);
+    hasLoadedHomeOnce.value = true;
+    isInitialLoading.value = false;
   }
 });
 

@@ -21,14 +21,18 @@
       >
         <!-- Soft Gradient Background Image Layer (fades smoothly under text) -->
         <div class="offer-image-box" :class="{ 'is-ltr': !isRtl }">
-          <img 
-            v-if="resolveImageUrl(offer.image) && !failedImages.has(offer.id)"
-            :src="resolveImageUrl(offer.image)" 
-            :alt="offer.title" 
-            class="offer-img" 
-            loading="lazy" 
-            @error="failedImages.add(offer.id)"
-          />
+          <template v-if="resolveImageUrl(offer.image) && !failedImages.has(offer.id)">
+            <div v-if="!loadedImages.has(offer.id)" class="offer-img-shimmer"></div>
+            <img 
+              :src="resolveImageUrl(offer.image)" 
+              :alt="offer.title" 
+              class="offer-img" 
+              :class="{ 'is-loaded': loadedImages.has(offer.id) }"
+              loading="lazy" 
+              @load="loadedImages.add(offer.id)"
+              @error="failedImages.add(offer.id)"
+            />
+          </template>
           <div v-else class="offer-img-placeholder">
             <i class="pi pi-gift placeholder-icon"></i>
           </div>
@@ -76,9 +80,11 @@ const bookingModal = useBookingModal();
 const api = useUnityApi();
 
 // 2. Data (refs, reactive state)
-const offers = ref<any[]>([]);
-const loading = ref(false);
+const offers = useState<any[]>('home_today_offers', () => []);
+const hasLoadedOffers = useState<boolean>('home_offers_loaded', () => false);
+const loading = ref(!hasLoadedOffers.value);
 const failedImages = ref(new Set<string | number>());
+const loadedImages = ref(new Set<string | number>());
 
 // 3. Computed (computed properties)
 
@@ -101,7 +107,9 @@ const resolveImageUrl = (url?: string) => {
 
 const OFFERS = async () => {
   try {
-    loading.value = true;
+    if (!hasLoadedOffers.value) {
+      loading.value = true;
+    }
     const res = await api.apiRequest({ service: 'OFFERS' });
     const raw = Array.isArray(res?.data) ? res.data : (res?.data?.items || []);
     if (raw.length > 0) {
@@ -117,8 +125,11 @@ const OFFERS = async () => {
     } else {
       offers.value = [];
     }
+    hasLoadedOffers.value = true;
   } catch (err) {
-    offers.value = [];
+    if (!hasLoadedOffers.value) {
+      offers.value = [];
+    }
   } finally {
     loading.value = false;
   }
@@ -255,19 +266,36 @@ onMounted(() => {
         z-index: 1;
         overflow: hidden;
 
+        .offer-img-shimmer {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            110deg,
+            rgba(var(--unity-primary-rgb), 0.06) 25%,
+            rgba(var(--unity-primary-rgb), 0.14) 50%,
+            rgba(var(--unity-primary-rgb), 0.06) 75%
+          );
+          background-size: 200% 100%;
+          animation: offerImgShimmer 1.3s ease-in-out infinite;
+        }
+
         .offer-img {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          opacity: 0.9;
+          opacity: 0;
           filter: saturate(0.95) contrast(0.98);
-          transition: transform 0.4s ease;
+          transition: transform 0.4s ease, opacity 0.3s ease;
           -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.16) 24%, rgba(0, 0, 0, 0.62) 56%, rgba(0, 0, 0, 1) 100%);
           mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.16) 24%, rgba(0, 0, 0, 0.62) 56%, rgba(0, 0, 0, 1) 100%);
 
-          :global([data-theme='dark']) &,
-          :global(html.dark) & {
-            opacity: 0.78;
+          &.is-loaded {
+            opacity: 0.9;
+
+            :global([data-theme='dark']) &,
+            :global(html.dark) & {
+              opacity: 0.78;
+            }
           }
         }
 
@@ -418,6 +446,15 @@ onMounted(() => {
         }
       }
     }
+  }
+}
+
+@keyframes offerImgShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }
 </style>
