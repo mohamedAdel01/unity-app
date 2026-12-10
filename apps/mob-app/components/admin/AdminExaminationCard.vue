@@ -36,6 +36,16 @@
         <button 
           type="button" 
           class="btn-card-edit" 
+          :title="t('Share Examination Link')"
+          :aria-label="t('Share Examination Link')"
+          @click.stop="shareExamination"
+        >
+          <i class="pi pi-share-alt"></i>
+        </button>
+
+        <button 
+          type="button" 
+          class="btn-card-edit" 
           :title="t('Edit Examination')"
           :aria-label="t('Edit Examination')"
           @click.stop="emit('edit', examination)"
@@ -65,6 +75,7 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { computed } from 'vue';
 import { useI18n } from '@shared/composables/useI18n';
+import { useShareLink } from '@shared/composables/useShareLink';
 
 interface Examination {
   id: string | number;
@@ -89,6 +100,7 @@ const emit = defineEmits<{
 }>();
 
 const { t, isRtl, resolveI18n } = useI18n();
+const { sharePromotionalLink } = useShareLink();
 
 // 2. Data (refs, reactive state)
 
@@ -122,6 +134,16 @@ const categoryName = computed(() => {
 });
 
 // 4. Methods (functions, handlers)
+const shareExamination = () => {
+  if (!props.examination?.id) return;
+  sharePromotionalLink({
+    type: 'examination',
+    id: props.examination.id,
+    categoryId: (props.examination as any)?.category_id || (props.examination as any)?.examination_category?.id || null,
+    title: primaryName.value || t('Medical Service'),
+    subtitle: props.examination.price ? `${props.examination.price} ${t('EGP')}` : undefined,
+  });
+};
 
 // 5. Watches (watch, watchEffect)
 

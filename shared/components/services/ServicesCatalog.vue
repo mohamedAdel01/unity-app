@@ -164,7 +164,7 @@
         >
           <template #item="{ item: service }">
             <div class="service-item-card">
-              <div class="service-main-row">
+              <div class="service-main-row" @click="openExaminationPreview(service)">
                 <div class="card-side-icon">
                   <AppExamIcon :size="22" />
                 </div>
@@ -396,6 +396,14 @@
       @book="bookDoctor"
     />
 
+    <!-- Examination Details Preview Modal -->
+    <ExaminationPreviewModal
+      :is-open="isExaminationPreviewOpen"
+      :examination="selectedExaminationForPreview"
+      @close="isExaminationPreviewOpen = false"
+      @book="bookService"
+    />
+
     <!-- Upload Prescription Request Modal -->
     <PrescriptionRequestModal v-model="isRxModalOpen" />
   </div>
@@ -416,6 +424,7 @@ import AppVirtualList from '../common/AppVirtualList.vue';
 import AppExamIcon from '../common/AppExamIcon.vue';
 import AppListSkeleton from '../common/AppListSkeleton.vue';
 import DoctorPreviewModal from '../doctor/DoctorPreviewModal.vue';
+import ExaminationPreviewModal from './ExaminationPreviewModal.vue';
 import PrescriptionRequestModal from '../PrescriptionRequestModal.vue';
 
 const router = useRouter();
@@ -451,6 +460,8 @@ const doctorsLoading = ref(false);
 const totalDoctorsCount = ref(0);
 const isDoctorPreviewOpen = ref(false);
 const selectedDoctorForPreview = ref<any>(null);
+const isExaminationPreviewOpen = ref(false);
+const selectedExaminationForPreview = ref<any>(null);
 const failedAvatars = ref(new Set<string | number>());
 const loadedAvatars = ref(new Set<string | number>());
 const activeHolidays = ref<any[]>([]);
@@ -1034,6 +1045,82 @@ const loadMoreDoctors = () => {
   }
 };
 
+const handleSharedDeepLink = async () => {
+  const sharedDoctorId = route.query.doctor_id as string | undefined;
+  const sharedExamId = route.query.examination_id as string | undefined;
+  const sharedPrescription = route.query.prescription as string | undefined;
+
+  if (sharedPrescription === '1' || sharedPrescription === 'true') {
+    activeTab.value = 'services';
+    isRxModalOpen.value = true;
+    return;
+  }
+
+  if (sharedDoctorId) {
+    activeTab.value = 'doctors';
+    try {
+      const res = await api.apiRequest({
+        service: 'DOCTOR_BY_ID',
+        filter: { id: sharedDoctorId },
+      });
+      const d = res?.data;
+      if (res?.status && d) {
+        const avail = computeDoctorAvailability(d);
+        const normalizedDoctor = {
+          ...d,
+          id: d.id,
+          name: isRtl.value ? (d.name_ar || d.name || d.name_en) : (d.name_en || d.name || d.name_ar),
+          clinic: d.clinic,
+          clinic_id: d.clinic_id || d.clinic?.id,
+          rating: d.rating || null,
+          avatar: d.avatar || d.user?.avatar || '',
+          consultation_fee: d.doctor_fee?.clinic_consultation_fee ?? d.consultation_fee ?? 0,
+          slot_duration: d.slot_duration || 15,
+          schedules: d.schedules || [],
+          isAvailableToday: avail.isToday,
+          availabilityOffset: avail.offset,
+          earliestStartMins: avail.earliestStartMins,
+          availabilityText: avail.text,
+        };
+        if (!selectedClinicId.value && normalizedDoctor.clinic_id) {
+          selectedClinicId.value = String(normalizedDoctor.clinic_id);
+          DOCTORS(1);
+        }
+        openDoctorPreview(normalizedDoctor);
+      }
+    } catch (e) {
+      console.error('Shared doctor deep-link error:', e);
+    }
+    return;
+  }
+
+  if (sharedExamId) {
+    activeTab.value = 'services';
+    try {
+      const res = await api.apiRequest({
+        service: 'EXAMINATION_BY_ID',
+        filter: { id: sharedExamId },
+      });
+      const exam = res?.data;
+      if (res?.status && exam) {
+        const catId = exam.category_id || exam.examination_category?.id;
+        if (!selectedCategoryId.value && catId) {
+          selectedCategoryId.value = String(catId);
+          SERVICES(1);
+        }
+        openExaminationPreview(exam);
+      }
+    } catch (e) {
+      console.error('Shared examination deep-link error:', e);
+    }
+  }
+};
+
+const openExaminationPreview = (examination: any) => {
+  selectedExaminationForPreview.value = examination;
+  isExaminationPreviewOpen.value = true;
+};
+
 const bookService = (service: any) => {
   bookingModal.openBookingFlow({
     service,
@@ -1131,6 +1218,12 @@ watch(searchQuery, () => {
   }
 });
 
+watch(() => [route.query.doctor_id, route.query.examination_id, route.query.prescription], ([newDocId, newExamId, newRx], [oldDocId, oldExamId, oldRx]) => {
+  if ((newDocId && newDocId !== oldDocId) || (newExamId && newExamId !== oldExamId) || (newRx && newRx !== oldRx)) {
+    handleSharedDeepLink();
+  }
+});
+
 // 6. Hooks (onMounted, onUnmounted, etc.)
 const CLIENT_ACTIVE_HOLIDAYS = async () => {
   try {
@@ -1153,6 +1246,9 @@ onMounted(() => {
     if (selectedCategoryId.value) {
       SERVICES(1);
     }
+  }
+  if (route.query.doctor_id || route.query.examination_id || route.query.prescription) {
+    handleSharedDeepLink();
   }
 });
 
@@ -2339,6 +2435,7 @@ onMounted(() => {
     align-items: flex-start;
     gap: 14px;
     width: 100%;
+    cursor: pointer;
 
     .card-side-icon {
       width: 44px;

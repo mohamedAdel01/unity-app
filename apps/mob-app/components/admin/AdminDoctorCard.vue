@@ -123,6 +123,21 @@
                 <span class="item-title">{{ t('Edit Doctor') }}</span>
                 <i :class="isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right'" class="item-chevron"></i>
               </button>
+
+              <div class="dropdown-menu-divider" />
+
+              <!-- 4. Share Doctor Promotional Link -->
+              <button 
+                type="button" 
+                class="dropdown-menu-item" 
+                @click.stop="onSelectShare"
+              >
+                <div class="item-icon-pill icon-share">
+                  <i class="pi pi-share-alt"></i>
+                </div>
+                <span class="item-title">{{ t('Share Doctor Link') }}</span>
+                <i :class="isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right'" class="item-chevron"></i>
+              </button>
             </div>
           </transition>
         </div>
@@ -141,6 +156,7 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from '@shared/composables/useI18n';
+import { useShareLink } from '@shared/composables/useShareLink';
 
 const props = withDefaults(
   defineProps<{
@@ -159,6 +175,7 @@ const emit = defineEmits<{
 }>();
 
 const { t, isRtl } = useI18n();
+const { sharePromotionalLink } = useShareLink();
 const config = useRuntimeConfig();
 const baseUrl = config?.public?.API_URL || config?.public?.apiUrl || 'http://localhost:4000';
 
@@ -283,6 +300,18 @@ const onSelectSchedule = () => {
 const onSelectEdit = () => {
   closeGearMenu();
   emit('edit', props.doctor);
+};
+
+const onSelectShare = () => {
+  closeGearMenu();
+  if (!props.doctor?.id) return;
+  sharePromotionalLink({
+    type: 'doctor',
+    id: props.doctor.id,
+    clinicId: props.doctor.clinic_id || props.doctor.clinic?.id || null,
+    title: doctorDisplayName.value || t('Doctor Consultation'),
+    subtitle: doctorDisplayClinic.value || undefined,
+  });
 };
 
 // 5. Watches (watch, watchEffect)
@@ -750,6 +779,19 @@ onUnmounted(() => {
             background: rgba(217, 119, 6, 0.14);
             border-color: rgba(217, 119, 6, 0.28);
             color: #fbbf24;
+          }
+        }
+
+        &.icon-share {
+          background: rgba(var(--unity-primary-rgb), 0.1);
+          color: var(--unity-primary);
+          border: 1px solid rgba(var(--unity-primary-rgb), 0.22);
+
+          :global([data-theme='dark']) &,
+          :global(html.dark) & {
+            background: rgba(var(--unity-primary-rgb), 0.16);
+            border-color: rgba(var(--unity-primary-rgb), 0.32);
+            color: var(--unity-accent-light);
           }
         }
       }

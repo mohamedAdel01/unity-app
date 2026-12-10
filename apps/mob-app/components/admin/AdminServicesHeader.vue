@@ -12,17 +12,30 @@
       @back="emit('back-to-categories')"
     />
 
-    <!-- 2. Search Bar -->
-    <div class="search-input-box">
-      <i class="pi pi-search search-icon"></i>
-      <input
-        v-model="searchQuery"
-        type="text"
-        :placeholder="selectedCategoryId ? t('Search examinations...') : t('Search category name...')"
-        @input="onSearchInput"
-      />
-      <button v-if="searchQuery" type="button" class="clear-search-btn" @click="clearSearch">
-        <i class="pi pi-times"></i>
+    <!-- 2. Search Bar + Promotional Share Prescription Button -->
+    <div class="search-actions-row">
+      <div class="search-input-box">
+        <i class="pi pi-search search-icon"></i>
+        <input
+          v-model="searchQuery"
+          type="text"
+          :placeholder="selectedCategoryId ? t('Search examinations...') : t('Search category name...')"
+          @input="onSearchInput"
+        />
+        <button v-if="searchQuery" type="button" class="clear-search-btn" @click="clearSearch">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="btn-share-rx"
+        :title="t('Share Prescription Link')"
+        :aria-label="t('Share Prescription Link')"
+        @click="sharePrescriptionLink"
+      >
+        <i class="pi pi-share-alt"></i>
+        <span>{{ t('Share Prescription Link') }}</span>
       </button>
     </div>
 
@@ -48,6 +61,7 @@
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
 import { ref, computed, watch } from 'vue';
 import { useI18n } from '@shared/composables/useI18n';
+import { useShareLink } from '@shared/composables/useShareLink';
 import AdminTopHeader from './AdminTopHeader.vue';
 
 interface CategoryOption {
@@ -88,6 +102,7 @@ const emit = defineEmits<{
 }>();
 
 const { t, isRtl } = useI18n();
+const { sharePromotionalLink } = useShareLink();
 
 // 2. Data (refs, reactive state)
 const searchQuery = ref('');
@@ -140,6 +155,13 @@ const selectCategory = (key: string) => {
   emit('filter', key);
 };
 
+const sharePrescriptionLink = () => {
+  sharePromotionalLink({
+    type: 'prescription',
+    title: t('Upload Prescription & Book Tests'),
+  });
+};
+
 // 5. Watches (watch, watchEffect)
 watch(() => props.activeFilter, (newVal) => {
   if (newVal) {
@@ -158,6 +180,53 @@ watch(() => props.activeFilter, (newVal) => {
   flex-direction: column;
   gap: 12px;
   width: 100%;
+
+  .search-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+
+    .search-input-box {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-share-rx {
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--unity-primary-light);
+      border: 1.5px solid var(--unity-primary-border);
+      color: var(--unity-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+
+      i {
+        font-size: 0.9rem;
+      }
+
+      &:hover {
+        background: var(--unity-primary-tint);
+      }
+
+      @media (max-width: 480px) {
+        span {
+          display: none;
+        }
+        width: 44px;
+        justify-content: center;
+        padding: 0;
+      }
+    }
+  }
 
   .search-input-box {
     position: relative;

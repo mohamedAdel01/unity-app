@@ -31,6 +31,7 @@ export default defineNuxtConfig({
     '/terms-and-conditions': { redirect: '/terms' },
     '/admin/promotion': { redirect: '/admin/promotions' },
     '/help': { redirect: '/support' },
+    '/prescription': { redirect: '/patient/services?tab=services&prescription=1' },
   },
 
   vite: {
