@@ -32,7 +32,24 @@ export default defineNuxtPlugin(() => {
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
     });
+  }
+
+  // Purge any leftover CacheStorage entries from older deployments & ensure no stuck modal lock
+  if (typeof caches !== 'undefined') {
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .catch(() => {});
+  }
+  if (typeof document !== 'undefined') {
+    document.body.classList.remove('has-open-modal');
+    document.documentElement.classList.remove('has-open-modal');
   }
 });

@@ -39,9 +39,21 @@ export const useAuthStore = defineStore('auth', {
         this.token = savedToken || null;
         if (savedToken && savedUser) {
           try {
-            this.user = JSON.parse(savedUser);
+            const parsed = JSON.parse(savedUser);
+            const validRoles = ['admin', 'doctor', 'patient', 'receptionist'];
+            if (parsed && typeof parsed === 'object' && parsed.id && validRoles.includes(parsed.role)) {
+              this.user = parsed;
+            } else {
+              this.user = null;
+              this.token = null;
+              localStorage.removeItem('unity_token');
+              localStorage.removeItem('unity_user');
+            }
           } catch {
             this.user = null;
+            this.token = null;
+            localStorage.removeItem('unity_token');
+            localStorage.removeItem('unity_user');
           }
         } else {
           this.user = null;

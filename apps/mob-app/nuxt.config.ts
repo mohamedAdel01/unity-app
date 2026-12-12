@@ -43,6 +43,20 @@ export default defineNuxtConfig({
     '/admin/promotion': { redirect: '/admin/promotions' },
     '/help': { redirect: '/support' },
     '/prescription': { redirect: '/patient/services?tab=services&prescription=1' },
+    '/_nuxt/**': {
+      headers: {
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      },
+    },
+    ...(isWeb
+      ? {
+          '/**': {
+            headers: {
+              'Cache-Control': 'no-cache, no-store, must-revalidate',
+            },
+          },
+        }
+      : {}),
   },
 
   vite: {
