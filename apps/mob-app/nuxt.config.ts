@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 const apiUrl = process.env.NUXT_PUBLIC_API_URL || process.env.API_URL || 'https://api.unity-clinics.cyou';
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://unity-clinics.cyou';
 const isWeb = process.env.IS_WEB === '1' || process.env.IS_WEB === 'true';
+const appBuildId = process.env.NUXT_PUBLIC_BUILD_ID || String(Date.now());
 
 export default defineNuxtConfig({
   extends: ['../../shared'],
@@ -15,6 +16,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       IS_WEB: isWeb,
+      APP_BUILD_ID: appBuildId,
       SITE_URL: siteUrl,
       BASE_URL: apiUrl,
       API_URL: apiUrl,
@@ -43,6 +45,11 @@ export default defineNuxtConfig({
     '/admin/promotion': { redirect: '/admin/promotions' },
     '/help': { redirect: '/support' },
     '/prescription': { redirect: '/patient/services?tab=services&prescription=1' },
+    '/sw.js': {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+      },
+    },
     '/_nuxt/**': {
       headers: {
         'Cache-Control': 'public, max-age=31536000, immutable',

@@ -5,8 +5,42 @@ export interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
-export default defineNuxtPlugin(() => {
-  if (import.meta.server || Capacitor.isNativePlatform()) return;
+export default defineNuxtPlugin((nuxtApp) => {
+  if (import.meta.server) return;
+
+  // Auto-recover from stale chunk errors after a new deployment
+  nuxtApp.hook('app:chunkError', () => {
+    window.location.reload();
+  });
+  window.addEventListener('vite:preloadError', () => {
+    window.location.reload();
+  });
+
+  // Ensure no stuck modal lock remains across reloads
+  if (typeof document !== 'undefined') {
+    document.body.classList.remove('has-open-modal');
+    document.documentElement.classList.remove('has-open-modal');
+  }
+
+  // Purge stale CacheStorage & sessionStorage whenever a new build is deployed
+  try {
+    const config = useRuntimeConfig();
+    const currentBuild = String(config.public?.APP_BUILD_ID || '');
+    const savedBuild = localStorage.getItem('unity_app_build_id');
+    if (currentBuild && savedBuild !== currentBuild) {
+      localStorage.setItem('unity_app_build_id', currentBuild);
+      sessionStorage.clear();
+      if (typeof caches !== 'undefined') {
+        caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {});
+      }
+      if (savedBuild) {
+        window.location.reload();
+        return;
+      }
+    }
+  } catch (_) {}
+
+  if (Capacitor.isNativePlatform()) return;
 
   const deferredPrompt = useState<BeforeInstallPromptEvent | null>('pwa-deferred-prompt', () => null);
   const isPwaInstalled = useState<boolean>('pwa-is-installed', () => false);

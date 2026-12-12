@@ -1,10 +1,12 @@
 FROM node:22-alpine AS build
 
 ARG NUXT_PUBLIC_API_URL=https://api.unity-clinics.cyou
+ARG IS_WEB=1
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 ENV NUXT_PUBLIC_API_URL=${NUXT_PUBLIC_API_URL}
+ENV IS_WEB=${IS_WEB}
 
 RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
 
