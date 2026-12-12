@@ -552,6 +552,8 @@ import { useI18n } from '@shared/composables/useI18n';
 import { useAppToast } from '@shared/composables/useAppToast';
 import { useStepTransition } from '@shared/composables/useStepTransition';
 import { useGlobalStore } from '@shared/stores/global';
+import { useAuthStore } from '@shared/stores/auth';
+import { useBookingModal } from '@shared/composables/useBookingModal';
 import AppBookingCalendar from './common/AppBookingCalendar.vue';
 import AppExamIcon from './common/AppExamIcon.vue';
 
@@ -1396,6 +1398,28 @@ const submitBooking = async () => {
       toast.error(t('Appointments must be booked at least 2 hours in advance'));
       currentSlot.value = filteredSlots.value.find((s: any) => s.is_available) || null;
       currentStep.value = 1;
+      return;
+    }
+
+    // Final-step authentication gate: let guest pick doctor/service/date/slot/payment first
+    const authStore = useAuthStore();
+    if (!authStore.initialized) {
+      authStore.initAuth();
+    }
+    if (!authStore.isAuthenticated) {
+      const bookingModal = useBookingModal();
+      bookingModal.requestAuthBeforeSubmit(
+        {
+          doctor: props.doctor,
+          service: props.service,
+          examination: props.examination,
+          date: dateStr,
+          slot,
+          type: isExamination.value ? 'examination' : 'consultation',
+          consultationType: props.consultationType,
+        },
+        () => submitBooking()
+      );
       return;
     }
 

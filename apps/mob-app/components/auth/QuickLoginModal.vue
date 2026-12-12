@@ -407,7 +407,7 @@ onUnmounted(() => {
   inset: 0;
   background: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(6px);
-  z-index: 9999;
+  z-index: 10020;
   display: flex;
   align-items: flex-end;
   justify-content: center;

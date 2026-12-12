@@ -18,6 +18,7 @@ const isNotificationOpen = ref(false);
 const isQuickLoginOpen = ref(false);
 const quickLoginInitialMode = ref<'login' | 'register'>('login');
 const pendingBookingOptions = ref<BookingFlowOptions | null>(null);
+const pendingBookingSubmit = ref<(() => Promise<void> | void) | null>(null);
 const pendingRedirect = ref<string | null>(null);
 
 const activeDoctor = ref<any>(null);
@@ -38,17 +39,6 @@ export function useBookingModal() {
   };
 
   const openBookingFlow = (options: BookingFlowOptions = {}) => {
-    const authStore = useAuthStore();
-    if (!authStore.initialized) {
-      authStore.initAuth();
-    }
-
-    if (!authStore.isAuthenticated) {
-      pendingBookingOptions.value = options;
-      isQuickLoginOpen.value = true;
-      return;
-    }
-
     const isExam = options.type === 'examination' || Boolean(options.examination || options.service);
     activeDoctor.value = isExam ? (options.doctor || null) : (options.doctor !== undefined ? options.doctor : (options.appointment?.doctor || null));
     activeService.value = options.service || options.examination || options.appointment?.examination || options.appointment?.offer || null;
@@ -60,6 +50,13 @@ export function useBookingModal() {
     isBookingFlowOpen.value = true;
   };
 
+  const requestAuthBeforeSubmit = (options: BookingFlowOptions, onAuthenticated: () => Promise<void> | void) => {
+    pendingBookingOptions.value = options;
+    pendingBookingSubmit.value = onAuthenticated;
+    quickLoginInitialMode.value = 'login';
+    isQuickLoginOpen.value = true;
+  };
+
   const openQuickLogin = (options: { mode?: 'login' | 'register'; redirect?: string } = {}) => {
     quickLoginInitialMode.value = options.mode || 'login';
     pendingRedirect.value = options.redirect || null;
@@ -69,15 +66,22 @@ export function useBookingModal() {
   const closeQuickLogin = () => {
     isQuickLoginOpen.value = false;
     pendingBookingOptions.value = null;
+    pendingBookingSubmit.value = null;
     pendingRedirect.value = null;
   };
 
   const resumePendingBooking = () => {
     const pending = pendingBookingOptions.value;
+    const submitCb = pendingBookingSubmit.value;
     const redirect = pendingRedirect.value;
     isQuickLoginOpen.value = false;
     pendingBookingOptions.value = null;
+    pendingBookingSubmit.value = null;
     pendingRedirect.value = null;
+    if (submitCb) {
+      submitCb();
+      return null;
+    }
     if (pending) {
       openBookingFlow(pending);
       return null;
@@ -124,6 +128,7 @@ export function useBookingModal() {
     closeBookingFlow,
     openQuickLogin,
     closeQuickLogin,
+    requestAuthBeforeSubmit,
     resumePendingBooking,
     openNotifications,
     closeNotifications,
