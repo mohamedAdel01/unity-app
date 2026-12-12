@@ -44,6 +44,16 @@
           <span>{{ paymentStatusLabel }}</span>
           <i class="pi pi-chevron-down pill-chevron"></i>
         </span>
+
+        <!-- 4. Unverified / Outside Account Warning Badge -->
+        <span
+          v-if="booking.booked_outside_account"
+          class="floating-badge badge-outside-account"
+          :title="t('Booked without signing in — may need verification')"
+        >
+          <i class="pi pi-exclamation-triangle"></i>
+          <span>{{ t('Booked Outside Account') }}</span>
+        </span>
       </div>
 
       <!-- Card Header Row (Click to toggle accordion)   -->
@@ -629,6 +639,12 @@ onUnmounted(() => {
         }
 
         // 2. Booking Status Badges (compact size matching other badges)
+        &.badge-outside-account {
+          background: #fef2f2;
+          color: #dc2626;
+          border: 1px solid #fecaca;
+        }
+
         &.badge-status {
           font-weight: 700;
 

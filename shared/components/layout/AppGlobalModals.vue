@@ -78,8 +78,8 @@ const onBookingCompleted = () => {
   router.push('/patient/appointments');
 };
 
-const onQuickLoginSuccess = () => {
-  const redirect = bookingModal.resumePendingBooking();
+const onQuickLoginSuccess = (authResult?: any) => {
+  const redirect = bookingModal.resumePendingBooking(authResult);
   if (redirect) {
     router.push(redirect);
   }

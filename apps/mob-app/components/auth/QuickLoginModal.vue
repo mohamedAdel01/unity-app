@@ -216,6 +216,7 @@ import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useI18n } from '@shared/composables/useI18n';
 import { useAppToast } from '@shared/composables/useAppToast';
 import { useGlobalStore } from '@shared/stores/global';
+import { useAuthStore } from '@shared/stores/auth';
 import { useModalState } from '@shared/composables/useModalState';
 import type { BookingFlowOptions } from '@shared/composables/useBookingModal';
 import AppPhoneInput from '@shared/components/common/AppPhoneInput.vue';
@@ -237,6 +238,7 @@ const api = useUnityApi();
 const { t, isRtl } = useI18n();
 const toast = useAppToast();
 const globalStore = useGlobalStore();
+const authStore = useAuthStore();
 const { registerModalOpen, registerModalClose } = useModalState();
 
 // 2. Data (refs, reactive state)
@@ -670,6 +672,23 @@ onUnmounted(() => {
     color: var(--unity-primary);
     text-decoration: none;
     cursor: pointer;
+  }
+}
+
+.guest-password-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: var(--unity-text-dim);
+  margin-top: 2px;
+
+  i {
+    font-size: 0.78rem;
+    color: var(--unity-primary);
+    margin-top: 2px;
+    flex-shrink: 0;
   }
 }
 

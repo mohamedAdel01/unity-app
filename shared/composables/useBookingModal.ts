@@ -18,7 +18,7 @@ const isNotificationOpen = ref(false);
 const isQuickLoginOpen = ref(false);
 const quickLoginInitialMode = ref<'login' | 'register'>('login');
 const pendingBookingOptions = ref<BookingFlowOptions | null>(null);
-const pendingBookingSubmit = ref<(() => Promise<void> | void) | null>(null);
+const pendingBookingSubmit = ref<((authResult?: any) => Promise<void> | void) | null>(null);
 const pendingRedirect = ref<string | null>(null);
 
 const activeDoctor = ref<any>(null);
@@ -50,7 +50,7 @@ export function useBookingModal() {
     isBookingFlowOpen.value = true;
   };
 
-  const requestAuthBeforeSubmit = (options: BookingFlowOptions, onAuthenticated: () => Promise<void> | void) => {
+  const requestAuthBeforeSubmit = (options: BookingFlowOptions, onAuthenticated: (authResult?: any) => Promise<void> | void) => {
     pendingBookingOptions.value = options;
     pendingBookingSubmit.value = onAuthenticated;
     quickLoginInitialMode.value = 'login';
@@ -70,7 +70,7 @@ export function useBookingModal() {
     pendingRedirect.value = null;
   };
 
-  const resumePendingBooking = () => {
+  const resumePendingBooking = (authResult?: any) => {
     const pending = pendingBookingOptions.value;
     const submitCb = pendingBookingSubmit.value;
     const redirect = pendingRedirect.value;
@@ -79,7 +79,7 @@ export function useBookingModal() {
     pendingBookingSubmit.value = null;
     pendingRedirect.value = null;
     if (submitCb) {
-      submitCb();
+      submitCb(authResult);
       return null;
     }
     if (pending) {

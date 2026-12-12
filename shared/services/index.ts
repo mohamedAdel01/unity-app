@@ -28,6 +28,13 @@ export default {
     });
   },
 
+  async GUEST_CHECKOUT({ API, payload }: { API: any; payload: { name: string; phone: string; password?: string } }) {
+    return await API('auth/guest-checkout', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
   async SEND_VERIFICATION_OTP({ API, payload }: { API: any; payload: { phone: string } }) {
     return await API('auth/send-verification-otp', {
       method: 'POST',
@@ -184,9 +191,11 @@ export default {
   // 3. CLIENT APPOINTMENTS & BOOKING
   // ==========================================
   async BOOK_APPOINTMENT({ API, payload }: { API: any; payload: any }) {
+    const { guest_booking_token, ...bodyPayload } = payload || {};
     return await API('client/appointments', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      headers: guest_booking_token ? { Authorization: `Bearer ${guest_booking_token}` } : undefined,
+      body: JSON.stringify(bodyPayload),
     });
   },
 

@@ -1743,4 +1743,13 @@ export default {
   "Service Duration": "مدة الخدمة",
   "Share Prescription Link": "مشاركة رابط رفع الروشتة",
   "Upload Prescription & Book Tests": "طلب فحوصات برفع الروشتة",
+  "Quick Booking": "حجز سريع",
+  "Enter your details to complete the booking": "أدخل بياناتك لإتمام الحجز مباشرة",
+  "Password (Optional)": "كلمة المرور (اختياري)",
+  "To track your bookings later, enter a password to protect your data (optional)": "لو عاوز تتابع حجوزاتك لاحقاً، أدخل كلمة مرور لحماية بياناتك (اختياري)",
+  "Booked Outside Account": "حجز من خارج الحساب",
+  "Booked without signing in — may need verification": "تم الحجز من خارج الحساب (غير موثق) — يُنصح بالتأكيد مع المريض",
+  "Your Details": "بياناتك",
+  "Patient Details & Confirmation": "بيانات المريض وتأكيد الحجز",
+  "Please set a password using the forgot password option.": "يرجى تعيين كلمة مرور من خلال خيار «نسيت كلمة المرور».",
 };

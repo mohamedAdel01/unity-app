@@ -7,14 +7,15 @@
           <div class="booking-top-bar">
             <button 
               class="top-nav-btn" 
-              @click="currentStep === 2 ? (currentStep = 1) : close()"
+              @click="currentStep === 3 ? (currentStep = 2) : currentStep === 2 ? (currentStep = 1) : close()"
             >
-              <i v-if="currentStep === 2" :class="isRtl ? 'pi pi-arrow-right' : 'pi pi-arrow-left'"></i>
+              <i v-if="currentStep === 2 || currentStep === 3" :class="isRtl ? 'pi pi-arrow-right' : 'pi pi-arrow-left'"></i>
               <i v-else class="pi pi-times"></i>
             </button>
             <h3 class="top-title">
               <span v-if="currentStep === 1">{{ isRescheduling ? t('Modify Appointment Slot') : (isExamination ? t('Book Medical Examination') : t('Select Date & Time')) }}</span>
               <span v-else-if="currentStep === 2">{{ isAdmin ? t('Confirm Booking') : t('Payment & Confirmation') }}</span>
+              <span v-else-if="currentStep === 3">{{ t('Patient Details & Confirmation') }}</span>
               <span v-else>{{ isRescheduling ? t('Appointment Rescheduled Successfully!') : t('Booking Confirmed Successfully!') }}</span>
             </h3>
             <div class="avatar-wrap">
@@ -23,17 +24,24 @@
             </div>
           </div>
 
-          <!-- Step Indicator (Only for Step 1 and 2, hidden when modifying existing slot) -->
-          <div v-if="currentStep < 3 && !isRescheduling" class="booking-steps-bar">
+          <!-- Step Indicator (Hidden on Success step & when modifying existing slot) -->
+          <div v-if="currentStep < 4 && !isRescheduling" class="booking-steps-bar">
             <div class="step-pill" :class="{ 'active': currentStep === 1, 'done': currentStep > 1 }">
               <span class="circle"><i v-if="currentStep > 1" class="pi pi-check"></i><span v-else>1</span></span>
               <span class="label">{{ t('Select Date & Time') }}</span>
             </div>
             <div class="step-connector" :class="{ 'active': currentStep > 1 }"></div>
-            <div class="step-pill" :class="{ 'active': currentStep === 2 }">
-              <span class="circle">2</span>
+            <div class="step-pill" :class="{ 'active': currentStep === 2, 'done': currentStep > 2 }">
+              <span class="circle"><i v-if="currentStep > 2" class="pi pi-check"></i><span v-else>2</span></span>
               <span class="label">{{ t('Payment') }}</span>
             </div>
+            <template v-if="needsGuestStep">
+              <div class="step-connector" :class="{ 'active': currentStep > 2 }"></div>
+              <div class="step-pill" :class="{ 'active': currentStep === 3 }">
+                <span class="circle">3</span>
+                <span class="label">{{ t('Your Details') }}</span>
+              </div>
+            </template>
           </div>
 
           <!-- Scrollable Content -->
@@ -401,9 +409,98 @@
             </div>
 
             <!-- ========================================== -->
-            <!-- STEP 3: BOOKING CONFIRMED (SUCCESS)        -->
+            <!-- STEP 3: GUEST PATIENT DETAILS              -->
             <!-- ========================================== -->
-            <div v-else key="step-3" class="step-view step-3-view">
+            <div v-else-if="currentStep === 3" key="step-3" class="step-view step-3-guest-view">
+              <div class="guest-details-card">
+                <div class="guest-card-head">
+                  <div class="guest-icon-pill">
+                    <i class="pi pi-bolt"></i>
+                  </div>
+                  <div>
+                    <h4>{{ t('Quick Booking') }}</h4>
+                    <p>{{ t('Enter your details to complete the booking') }}</p>
+                  </div>
+                </div>
+
+                <div class="guest-form-fields">
+                  <div class="guest-field-group">
+                    <label class="guest-field-label">{{ t('Full Name') }}</label>
+                    <div class="guest-input-shell">
+                      <i class="pi pi-user field-icon"></i>
+                      <input
+                        v-model="guestForm.name"
+                        type="text"
+                        :placeholder="t('Full Name')"
+                        required
+                        minlength="2"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        data-lpignore="true"
+                        data-1p-ignore="true"
+                        data-bwignore="true"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="guest-field-group">
+                    <label class="guest-field-label">{{ t('Phone Number') }}</label>
+                    <AppPhoneInput
+                      v-model="guestForm.phone"
+                      :required="true"
+                      @valid="(val) => (isGuestPhoneValid = val)"
+                    />
+                  </div>
+
+                  <div class="guest-field-group">
+                    <label class="guest-field-label">{{ t('Password (Optional)') }}</label>
+                    <div class="guest-input-shell">
+                      <i class="pi pi-lock field-icon"></i>
+                      <input
+                        v-model="guestForm.password"
+                        :type="showGuestPassword ? 'text' : 'password'"
+                        placeholder="••••••••"
+                        minlength="6"
+                        autocomplete="new-password"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        data-lpignore="true"
+                        data-1p-ignore="true"
+                        data-bwignore="true"
+                        data-form-type="other"
+                      />
+                      <button
+                        type="button"
+                        class="eye-toggle-btn"
+                        :aria-label="showGuestPassword ? t('Hide') : t('Show')"
+                        @click="showGuestPassword = !showGuestPassword"
+                      >
+                        <i :class="showGuestPassword ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+                      </button>
+                    </div>
+                    <small class="guest-password-hint">
+                      <i class="pi pi-shield"></i>
+                      <span>{{ t('To track your bookings later, enter a password to protect your data (optional)') }}</span>
+                    </small>
+                  </div>
+                </div>
+
+                <div class="guest-login-switch">
+                  <button type="button" class="guest-login-link" @click="openExistingUserLogin">
+                    <i class="pi pi-sign-in"></i>
+                    <span>{{ t('Already have an account? Sign In') }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- STEP 4: BOOKING CONFIRMED (SUCCESS)        -->
+            <!-- ========================================== -->
+            <div v-else key="step-4" class="step-view step-3-view">
               <div class="success-screen">
                 <div class="success-ring-wrap">
                   <div class="success-ring">
@@ -469,8 +566,8 @@
             </Transition>
           </div>
 
-          <!-- Bottom Sticky Action Bar (Step 1 & 2) -->
-          <div v-if="currentStep < 3" class="booking-bottom-action">
+          <!-- Bottom Sticky Action Bar (Step 1, 2 & 3) -->
+          <div v-if="currentStep < 4" class="booking-bottom-action">
             <!-- Step 1 Button: Continue to Payment OR Confirm Slot Change when rescheduling -->
             <button 
               v-if="currentStep === 1"
@@ -485,14 +582,27 @@
               </template>
             </button>
 
-            <!-- Step 2 Button: Confirm & Pay -->
+            <!-- Step 2 Button: Next (Guest Details) OR Confirm & Pay (Authenticated) -->
             <button 
               v-else-if="currentStep === 2"
               class="confirm-pay-btn" 
               :disabled="submitting"
-              @click="submitBooking"
+              @click="needsGuestStep ? (currentStep = 3) : submitBooking()"
             >
               <i v-if="submitting" class="pi pi-spin pi-spinner"></i>
+              <span v-else-if="needsGuestStep">{{ t('Continue') }}</span>
+              <span v-else>{{ isAdmin || selectedMethod === 'cash' ? t('Confirm Booking') : t('Pay with Paymob') }} ({{ totalFee }} {{ t('EGP') }})</span>
+              <i :class="isRtl ? 'pi pi-arrow-left' : 'pi pi-arrow-right'"></i>
+            </button>
+
+            <!-- Step 3 Button: Submit Guest Details & Confirm Booking -->
+            <button 
+              v-else-if="currentStep === 3"
+              class="confirm-pay-btn" 
+              :disabled="submitting || guestSubmitting || !isGuestValid"
+              @click="submitGuestAndBook"
+            >
+              <i v-if="submitting || guestSubmitting" class="pi pi-spin pi-spinner"></i>
               <span v-else>{{ isAdmin || selectedMethod === 'cash' ? t('Confirm Booking') : t('Pay with Paymob') }} ({{ totalFee }} {{ t('EGP') }})</span>
               <i :class="isRtl ? 'pi pi-arrow-left' : 'pi pi-arrow-right'"></i>
             </button>
@@ -556,6 +666,7 @@ import { useAuthStore } from '@shared/stores/auth';
 import { useBookingModal } from '@shared/composables/useBookingModal';
 import AppBookingCalendar from './common/AppBookingCalendar.vue';
 import AppExamIcon from './common/AppExamIcon.vue';
+import AppPhoneInput from './common/AppPhoneInput.vue';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -584,9 +695,29 @@ const { t, isRtl, resolveI18n } = useI18n();
 const toast = useAppToast();
 
 // 2. Data (refs, reactive state)
-const currentStep = ref<1 | 2 | 3>(1);
+const authStore = useAuthStore();
+const currentStep = ref<1 | 2 | 3 | 4>(1);
 const { stepTransitionName } = useStepTransition(currentStep);
 const avatarLoadError = ref(false);
+const guestForm = ref({
+  name: '',
+  phone: '',
+  password: '',
+});
+const isGuestPhoneValid = ref(false);
+const showGuestPassword = ref(false);
+const guestSubmitting = ref(false);
+
+const needsGuestStep = computed(() => {
+  if (!authStore.initialized) authStore.initAuth();
+  return !authStore.isAuthenticated && !isRescheduling.value;
+});
+
+const isGuestValid = computed(() => {
+  const pwd = guestForm.value.password.trim();
+  const pwdValid = !pwd || pwd.length >= 6;
+  return guestForm.value.name.trim().length >= 2 && isGuestPhoneValid.value && pwdValid;
+});
 
 const selectedBookingDate = ref<string>(props.selectedDate || new Date().toISOString().split('T')[0]);
 
@@ -1388,7 +1519,56 @@ const DOCTOR_SLOTS = async () => {
   }
 };
 
-const submitBooking = async () => {
+const submitGuestAndBook = async () => {
+  if (!isGuestValid.value || guestSubmitting.value || submitting.value) return;
+  const pwd = guestForm.value.password.trim();
+  guestSubmitting.value = true;
+  try {
+    const res = await api.apiRequest({
+      module: 'auth',
+      service: 'GUEST_CHECKOUT',
+      payload: {
+        name: guestForm.value.name.trim(),
+        phone: guestForm.value.phone.trim(),
+        ...(pwd ? { password: pwd } : {}),
+      },
+    });
+    if (res?.status && res?.data) {
+      if (res.data.token && res.data.user) {
+        authStore.setAuth(res.data.user, res.data.token);
+        await submitBooking();
+      } else if (res.data.guest_booking_token) {
+        await submitBooking({
+          guestToken: res.data.guest_booking_token,
+          bookedOutsideAccount: true,
+        });
+      }
+    }
+  } catch (err: any) {
+    toast.error(err?.message ? t(err.message) : t('Booking failed. Please try again.'));
+  } finally {
+    guestSubmitting.value = false;
+  }
+};
+
+const openExistingUserLogin = () => {
+  const dateStr = selectedBookingDate.value || props.selectedDate || toLocalYMD(new Date());
+  const bookingModal = useBookingModal();
+  bookingModal.requestAuthBeforeSubmit(
+    {
+      doctor: props.doctor,
+      service: props.service,
+      examination: props.examination,
+      date: dateStr,
+      slot: currentSlot.value,
+      type: isExamination.value ? 'examination' : 'consultation',
+      consultationType: props.consultationType,
+    },
+    (authRes) => submitBooking(authRes)
+  );
+};
+
+const submitBooking = async (guestAuth?: { guestToken?: string; bookedOutsideAccount?: boolean }) => {
   try {
     liveNow.value = new Date();
     const dateStr = selectedBookingDate.value || props.selectedDate || toLocalYMD(liveNow.value);
@@ -1406,7 +1586,7 @@ const submitBooking = async () => {
     if (!authStore.initialized) {
       authStore.initAuth();
     }
-    if (!authStore.isAuthenticated) {
+    if (!authStore.isAuthenticated && !guestAuth?.guestToken) {
       const bookingModal = useBookingModal();
       bookingModal.requestAuthBeforeSubmit(
         {
@@ -1418,7 +1598,7 @@ const submitBooking = async () => {
           type: isExamination.value ? 'examination' : 'consultation',
           consultationType: props.consultationType,
         },
-        () => submitBooking()
+        (authRes) => submitBooking(authRes)
       );
       return;
     }
@@ -1445,7 +1625,7 @@ const submitBooking = async () => {
       });
 
       confirmedAppointment.value = rescheduleRes?.data || props.appointment;
-      currentStep.value = 3;
+      currentStep.value = 4;
       toast.success(t('Booking rescheduled successfully!'));
       emit('booking-completed', confirmedAppointment.value);
       return;
@@ -1470,6 +1650,7 @@ const submitBooking = async () => {
       payment_method: selectedMethod.value === 'cash' ? 'cash' : 'paymob',
       promocode: promoApplied.value ? appliedPromoCode.value : undefined,
       discount: promoDiscount.value,
+      guest_booking_token: guestAuth?.guestToken || undefined,
       notes: isOffer 
         ? `حجز عرض طبي: ${props.service?.name}` 
         : (isExamination.value
@@ -1520,7 +1701,7 @@ const submitBooking = async () => {
     }
 
     // Direct completion (cash or free service)
-    currentStep.value = 3;
+    currentStep.value = 4;
     toast.success(t('Appointment booked successfully!'));
     emit('booking-completed', confirmedAppointment.value);
   } catch (err: any) {
@@ -1540,12 +1721,12 @@ const completePaymobPayment = async () => {
       },
     });
     showPaymobModal.value = false;
-    currentStep.value = 3;
+    currentStep.value = 4;
     toast.success(t('Payment completed successfully via Paymob!'));
     emit('booking-completed', confirmedAppointment.value);
   } catch (err: any) {
     showPaymobModal.value = false;
-    currentStep.value = 3;
+    currentStep.value = 4;
     emit('booking-completed', confirmedAppointment.value);
   } finally {
     completingPaymob.value = false;
@@ -1554,7 +1735,7 @@ const completePaymobPayment = async () => {
 
 const closePaymobModal = () => {
   showPaymobModal.value = false;
-  currentStep.value = 3;
+  currentStep.value = 4;
 };
 
 const goToAppointments = () => {
@@ -1600,6 +1781,8 @@ watch(
       avatarLoadError.value = false;
       currentStep.value = 1;
       confirmedAppointment.value = null;
+      guestForm.value = { name: '', phone: '', password: '' };
+      showGuestPassword.value = false;
       selectedType.value = props.initialType || props.appointment?.type || 'consultation';
       selectedConsultationMode.value = props.consultationType === 'online' ? 'online' : 'clinic';
       selectedMethod.value = 'cash';
@@ -3475,6 +3658,150 @@ onUnmounted(() => {
       cursor: not-allowed;
       box-shadow: none;
       transform: none;
+    }
+  }
+}
+
+.step-3-guest-view {
+  .guest-details-card {
+    background: var(--unity-surface);
+    border: 1.5px solid var(--unity-border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .guest-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .guest-icon-pill {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--unity-primary-light);
+      color: var(--unity-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    h4 {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--unity-text-main);
+    }
+
+    p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--unity-text-dim);
+    }
+  }
+
+  .guest-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .guest-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .guest-field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--unity-text-main);
+    }
+
+    .guest-input-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 46px;
+      background: var(--unity-bg);
+      border: 1.5px solid var(--unity-border);
+      border-radius: 12px;
+      padding: 0 12px;
+      gap: 8px;
+
+      &:focus-within {
+        border-color: var(--unity-primary);
+        background: var(--unity-surface);
+        box-shadow: 0 0 0 3px rgba(var(--unity-primary-rgb), 0.12);
+      }
+
+      .field-icon {
+        font-size: 0.9rem;
+        color: var(--unity-text-dim);
+      }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        border: none;
+        background: transparent;
+        outline: none;
+        font-family: inherit;
+        font-size: 0.88rem;
+        color: var(--unity-text-main);
+      }
+
+      .eye-toggle-btn {
+        background: transparent;
+        border: none;
+        color: var(--unity-text-dim);
+        cursor: pointer;
+        padding: 4px;
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+
+    .guest-password-hint {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--unity-text-dim);
+
+      i {
+        font-size: 0.8rem;
+        color: var(--unity-primary);
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  .guest-login-switch {
+    display: flex;
+    justify-content: center;
+    padding-top: 4px;
+    border-top: 1px dashed var(--unity-border);
+
+    .guest-login-link {
+      background: transparent;
+      border: none;
+      color: var(--unity-primary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 8px;
     }
   }
 }
