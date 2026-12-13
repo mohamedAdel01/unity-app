@@ -1752,4 +1752,5 @@ export default {
   "Your Details": "بياناتك",
   "Patient Details & Confirmation": "بيانات المريض وتأكيد الحجز",
   "Please set a password using the forgot password option.": "يرجى تعيين كلمة مرور من خلال خيار «نسيت كلمة المرور».",
+  "Matching Services": "الخدمات المطابقة",
 };

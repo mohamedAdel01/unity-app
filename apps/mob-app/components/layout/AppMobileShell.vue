@@ -10,11 +10,13 @@
           <span class="bg-blob blob-bottom-soft"></span>
         </div>
 
-        <!-- Global Mobile Floating Toast Notification Container -->
-        <AppToastContainer />
+        <ClientOnly>
+          <!-- Global Mobile Floating Toast Notification Container -->
+          <AppToastContainer />
 
-        <!-- Top Android PWA Install Banner (Web Browser Only) -->
-        <AppPwaInstallBanner />
+          <!-- Top Android PWA Install Banner (Web Browser Only) -->
+          <AppPwaInstallBanner />
+        </ClientOnly>
 
         <!-- Main Page Scrollable Viewport -->
         <main
@@ -33,15 +35,17 @@
           </div>
         </main>
 
-        <!-- Floating Home Actions (WhatsApp & About Us) -->
-        <HomeFloatingActions v-if="!isAuthRoute && !showAdminNav && isHomeRoute" :hide-buttons="hideBottomNav" />
+        <ClientOnly>
+          <!-- Floating Home Actions (WhatsApp & About Us) -->
+          <HomeFloatingActions v-if="!isAuthRoute && !showAdminNav && isHomeRoute" :hide-buttons="hideBottomNav" />
 
-        <!-- Bottom Navigation Bar (Admin vs Patient) - Automatically hidden when any modal is open -->
-        <AdminBottomNavBar v-if="!hideBottomNav && showAdminNav" />
-        <BottomNavBar v-else-if="!hideBottomNav" />
+          <!-- Bottom Navigation Bar (Admin vs Patient) - Automatically hidden when any modal is open -->
+          <AdminBottomNavBar v-if="!hideBottomNav && showAdminNav" />
+          <BottomNavBar v-else-if="!hideBottomNav" />
 
-        <!-- Global Modals (Quick Book, Notifications, Booking Checkout) -->
-        <AppGlobalModals v-if="!authStore.isReceptionist && !authStore.isAdmin" />
+          <!-- Global Modals (Quick Book, Notifications, Booking Checkout) -->
+          <AppGlobalModals v-if="!authStore.isReceptionist && !authStore.isAdmin" />
+        </ClientOnly>
       </div>
     </div>
   </div>

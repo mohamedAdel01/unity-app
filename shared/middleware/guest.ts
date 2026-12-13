@@ -10,6 +10,8 @@ import { useAuthStore } from '@shared/stores/auth';
  * - Patient -> '/profile'
  */
 export default defineNuxtRouteMiddleware(() => {
+  if (import.meta.server) return;
+
   const authStore = useAuthStore();
   authStore.initAuth();
 

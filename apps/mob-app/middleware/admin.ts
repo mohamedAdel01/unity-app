@@ -9,6 +9,8 @@ import { useBookingModal } from '@shared/composables/useBookingModal';
  * 2. If authenticated as non-admin / non-receptionist -> aborts with 403 Forbidden.
  */
 export default defineNuxtRouteMiddleware((to) => {
+  if (import.meta.server) return;
+
   const authStore = useAuthStore();
   authStore.initAuth();
 

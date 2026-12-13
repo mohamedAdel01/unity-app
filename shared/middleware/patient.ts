@@ -8,6 +8,8 @@ import { useBookingModal } from '@shared/composables/useBookingModal';
  * If unauthenticated, opens the QuickLoginModal drawer.
  */
 export default defineNuxtRouteMiddleware((to, from) => {
+  if (import.meta.server) return;
+
   const authStore = useAuthStore();
   authStore.initAuth();
 

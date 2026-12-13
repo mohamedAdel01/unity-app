@@ -57,6 +57,11 @@ export default defineNuxtConfig({
     },
     ...(isWeb
       ? {
+          '/admin/**': { ssr: false },
+          '/profile': { ssr: false },
+          '/patient/appointments': { ssr: false },
+          '/patient/records': { ssr: false },
+          '/auth/**': { ssr: false },
           '/**': {
             headers: {
               'Cache-Control': 'no-cache, no-store, must-revalidate',

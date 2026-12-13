@@ -107,11 +107,59 @@
           </div>
         </div>
 
-        <AppListSkeleton v-else-if="isServicesLoading" :count="4" />
+        <AppListSkeleton v-else-if="isServicesLoading && !searchQuery.trim()" :count="4" />
 
-        <div v-else class="empty-catalog-state">
-          <i :class="searchQuery ? 'pi pi-search' : 'pi pi-folder-open'"></i>
-          <h5>{{ searchQuery ? t('No categories found matching your search') : t('No categories available') }}</h5>
+        <div v-else-if="!searchQuery.trim()" class="empty-catalog-state">
+          <i class="pi pi-folder-open"></i>
+          <h5>{{ t('No categories available') }}</h5>
+        </div>
+
+        <!-- Global Examination Search Results (shown while searching from Categories view) -->
+        <div v-if="searchQuery.trim()" class="global-exam-search-results">
+          <div class="categories-section-head">
+            <div class="section-title-wrap">
+              <h4>{{ t('Matching Services') }}</h4>
+            </div>
+            <span v-if="filteredServices.length > 0" class="categories-count-badge">
+              {{ filteredServices.length }} {{ t('Services') }}
+            </span>
+          </div>
+
+          <AppVirtualList
+            v-if="filteredServices.length > 0 || isServicesLoading"
+            :items="filteredServices"
+            :has-more="servicesHasMore"
+            :loading="isServicesLoading"
+            :page-size="10"
+            @load-more="loadMoreServices"
+          >
+            <template #item="{ item: service }">
+              <div class="service-item-card">
+                <div class="service-main-row" @click="openExaminationPreview(service)">
+                  <div class="card-side-icon">
+                    <AppExamIcon :size="22" />
+                  </div>
+                  <div class="card-details">
+                    <div class="details-top">
+                      <h5>{{ getLocalizedName(service) }}</h5>
+                      <span v-if="Number(service.price) > 0" class="price-tag">{{ service.price }} <small>{{ t('EGP') }}</small></span>
+                      <span v-else class="price-tag price-tbd">{{ t('Depends on case') }}</span>
+                    </div>
+                    <p v-if="getLocalizedDesc(service)">{{ getLocalizedDesc(service) }}</p>
+                  </div>
+                </div>
+                <button class="book-service-btn" @click="bookService(service)">
+                  <span>{{ t('Book This Service') }}</span>
+                  <i :class="isRtl ? 'pi pi-arrow-left' : 'pi pi-arrow-right'"></i>
+                </button>
+              </div>
+            </template>
+          </AppVirtualList>
+
+          <div v-else-if="filteredCategories.length === 0" class="empty-catalog-state">
+            <i class="pi pi-search"></i>
+            <h5>{{ t('No services found matching your search') }}</h5>
+          </div>
         </div>
       </div>
 
@@ -1206,15 +1254,31 @@ watch(searchQuery, () => {
     }, 500);
   }
 
-  // 2. Services Tab Drilldown (When viewing examinations in a category)
-  if (activeTab.value === 'services' && selectedCategoryId.value) {
-    globalStore.setLoading(['SERVICES', true]);
-    globalStore.setLoading(['services', true]);
-    servicesLoading.value = true;
+  // 2. Services Tab (Search inside selected category OR across all examinations from categories view)
+  if (activeTab.value === 'services') {
+    if (selectedCategoryId.value) {
+      globalStore.setLoading(['SERVICES', true]);
+      globalStore.setLoading(['services', true]);
+      servicesLoading.value = true;
 
-    searchDebounceTimer = setTimeout(() => {
-      SERVICES(1);
-    }, 500);
+      searchDebounceTimer = setTimeout(() => {
+        SERVICES(1);
+      }, 500);
+    } else if (searchQuery.value.trim()) {
+      globalStore.setLoading(['SERVICES', true]);
+      globalStore.setLoading(['services', true]);
+      servicesLoading.value = true;
+
+      searchDebounceTimer = setTimeout(() => {
+        SERVICES(1);
+      }, 500);
+    } else {
+      services.value = [];
+      servicesHasMore.value = false;
+      servicesLoading.value = false;
+      globalStore.setLoading(['SERVICES', false]);
+      globalStore.setLoading(['services', false]);
+    }
   }
 });
 

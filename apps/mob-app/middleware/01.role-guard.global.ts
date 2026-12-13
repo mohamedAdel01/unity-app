@@ -16,6 +16,8 @@ import { useBookingModal } from '@shared/composables/useBookingModal';
  *   Redirects automatically to /admin/appointments.
  */
 export default defineNuxtRouteMiddleware((to) => {
+  if (import.meta.server) return;
+
   const authStore = useAuthStore();
   authStore.initAuth();
 

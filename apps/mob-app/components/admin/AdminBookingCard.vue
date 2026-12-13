@@ -117,20 +117,25 @@
           <div class="info-icon"><i class="pi pi-user"></i></div>
           <div class="info-content">
             <strong class="info-val">{{ doctorTitle }}</strong>
-            <span v-if="booking.clinic_name" class="info-subval">{{ booking.clinic_name }}</span>
           </div>
         </div>
         <div class="info-item" v-else>
-          <div class="info-icon"><AppExamIcon :size="18" /></div>
+          <div class="info-icon"><AppExamIcon :size="14" /></div>
           <div class="info-content">
             <strong class="info-val">{{ serviceTitle }}</strong>
+          </div>
+        </div>
+
+        <div v-if="formattedBookingDate" class="info-item">
+          <div class="info-icon"><i class="pi pi-calendar"></i></div>
+          <div class="info-content">
+            <strong class="info-val">{{ formattedBookingDate }}</strong>
           </div>
         </div>
 
         <div class="info-item">
           <div class="info-icon"><i class="pi pi-clock"></i></div>
           <div class="info-content">
-            <span class="info-label">{{ t('Time') }}</span>
             <strong class="info-val">{{ formatTime(booking.time || booking.time_badge) }}</strong>
           </div>
         </div>
@@ -429,6 +434,21 @@ const formatTime = (timeStr?: string) => {
   }
   return formatSingleTime(str);
 };
+
+const formattedBookingDate = computed(() => {
+  const raw = props.booking?.date;
+  if (!raw) return '';
+  const str = String(raw).trim();
+  const ymd = str.includes('T') ? str.split('T')[0] : str;
+  const parsed = new Date(`${ymd}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return ymd;
+  return parsed.toLocaleDateString(isRtl.value ? 'ar-EG' : 'en-US', {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+});
 
 const getStatusLabel = (status?: string) => {
   if (status === 'confirmed') return t('Confirmed Status');
@@ -1034,10 +1054,10 @@ onUnmounted(() => {
       background: var(--unity-bg);
       border: 1px solid var(--unity-border);
       border-radius: 14px;
-      padding: 10px 14px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
 
       :global([data-theme='dark']) &,
       :global(html.dark) & {
@@ -1051,15 +1071,15 @@ onUnmounted(() => {
         gap: 8px;
 
         .info-icon {
-          width: 32px;
-          height: 32px;
-          border-radius: 10px;
+          width: 26px;
+          height: 26px;
+          border-radius: 8px;
           background: #e2e8f0;
           color: #334155;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 0.85rem;
+          font-size: 0.74rem;
           flex-shrink: 0;
 
           :global([data-theme='dark']) &,
@@ -1086,9 +1106,9 @@ onUnmounted(() => {
           }
 
           .info-val {
-            font-size: 0.84rem;
+            font-size: 0.78rem;
             color: var(--unity-text-main);
-            font-weight: 800;
+            font-weight: 500;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1117,10 +1137,10 @@ onUnmounted(() => {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
+      padding: 6px 10px;
       background: var(--unity-surface);
       border: 1px solid var(--unity-border);
-      border-radius: 12px;
+      border-radius: 11px;
 
       :global([data-theme='dark']) &,
       :global(html.dark) & {
@@ -1132,8 +1152,8 @@ onUnmounted(() => {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 0.8rem;
-        font-weight: 700;
+        font-size: 0.74rem;
+        font-weight: 500;
         color: var(--unity-text-main);
 
         :global([data-theme='dark']) &,
@@ -1170,7 +1190,7 @@ onUnmounted(() => {
         }
 
         .edit-icon-subtle {
-          font-size: 0.72rem;
+          font-size: 0.66rem;
           color: var(--unity-text-dim);
           opacity: 0.65;
           margin-inline-start: 2px;
@@ -1179,7 +1199,7 @@ onUnmounted(() => {
 
         i {
           color: var(--unity-accent);
-          font-size: 0.9rem;
+          font-size: 0.8rem;
         }
 
         .payment-pill {
@@ -1229,14 +1249,14 @@ onUnmounted(() => {
         gap: 4px;
 
         .price-val {
-          font-size: 1.15rem;
-          font-weight: 800;
+          font-size: 0.95rem;
+          font-weight: 700;
           color: var(--unity-primary);
         }
 
         .currency {
-          font-size: 0.72rem;
-          font-weight: 700;
+          font-size: 0.66rem;
+          font-weight: 600;
           color: var(--unity-text-dim);
         }
       }
