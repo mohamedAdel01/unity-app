@@ -18,6 +18,14 @@
         </button>
       </div>
 
+      <!-- Bulk Add Shift Bar (Before Consultation Type Tabs) -->
+      <div class="bulk-action-bar">
+        <button type="button" class="btn-bulk-shift" @click="isBulkModalOpen = true">
+          <i class="pi pi-calendar-plus"></i>
+          <span>{{ t('Add Bulk Shift') }}</span>
+        </button>
+      </div>
+
       <!-- Schedule Type Tabs (Clinic / Home / Online) -->
       <div class="schedule-type-tabs">
         <button
@@ -75,7 +83,7 @@
               @click="addSlot(selectedDay)"
             >
               <i class="pi pi-plus"></i>
-              <span>{{ t('Add New Slot') }}</span>
+              <span>{{ t('Add Shift') }}</span>
             </button>
           </div>
 
@@ -162,6 +170,14 @@
       </form>
     </div>
   </div>
+
+    <AdminBulkScheduleModal
+      :is-open="isBulkModalOpen"
+      :show-types="true"
+      :default-type="selectedType"
+      @close="isBulkModalOpen = false"
+      @apply="onApplyBulkSchedule"
+    />
   </Teleport>
 </template>
 
@@ -174,6 +190,7 @@ import { useAppToast } from '@shared/composables/useAppToast';
 import { useModalState } from '@shared/composables/useModalState';
 import { useGlobalStore } from '@shared/stores/global';
 import AppTimePicker from '@shared/components/common/AppTimePicker.vue';
+import AdminBulkScheduleModal from './AdminBulkScheduleModal.vue';
 
 interface ScheduleSlot {
   id?: string;
@@ -203,11 +220,12 @@ const { registerModalOpen, registerModalClose } = useModalState();
 type ScheduleType = 'clinic' | 'home' | 'online';
 const selectedType = ref<ScheduleType>('clinic');
 const selectedDay = ref('saturday');
+const isBulkModalOpen = ref(false);
 
 const scheduleTypes: Array<{ key: ScheduleType; label: string; icon: string }> = [
-  { key: 'clinic', label: 'In-Clinic Consultation', icon: 'pi pi-building' },
-  { key: 'home', label: 'Home Visit', icon: 'pi pi-home' },
-  { key: 'online', label: 'Online Video Consultation', icon: 'pi pi-video' },
+  { key: 'clinic', label: 'Clinic', icon: 'pi pi-building' },
+  { key: 'home', label: 'Home Care', icon: 'pi pi-home' },
+  { key: 'online', label: 'Online Care', icon: 'pi pi-video' },
 ];
 
 const weekDays = [
@@ -363,6 +381,28 @@ const addSlot = (day: string) => {
     end_time: defaultEnd,
     is_active: true,
   });
+};
+
+const onApplyBulkSchedule = (payload: { types: ScheduleType[]; days: string[]; start_time: string; end_time: string }) => {
+  for (const sType of payload.types) {
+    const targetMap = schedulesByType.value[sType];
+    if (!targetMap) continue;
+    for (const day of payload.days) {
+      if (!targetMap[day]) targetMap[day] = [];
+      const exists = targetMap[day].some(
+        (s) => s.start_time === payload.start_time && s.end_time === payload.end_time
+      );
+      if (!exists) {
+        targetMap[day].push({
+          type: sType,
+          start_time: payload.start_time,
+          end_time: payload.end_time,
+          is_active: true,
+        });
+      }
+    }
+  }
+  toast.success(t('Bulk shifts added successfully!'));
 };
 
 const removeSlot = (day: string, idx: number) => {
@@ -587,54 +627,85 @@ onUnmounted(() => {
   }
 
   // Days Tabs Wrapper
-  .schedule-type-tabs {
+  .bulk-action-bar {
+    padding: 0 18px 8px;
     display: flex;
-    gap: 8px;
-    padding: 10px 16px;
-    background: var(--unity-surface);
-    border-bottom: 1px solid var(--unity-border-light);
-    overflow-x: auto;
-    scrollbar-width: none;
+    align-items: center;
+    justify-content: flex-start;
+    flex-shrink: 0;
 
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    .type-tab-btn {
-      flex: 1;
-      min-width: fit-content;
+    .btn-bulk-shift {
+      width: 100%;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px dashed var(--unity-primary);
+      background: var(--unity-primary-light);
+      color: var(--unity-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--unity-border);
-      background: var(--unity-bg);
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: var(--unity-primary-tint);
+      }
+    }
+  }
+
+  .schedule-type-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 18px 10px;
+    padding: 4px;
+    background: var(--unity-bg);
+    border: 1px solid var(--unity-border);
+    border-radius: 12px;
+    flex-shrink: 0;
+
+    .type-tab-btn {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
       color: var(--unity-text-muted);
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-size: 0.76rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
       white-space: nowrap;
 
+      i {
+        font-size: 0.76rem;
+      }
+
       .type-count-badge {
-        background: rgba(var(--unity-primary-rgb), 0.14);
-        color: var(--unity-primary);
-        padding: 1px 6px;
-        border-radius: 999px;
+        background: transparent;
+        color: inherit;
+        opacity: 0.8;
         font-size: 0.68rem;
-        font-weight: 800;
+        font-weight: 600;
       }
 
       &.active {
-        border-color: var(--unity-primary);
-        background: var(--unity-primary);
-        color: #ffffff;
+        background: var(--unity-surface);
+        color: var(--unity-primary);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 
         .type-count-badge {
-          background: rgba(255, 255, 255, 0.22);
-          color: #ffffff;
+          color: var(--unity-primary);
+          opacity: 0.95;
         }
       }
     }

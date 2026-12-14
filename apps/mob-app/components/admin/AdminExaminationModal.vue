@@ -106,6 +106,10 @@
               <i class="pi pi-calendar-plus"></i>
               <label class="section-title">{{ t('Available Days & Hours') }}</label>
             </div>
+            <button type="button" class="btn-bulk-shift-inline" @click="isBulkModalOpen = true">
+              <i class="pi pi-calendar-plus"></i>
+              <span>{{ t('Add Bulk Shift') }}</span>
+            </button>
           </div>
 
           <!-- Days Horizontal Navigation (Matches Doctor Schedule Modal) -->
@@ -147,7 +151,7 @@
                 @click="addSlot(selectedDay)"
               >
                 <i class="pi pi-plus"></i>
-                <span>{{ t('Add New Slot') }}</span>
+                <span>{{ t('Add Shift') }}</span>
               </button>
             </div>
 
@@ -241,6 +245,13 @@
       </form>
     </div>
   </div>
+
+    <AdminBulkScheduleModal
+      :is-open="isBulkModalOpen"
+      :show-types="false"
+      @close="isBulkModalOpen = false"
+      @apply="onApplyBulkSchedule"
+    />
   </Teleport>
 </template>
 
@@ -253,6 +264,7 @@ import { useAppToast } from '@shared/composables/useAppToast';
 import { useModalState } from '@shared/composables/useModalState';
 import { useGlobalStore } from '@shared/stores/global';
 import AppTimePicker from '@shared/components/common/AppTimePicker.vue';
+import AdminBulkScheduleModal from './AdminBulkScheduleModal.vue';
 
 interface ScheduleItem {
   day_of_week: 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
@@ -304,6 +316,7 @@ const ALL_DAYS: Array<{ key: 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'th
 
 // 2. Data (refs, reactive state)
 const categories = ref<any[]>([]);
+const isBulkModalOpen = ref(false);
 
 const form = ref<{
   name_ar: string;
@@ -461,6 +474,23 @@ const removeSlot = (day: string, idx: number) => {
   if (schedulesByDay.value[day]) {
     schedulesByDay.value[day].splice(idx, 1);
   }
+};
+
+const onApplyBulkSchedule = (payload: { days: string[]; start_time: string; end_time: string }) => {
+  for (const day of payload.days) {
+    if (!schedulesByDay.value[day]) schedulesByDay.value[day] = [];
+    const exists = schedulesByDay.value[day].some(
+      (s) => s.start_time === payload.start_time && s.end_time === payload.end_time
+    );
+    if (!exists) {
+      schedulesByDay.value[day].push({
+        start_time: payload.start_time,
+        end_time: payload.end_time,
+        is_active: true,
+      });
+    }
+  }
+  toast.success(t('Bulk shifts added successfully!'));
 };
 
 const resetSchedulesState = () => {
@@ -811,8 +841,8 @@ onUnmounted(() => {
 
     .field-label {
       font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--unity-text-main);
+      font-weight: 500;
+      color: var(--unity-text-muted);
     }
 
     .input-field {
@@ -876,6 +906,30 @@ onUnmounted(() => {
 
   /* Schedule Configuration Section */
   .schedules-config-section {
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-bulk-shift-inline {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px dashed var(--unity-primary);
+      background: var(--unity-primary-light);
+      color: var(--unity-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     display: flex;
     flex-direction: column;
     gap: 10px;

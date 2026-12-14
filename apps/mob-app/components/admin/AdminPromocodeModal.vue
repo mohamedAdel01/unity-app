@@ -114,6 +114,22 @@
           </div>
         </div>
 
+        <!-- 3b. Expiry Date -->
+        <div class="form-group">
+          <label class="form-label">
+            <span>{{ t('Promocode Expiry Date') }}</span>
+            <span class="currency-tag">({{ t('Optional') }})</span>
+          </label>
+          <AppDatePickerModal
+            v-model="form.end_date"
+            :title="t('Promocode Expiry Date')"
+            :placeholder="t('Optional')"
+            :min-year="currentYear"
+            :max-year="currentYear + 5"
+            clearable
+          />
+        </div>
+
         <!-- 4. Active Toggle -->
         <label class="toggle-checkbox-row">
           <input v-model="form.is_active" type="checkbox" class="toggle-checkbox" />
@@ -143,6 +159,7 @@ import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useAppToast } from '@shared/composables/useAppToast';
 import { useModalState } from '@shared/composables/useModalState';
 import { useGlobalStore } from '@shared/stores/global';
+import AppDatePickerModal from '@shared/components/common/AppDatePickerModal.vue';
 
 const props = defineProps<{
   isOpen: boolean;
@@ -161,6 +178,7 @@ const globalStore = useGlobalStore();
 const { registerModalOpen, registerModalClose } = useModalState();
 
 // 2. Data (refs, reactive state)
+const currentYear = new Date().getFullYear();
 const form = ref({
   code: '',
   discount_type: 'percentage' as 'percentage' | 'fixed',
@@ -168,6 +186,7 @@ const form = ref({
   min_spend: null as number | null,
   max_discount: null as number | null,
   usage_limit: null as number | null,
+  end_date: '',
   is_active: true,
 });
 
@@ -199,6 +218,7 @@ const handleSubmit = async () => {
       min_spend: form.value.min_spend ? Number(form.value.min_spend) : null,
       max_discount: form.value.max_discount ? Number(form.value.max_discount) : null,
       usage_limit: form.value.usage_limit ? Number(form.value.usage_limit) : null,
+      end_date: form.value.end_date ? form.value.end_date : null,
       is_active: form.value.is_active,
     };
 
@@ -227,6 +247,7 @@ watch(
         min_spend: val.min_spend ? Number(val.min_spend) : null,
         max_discount: val.max_discount ? Number(val.max_discount) : null,
         usage_limit: val.usage_limit ? Number(val.usage_limit) : null,
+        end_date: val.end_date ? new Date(val.end_date).toISOString().split('T')[0] : '',
         is_active: val.is_active !== undefined ? val.is_active : true,
       };
     } else {
@@ -237,6 +258,7 @@ watch(
         min_spend: null,
         max_discount: null,
         usage_limit: null,
+        end_date: '',
         is_active: true,
       };
     }
@@ -373,19 +395,19 @@ onUnmounted(() => {
       padding: 16px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       -webkit-overflow-scrolling: touch;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
 
       .form-label {
-        font-size: 0.76rem;
-        font-weight: 700;
-        color: var(--unity-text-main);
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--unity-text-muted);
         display: flex;
         align-items: center;
         gap: 5px;

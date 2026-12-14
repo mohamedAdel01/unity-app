@@ -6,7 +6,6 @@
         <div class="tile-icon"><i class="pi pi-id-card"></i></div>
         <div class="tile-info">
           <strong>{{ t('Patients Records') }}</strong>
-          <small>{{ t('Manage patient medical histories') }}</small>
         </div>
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
       </NuxtLink>
@@ -15,7 +14,6 @@
         <div class="tile-icon"><i class="pi pi-users"></i></div>
         <div class="tile-info">
           <strong>{{ t('Users') }}</strong>
-          <small>{{ t('Manage user accounts & assign roles') }}</small>
         </div>
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
       </NuxtLink>
@@ -32,7 +30,6 @@
         </div>
         <div class="tile-info">
           <strong>{{ t('Clinics & Doctors') }}</strong>
-          <small>{{ t('Manage clinics, doctors & schedules') }}</small>
         </div>
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
       </NuxtLink>
@@ -50,7 +47,6 @@
         </div>
         <div class="tile-info">
           <strong>{{ t('Services & Examinations') }}</strong>
-          <small>{{ t('Medical tests, packages & categories') }}</small>
         </div>
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
       </NuxtLink>
@@ -59,7 +55,6 @@
         <div class="tile-icon"><i class="pi pi-calendar"></i></div>
         <div class="tile-info">
           <strong>{{ t('Bookings') }}</strong>
-          <small>{{ t('Live bookings & appointment schedule') }}</small>
         </div>
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
       </NuxtLink>
@@ -68,7 +63,6 @@
         <div class="tile-icon promo-icon"><i class="pi pi-tag"></i></div>
         <div class="tile-info">
           <strong>{{ t('Offers & Promocodes') }}</strong>
-          <small>{{ t('Manage deals, discounts & coupons') }}</small>
         </div>
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
       </NuxtLink>
@@ -77,7 +71,6 @@
         <div class="tile-icon"><i class="pi pi-calendar-minus"></i></div>
         <div class="tile-info">
           <strong>{{ t('Holidays & Leaves') }}</strong>
-          <small>{{ t('Manage hospital, clinic & doctor leaves') }}</small>
         </div>
         <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'tile-arrow']"></i>
       </NuxtLink>

@@ -10,24 +10,15 @@
         <slot name="item" :item="item" :index="index" />
       </div>
 
-      <!-- 2. Infinite Scroll Sentinel / Load More Row -->
+      <!-- 2. Infinite Scroll Sentinel / Skeleton Loading Row -->
       <div ref="sentinelRef" class="virtual-sentinel">
-        <!-- Loading State for Next Batch -->
-        <div v-if="loading" class="loading-more-pill">
-          <i class="pi pi-spin pi-spinner"></i>
-          <span>{{ t('Loading more items...') }}</span>
+        <!-- Skeleton Loading State for Next Batch -->
+        <div v-if="loading" class="loading-more-skeleton">
+          <AppListSkeleton :count="2" />
         </div>
 
-        <!-- Manual Load More fallback if hasMore and not loading -->
-        <button 
-          v-else-if="hasMore" 
-          type="button" 
-          class="btn-load-more" 
-          @click="onTriggerLoadMore"
-        >
-          <i class="pi pi-angle-down"></i>
-          <span>{{ t('Load 10 More') }}</span>
-        </button>
+        <!-- Auto-Load Sentinel Spacer when hasMore and not loading -->
+        <div v-else-if="hasMore" class="sentinel-spacer" aria-hidden="true" />
 
         <!-- End of List Pill -->
         <div v-else-if="items.length >= 10" class="end-of-list-pill">
@@ -57,7 +48,7 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from '@shared/composables/useI18n';
 import AppListSkeleton from './AppListSkeleton.vue';
 
@@ -125,8 +116,8 @@ const setupObserver = () => {
     },
     {
       root: null,
-      rootMargin: '120px',
-      threshold: 0.1,
+      rootMargin: '240px',
+      threshold: 0,
     }
   );
 
@@ -135,7 +126,29 @@ const setupObserver = () => {
   }
 };
 
+const checkSentinelInView = () => {
+  if (typeof window === 'undefined' || !sentinelRef.value || props.loading || !props.hasMore) return;
+  const rect = sentinelRef.value.getBoundingClientRect();
+  if (rect.top <= window.innerHeight + 240) {
+    onTriggerLoadMore();
+  }
+};
+
 // 5. Watches (watch, watchEffect)
+watch(sentinelRef, (el) => {
+  if (!el) return;
+  setupObserver();
+  nextTick(() => checkSentinelInView());
+});
+
+watch(
+  () => [props.loading, props.hasMore, props.items.length],
+  ([isLoading, hasMore]) => {
+    if (!isLoading && hasMore) {
+      nextTick(() => checkSentinelInView());
+    }
+  }
+);
 
 // 6. Hooks (onMounted, onUnmounted, etc.)
 onMounted(() => {
@@ -186,52 +199,17 @@ onBeforeUnmount(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 14px 0 6px;
+    padding: 8px 0 6px;
     width: 100%;
     grid-column: 1 / -1;
 
-    .loading-more-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 9999px;
-      background: var(--unity-surface);
-      border: 1px solid var(--unity-border);
-      color: var(--unity-primary);
-      font-size: 0.78rem;
-      font-weight: 700;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-
-      i {
-        font-size: 0.85rem;
-      }
+    .loading-more-skeleton {
+      width: 100%;
     }
 
-    .btn-load-more {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 18px;
-      border-radius: 12px;
-      background: var(--unity-surface);
-      border: 1px solid var(--unity-border);
-      color: var(--unity-text-main);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-
-      i {
-        font-size: 0.85rem;
-        color: var(--unity-primary);
-      }
-
-      &:hover {
-        background: var(--unity-primary-light);
-        border-color: var(--unity-primary);
-        color: var(--unity-primary);
-      }
+    .sentinel-spacer {
+      width: 100%;
+      height: 24px;
     }
 
     .end-of-list-pill {

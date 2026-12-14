@@ -1140,9 +1140,9 @@ onUnmounted(() => {
       min-width: 0;
 
       label {
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: var(--unity-text-main);
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--unity-text-muted);
 
         .required {
           color: #ef4444;

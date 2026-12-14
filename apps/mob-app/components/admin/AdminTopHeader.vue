@@ -164,30 +164,29 @@ const { t, isRtl } = useI18n();
   }
 
   .admin-header-add-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
-    background: var(--unity-primary);
-    border: none;
-    color: #ffffff;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--unity-primary-light);
+    border: 1.5px solid var(--unity-primary-tint);
+    color: var(--unity-primary);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(var(--unity-primary-rgb), 0.22);
+    box-shadow: none;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     flex-shrink: 0;
 
     i {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--unity-primary);
     }
 
     &:hover {
-      background: var(--unity-primary-dark);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(var(--unity-primary-rgb), 0.28);
+      background: var(--unity-primary-tint);
+      border-color: var(--unity-primary);
     }
 
     &:active {

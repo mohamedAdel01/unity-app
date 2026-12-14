@@ -255,7 +255,7 @@ const saveClinic = async () => {
     padding: 16px 20px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
     text-align: right;
     -webkit-overflow-scrolling: touch;
 
@@ -266,9 +266,9 @@ const saveClinic = async () => {
     }
 
     .field-label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--unity-text-main);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--unity-text-muted);
 
       .required {
         color: #ef4444;

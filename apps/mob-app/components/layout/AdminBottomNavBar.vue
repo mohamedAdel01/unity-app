@@ -33,7 +33,6 @@
             </div>
             <div class="link-info">
               <span class="link-title">{{ t('Patients Records') }}</span>
-              <small class="link-sub">{{ t('Manage patient profiles and files') }}</small>
             </div>
             <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'link-arrow']"></i>
           </NuxtLink>
@@ -50,7 +49,6 @@
             </div>
             <div class="link-info">
               <span class="link-title">{{ t('Offers & Promo Codes') }}</span>
-              <small class="link-sub">{{ t('Manage promotions and discounts') }}</small>
             </div>
             <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'link-arrow']"></i>
           </NuxtLink>
@@ -67,7 +65,6 @@
             </div>
             <div class="link-info">
               <span class="link-title">{{ t('Users') }}</span>
-              <small class="link-sub">{{ t('Manage user accounts & assign roles') }}</small>
             </div>
             <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'link-arrow']"></i>
           </NuxtLink>
@@ -84,7 +81,6 @@
             </div>
             <div class="link-info">
               <span class="link-title">{{ t('Holidays & Leaves') }}</span>
-              <small class="link-sub">{{ t('Manage hospital, clinic & doctor leaves') }}</small>
             </div>
             <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'link-arrow']"></i>
           </NuxtLink>
@@ -101,7 +97,6 @@
             </div>
             <div class="link-info">
               <span class="link-title">{{ t('My Profile') }}</span>
-              <small class="link-sub">{{ t('Account and security settings') }}</small>
             </div>
             <i :class="[isRtl ? 'pi pi-chevron-left' : 'pi pi-chevron-right', 'link-arrow']"></i>
           </NuxtLink>

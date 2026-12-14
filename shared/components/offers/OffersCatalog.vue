@@ -51,6 +51,10 @@
             <div class="offer-info-top">
               <h4 class="offer-title">{{ getOfferTitle(offer) }}</h4>
               <p v-if="getOfferDesc(offer)" class="offer-desc">{{ getOfferDesc(offer) }}</p>
+              <span v-if="offer.expires_at" class="offer-expiry-line">
+                <i class="pi pi-calendar"></i>
+                <span>{{ t('Valid until') }} {{ formatExpiryDate(offer.expires_at) }}</span>
+              </span>
             </div>
 
             <div class="offer-footer-row">
@@ -194,6 +198,12 @@ const onSearchInput = () => {
 const clearSearch = () => {
   searchQuery.value = '';
   OFFERS(1);
+};
+
+const formatExpiryDate = (val?: string | null) => {
+  if (!val) return '';
+  const dt = new Date(val);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString().split('T')[0];
 };
 
 const bookOffer = (offer: any) => {
@@ -414,6 +424,19 @@ onMounted(() => {
         display: flex;
         flex-direction: column;
         gap: 6px;
+
+        .offer-expiry-line {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 0.72rem;
+          font-weight: 600;
+          color: var(--unity-primary);
+
+          i {
+            font-size: 0.7rem;
+          }
+        }
 
         .offer-title {
           font-size: 1.02rem;

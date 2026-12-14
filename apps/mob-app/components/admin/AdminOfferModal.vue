@@ -121,21 +121,38 @@
               </span>
             </div>
 
-            <!-- Duration Field -->
-            <div class="form-group">
-              <label class="form-label">
-                <span>{{ t('Estimated Duration') }}</span>
-                <span class="currency-tag">({{ t('mins') }})</span>
-              </label>
-              <div class="input-with-icon">
-                <i class="pi pi-clock"></i>
-                <input 
-                  v-model.number="form.duration" 
-                  type="number" 
-                  min="5" 
-                  max="240"
-                  class="form-input" 
-                  placeholder="30" 
+            <!-- Duration & Expiry Date Grid (2-Column) -->
+            <div class="form-row-grid">
+              <div class="form-group">
+                <label class="form-label">
+                  <span>{{ t('Estimated Duration') }}</span>
+                  <span class="currency-tag">({{ t('mins') }})</span>
+                </label>
+                <div class="input-with-icon">
+                  <i class="pi pi-clock"></i>
+                  <input 
+                    v-model.number="form.duration" 
+                    type="number" 
+                    min="5" 
+                    max="240"
+                    class="form-input" 
+                    placeholder="30" 
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <span>{{ t('Offer Expiry Date') }}</span>
+                  <span class="currency-tag">({{ t('Optional') }})</span>
+                </label>
+                <AppDatePickerModal
+                  v-model="form.expires_at"
+                  :title="t('Offer Expiry Date')"
+                  :placeholder="t('Optional')"
+                  :min-year="currentYear"
+                  :max-year="currentYear + 5"
+                  clearable
                 />
               </div>
             </div>
@@ -214,10 +231,16 @@
                   <i class="pi pi-calendar-clock"></i>
                   <span>{{ t('Working Hours') }}</span>
                 </label>
-                <button type="button" class="btn-add-slot-mini" @click="addOfferSlot">
-                  <i class="pi pi-plus"></i>
-                  <span>{{ t('Add New Slot') }}</span>
-                </button>
+                <div class="schedule-head-actions">
+                  <button type="button" class="btn-bulk-slot-mini" @click="isBulkModalOpen = true">
+                    <i class="pi pi-calendar-plus"></i>
+                    <span>{{ t('Add Bulk Shift') }}</span>
+                  </button>
+                  <button type="button" class="btn-add-slot-mini" @click="addOfferSlot">
+                    <i class="pi pi-plus"></i>
+                    <span>{{ t('Add Shift') }}</span>
+                  </button>
+                </div>
               </div>
 
               <div class="offer-days-row">
@@ -249,10 +272,19 @@
                   :class="{ 'is-disabled': !slot.is_active }"
                 >
                   <div class="offer-slot-top">
-                    <label class="slot-active-check">
-                      <input v-model="slot.is_active" type="checkbox" />
+                    <div class="slot-active-check" @click="slot.is_active = !slot.is_active">
+                      <button
+                        type="button"
+                        class="unity-switch-toggle"
+                        :class="{ active: slot.is_active }"
+                        :aria-checked="slot.is_active"
+                        role="switch"
+                        @click.stop="slot.is_active = !slot.is_active"
+                      >
+                        <span class="switch-slider"></span>
+                      </button>
                       <span>{{ slot.is_active ? t('Active') : t('Inactive') }}</span>
-                    </label>
+                    </div>
                     <button type="button" class="btn-remove-offer-slot" :title="t('Remove Slot')" @click="removeOfferSlot(selectedScheduleDay, idx)">
                       <i class="pi pi-trash"></i>
                     </button>
@@ -288,6 +320,13 @@
         </form>
       </div>
     </div>
+
+    <AdminBulkScheduleModal
+      :is-open="isBulkModalOpen"
+      :show-types="false"
+      @close="isBulkModalOpen = false"
+      @apply="onApplyBulkSchedule"
+    />
   </Teleport>
 </template>
 
@@ -301,6 +340,8 @@ import { useModalState } from '@shared/composables/useModalState';
 import { useGlobalStore } from '@shared/stores/global';
 import { compressImageFile } from '@shared/utils/image';
 import AppTimePicker from '@shared/components/common/AppTimePicker.vue';
+import AppDatePickerModal from '@shared/components/common/AppDatePickerModal.vue';
+import AdminBulkScheduleModal from './AdminBulkScheduleModal.vue';
 
 const props = defineProps<{
   isOpen: boolean;
@@ -323,6 +364,8 @@ const uploadingImage = ref(false);
 const isDragOver = ref(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const selectedScheduleDay = ref('saturday');
+const isBulkModalOpen = ref(false);
+const currentYear = new Date().getFullYear();
 const weekDays = [
   { key: 'saturday', label: 'Saturday' },
   { key: 'sunday', label: 'Sunday' },
@@ -342,6 +385,7 @@ const form = ref({
   price: 0,
   original_price: null as number | null,
   duration: 30,
+  expires_at: '',
   image: '',
   is_active: true,
 });
@@ -457,6 +501,23 @@ const removeOfferSlot = (day: string, idx: number) => {
   schedulesByDay.value[day].splice(idx, 1);
 };
 
+const onApplyBulkSchedule = (payload: { days: string[]; start_time: string; end_time: string }) => {
+  for (const day of payload.days) {
+    if (!schedulesByDay.value[day]) schedulesByDay.value[day] = [];
+    const exists = schedulesByDay.value[day].some(
+      (s) => s.start_time === payload.start_time && s.end_time === payload.end_time
+    );
+    if (!exists) {
+      schedulesByDay.value[day].push({
+        start_time: payload.start_time,
+        end_time: payload.end_time,
+        is_active: true,
+      });
+    }
+  }
+  toast.success(t('Bulk shifts added successfully!'));
+};
+
 const handleSubmit = async () => {
   if (!form.value.title_ar.trim() && !form.value.title_en.trim()) {
     toast.error(t('Please provide offer title in Arabic and English'));
@@ -476,6 +537,7 @@ const handleSubmit = async () => {
       price: Number(form.value.price),
       original_price: form.value.original_price ? Number(form.value.original_price) : null,
       duration: Number(form.value.duration) || 30,
+      expires_at: form.value.expires_at ? form.value.expires_at : null,
       image: form.value.image?.trim() || null,
       is_active: form.value.is_active,
       schedules: Object.entries(schedulesByDay.value).flatMap(([day, slots]) =>
@@ -514,6 +576,7 @@ watch(
         price: Number(val.price || 0),
         original_price: val.original_price ? Number(val.original_price) : null,
         duration: Number(val.duration || 30),
+        expires_at: val.expires_at ? new Date(val.expires_at).toISOString().split('T')[0] : '',
         image: val.image || '',
         is_active: val.is_active !== undefined ? Boolean(val.is_active) : true,
       };
@@ -540,6 +603,7 @@ watch(
         price: 0,
         original_price: null,
         duration: 30,
+        expires_at: '',
         image: '',
         is_active: true,
       };
@@ -674,22 +738,22 @@ onUnmounted(() => {
       flex: 1;
       overflow-y: auto;
       min-height: 0;
-      padding: 14px 18px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       -webkit-overflow-scrolling: touch;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
 
       .form-label {
         font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--unity-text-main);
+        font-weight: 500;
+        color: var(--unity-text-muted);
         display: flex;
         align-items: center;
         gap: 5px;
@@ -1027,34 +1091,65 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex-shrink: 0;
+  overflow: hidden;
+  min-width: 0;
 }
 
 .schedule-section-head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 8px;
+}
+
+.schedule-head-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+}
+
+.btn-bulk-slot-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px dashed var(--unity-primary);
+  background: var(--unity-primary-light);
+  color: var(--unity-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn-add-slot-mini {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 9px;
   border: 1px solid rgba(var(--unity-primary-rgb), 0.25);
   background: rgba(var(--unity-primary-rgb), 0.08);
   color: var(--unity-primary);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .offer-days-row {
   display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   padding-bottom: 2px;
   scrollbar-width: none;
@@ -1130,11 +1225,46 @@ onUnmounted(() => {
 .slot-active-check {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--unity-text-main);
   cursor: pointer;
+
+  .unity-switch-toggle {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 9999px;
+    background: #cbd5e1;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
+    outline: none;
+    display: inline-flex;
+    align-items: center;
+    transition: background-color 0.25s ease;
+    flex-shrink: 0;
+    direction: ltr;
+
+    .switch-slider {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateX(0);
+    }
+
+    &.active {
+      background: var(--unity-primary);
+
+      .switch-slider {
+        transform: translateX(16px);
+      }
+    }
+  }
 }
 
 .btn-remove-offer-slot {

@@ -209,6 +209,10 @@ const closePromoModal = () => {
 };
 
 const handleToggleOffer = async (offer: any) => {
+  if (offer.expires_at && new Date(offer.expires_at).getTime() < Date.now()) {
+    toast.error(t('This offer has expired. Please update the expiry date first.'));
+    return;
+  }
   try {
     await api.apiRequest({
       service: 'ADMIN_TOGGLE_OFFER',
@@ -222,6 +226,10 @@ const handleToggleOffer = async (offer: any) => {
 };
 
 const handleTogglePromocode = async (promo: any) => {
+  if (promo.end_date && new Date(promo.end_date).getTime() < Date.now()) {
+    toast.error(t('This promocode has expired. Please update the expiry date first.'));
+    return;
+  }
   try {
     await api.apiRequest({
       service: 'ADMIN_TOGGLE_PROMOCODE',

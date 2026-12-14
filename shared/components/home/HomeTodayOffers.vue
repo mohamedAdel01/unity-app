@@ -49,6 +49,10 @@
           <div class="offer-info-top">
             <h5>{{ offer.title }}</h5>
             <p v-if="offer.description">{{ offer.description }}</p>
+            <span v-if="offer.expiresAt" class="offer-expiry-line">
+              <i class="pi pi-calendar"></i>
+              <span>{{ t('Valid until') }} {{ offer.expiresAt }}</span>
+            </span>
           </div>
 
           <div class="offer-footer-row">
@@ -120,6 +124,7 @@ const OFFERS = async () => {
         image: o.image,
         price: Number(o.price),
         originalPrice: o.original_price ? Number(o.original_price) : null,
+        expiresAt: o.expires_at ? new Date(o.expires_at).toISOString().split('T')[0] : null,
         discountPercent: o.original_price && Number(o.original_price) > Number(o.price) ? Math.round(((Number(o.original_price) - Number(o.price)) / Number(o.original_price)) * 100) : null,
       }));
     } else {
@@ -367,6 +372,20 @@ onMounted(() => {
           flex-direction: column;
           gap: 4px;
           max-width: 72%;
+
+          .offer-expiry-line {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--unity-primary);
+            margin-top: 2px;
+
+            i {
+              font-size: 0.66rem;
+            }
+          }
 
           h5 {
             margin: 0;

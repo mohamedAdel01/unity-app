@@ -9,7 +9,16 @@
     >
       <i class="pi pi-calendar field-icon"></i>
       <span class="date-display-text">{{ formattedDisplay }}</span>
-      <i class="pi pi-chevron-down chevron-icon"></i>
+      <button
+        v-if="clearable && modelValue"
+        type="button"
+        class="clear-date-btn"
+        :aria-label="t('Clear')"
+        @click.stop="clearDate"
+      >
+        <i class="pi pi-times"></i>
+      </button>
+      <i v-else class="pi pi-chevron-down chevron-icon"></i>
     </button>
 
     <!-- Modal Dialog (Rendered in Teleport or within frame) -->
@@ -109,10 +118,14 @@ import { useI18n } from '@shared/composables/useI18n';
 const props = withDefaults(defineProps<{
   modelValue?: string;
   title?: string;
+  placeholder?: string;
+  clearable?: boolean;
   minYear?: number;
   maxYear?: number;
 }>(), {
   modelValue: '1995-05-15',
+  placeholder: '',
+  clearable: false,
   minYear: 1935,
   maxYear: () => new Date().getFullYear(),
 });
@@ -171,8 +184,8 @@ const startBlankDays = computed(() => {
 });
 
 const formattedDisplay = computed(() => {
-  if (!props.modelValue && !selectedDay.value) {
-    return t('Select Date of Birth');
+  if (!props.modelValue && !isOpen.value) {
+    return props.placeholder || t('Select Date');
   }
   const cleanM = (selectedMonth.value + 1).toString().padStart(2, '0');
   const cleanD = selectedDay.value.toString().padStart(2, '0');
@@ -185,7 +198,15 @@ const formattedDisplay = computed(() => {
 // 4. Methods (functions, handlers)
 // Parse incoming value
 const parseDateValue = (str?: string) => {
-  if (!str) return;
+  if (!str) {
+    if (props.minYear >= new Date().getFullYear()) {
+      const now = new Date();
+      selectedYear.value = now.getFullYear();
+      selectedMonth.value = now.getMonth();
+      selectedDay.value = now.getDate();
+    }
+    return;
+  }
   const parts = str.split('-');
   if (parts.length === 3) {
     const y = parseInt(parts[0], 10);
@@ -222,6 +243,10 @@ const closePicker = () => {
   isOpen.value = false;
 };
 
+const clearDate = () => {
+  emit('update:modelValue', '');
+};
+
 const confirmDate = () => {
   const cleanM = (selectedMonth.value + 1).toString().padStart(2, '0');
   const cleanD = selectedDay.value.toString().padStart(2, '0');
@@ -247,11 +272,11 @@ watch(() => props.modelValue, (newVal) => {
 
 .date-trigger-shell {
   width: 100%;
-  height: 48px;
-  background: var(--unity-surface-muted);
-  border: 1px solid var(--unity-border);
-  border-radius: 14px;
-  padding: 0 14px;
+  height: 44px;
+  background: var(--unity-bg);
+  border: 1.5px solid var(--unity-border);
+  border-radius: 12px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -259,24 +284,51 @@ watch(() => props.modelValue, (newVal) => {
   text-align: start;
   transition: all 0.2s ease;
 
-  &:hover, &.is-open {
+  .clear-date-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: var(--unity-bg);
+    color: var(--unity-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    border-color: var(--unity-primary);
+  }
+
+  &.is-open {
     border-color: var(--unity-primary);
     background: var(--unity-surface);
     box-shadow: 0 0 0 3px rgba(var(--unity-primary-rgb), 0.12);
   }
 
   .field-icon {
-    font-size: 1.05rem;
-    color: var(--unity-primary);
-    margin-inline-end: 10px;
+    font-size: 0.88rem;
+    color: var(--unity-text-dim);
+    margin-inline-end: 8px;
   }
 
   .date-display-text {
     flex: 1;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--unity-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--unity-text-dim);
     font-family: inherit;
+  }
+
+  &.has-value {
+    .date-display-text {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--unity-text-main);
+    }
   }
 
   .chevron-icon {

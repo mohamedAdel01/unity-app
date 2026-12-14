@@ -12,7 +12,7 @@
         @load-more="emit('load-more-offers')"
       >
         <template #item="{ item: offer }">
-          <div class="promotion-item-card offer-card" :class="{ 'is-inactive': !offer.is_active }">
+          <div class="promotion-item-card offer-card" :class="{ 'is-inactive': !offer.is_active || isOfferExpired(offer.expires_at) }">
             <div class="card-main">
               <!-- Offer Media / Icon -->
               <div class="media-thumb">
@@ -35,58 +35,85 @@
               <div class="info-cell">
                 <div class="title-row">
                   <h4 class="title-ar">{{ isRtl ? (offer.title_ar || offer.title_en || offer.title) : (offer.title_en || offer.title_ar || offer.title) }}</h4>
-                  <button 
-                    type="button"
-                    class="unity-switch-toggle" 
-                    :class="{ 'active': offer.is_active }"
-                    :aria-checked="offer.is_active"
-                    role="switch"
-                    :title="offer.is_active ? t('Active') : t('Inactive')"
-                    @click.stop="emit('toggle-offer', offer)"
-                  >
-                    <span class="switch-slider"></span>
-                  </button>
+                  <div class="title-actions">
+                    <span
+                      v-if="isOfferExpired(offer.expires_at)"
+                      class="expired-icon-badge"
+                      :title="t('Expired')"
+                      :aria-label="t('Expired')"
+                    >
+                      <i class="pi pi-calendar-times"></i>
+                    </span>
+                    <button 
+                      type="button"
+                      class="unity-switch-toggle" 
+                      :class="{
+                        'active': offer.is_active && !isOfferExpired(offer.expires_at),
+                        'is-expired-toggle': isOfferExpired(offer.expires_at)
+                      }"
+                      :aria-checked="offer.is_active && !isOfferExpired(offer.expires_at)"
+                      role="switch"
+                      :title="isOfferExpired(offer.expires_at) ? t('Expired') : (offer.is_active ? t('Active') : t('Inactive'))"
+                      @click.stop="emit('toggle-offer', offer)"
+                    >
+                      <span class="switch-slider"></span>
+                    </button>
+                  </div>
                 </div>
 
                 <p v-if="offer.description_ar || offer.description_en || offer.description" class="desc-line">
                   {{ isRtl ? (offer.description_ar || offer.description_en || offer.description) : (offer.description_en || offer.description_ar || offer.description) }}
                 </p>
 
-                <div class="meta-tags-row">
-                  <div class="price-pill">
-                    <strong class="current-price">{{ offer.price }} {{ t('EGP') }}</strong>
-                    <span v-if="offer.original_price" class="old-price">{{ offer.original_price }} {{ t('EGP') }}</span>
-                  </div>
+                <div v-if="offer.duration || offer.expires_at" class="meta-tags-row">
                   <span v-if="offer.duration" class="duration-simple">
-                    <span class="dot-sep">•</span>
                     <i class="pi pi-clock"></i>
                     <span>{{ offer.duration }} {{ t('mins') }}</span>
+                  </span>
+                  <span
+                    v-if="offer.expires_at"
+                    class="expiry-simple"
+                    :class="{ 'is-expired': isOfferExpired(offer.expires_at) }"
+                  >
+                    <span v-if="offer.duration" class="dot-sep">•</span>
+                    <i class="pi pi-calendar"></i>
+                    <span>
+                      {{ isOfferExpired(offer.expires_at) ? t('Expired') : t('Valid until') }}
+                      {{ formatExpiryDate(offer.expires_at) }}
+                    </span>
                   </span>
                 </div>
               </div>
             </div>
 
             <!-- Card Actions Bar -->
-            <div class="card-actions-bar">
-              <button 
-                type="button" 
-                class="action-pill edit-btn" 
-                :title="t('Edit')"
-                :aria-label="t('Edit')"
-                @click="emit('edit-offer', offer)"
-              >
-                <i class="pi pi-pencil"></i>
-              </button>
+            <div class="card-actions-bar offer-footer-bar">
+              <div class="price-pill">
+                <strong class="current-price">{{ offer.price }} {{ t('EGP') }}</strong>
+                <span v-if="offer.original_price" class="old-price">{{ offer.original_price }} {{ t('EGP') }}</span>
+              </div>
 
-              <button 
-                type="button" 
-                class="action-pill delete-btn" 
-                :title="t('Delete')"
-                :aria-label="t('Delete')"
-                @click="emit('delete-offer', offer)"
-              >
-                <i class="pi pi-trash"></i>
-              </button>
+              <div class="actions-group">
+                <button 
+                  type="button" 
+                  class="action-pill edit-btn" 
+                  :title="t('Edit')"
+                  :aria-label="t('Edit')"
+                  @click="emit('edit-offer', offer)"
+                >
+                  <i class="pi pi-pencil"></i>
+                </button>
+
+                <button 
+                  type="button" 
+                  class="action-pill delete-btn" 
+                  :title="t('Delete')"
+                  :aria-label="t('Delete')"
+                  @click="emit('delete-offer', offer)"
+                >
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
             </div>
           </div>
         </template>
@@ -113,7 +140,7 @@
         @load-more="emit('load-more-promos')"
       >
         <template #item="{ item: promo }">
-          <div class="promotion-item-card promo-card" :class="{ 'is-inactive': !promo.is_active }">
+          <div class="promotion-item-card promo-card" :class="{ 'is-inactive': !promo.is_active || isOfferExpired(promo.end_date) }">
             <div class="card-main">
               <!-- Code Icon Bubble -->
               <div class="promo-code-bubble">
@@ -124,17 +151,30 @@
               <div class="info-cell">
                 <div class="title-row">
                   <strong class="code-title" dir="ltr">{{ promo.code }}</strong>
-                  <button 
-                    type="button"
-                    class="unity-switch-toggle" 
-                    :class="{ 'active': promo.is_active }"
-                    :aria-checked="promo.is_active"
-                    role="switch"
-                    :title="promo.is_active ? t('Active') : t('Inactive')"
-                    @click.stop="emit('toggle-promocode', promo)"
-                  >
-                    <span class="switch-slider"></span>
-                  </button>
+                  <div class="title-actions">
+                    <span
+                      v-if="isOfferExpired(promo.end_date)"
+                      class="expired-icon-badge"
+                      :title="t('Expired')"
+                      :aria-label="t('Expired')"
+                    >
+                      <i class="pi pi-calendar-times"></i>
+                    </span>
+                    <button 
+                      type="button"
+                      class="unity-switch-toggle" 
+                      :class="{
+                        'active': promo.is_active && !isOfferExpired(promo.end_date),
+                        'is-expired-toggle': isOfferExpired(promo.end_date)
+                      }"
+                      :aria-checked="promo.is_active && !isOfferExpired(promo.end_date)"
+                      role="switch"
+                      :title="isOfferExpired(promo.end_date) ? t('Expired') : (promo.is_active ? t('Active') : t('Inactive'))"
+                      @click.stop="emit('toggle-promocode', promo)"
+                    >
+                      <span class="switch-slider"></span>
+                    </button>
+                  </div>
                 </div>
 
                 <div class="discount-display">
@@ -160,6 +200,17 @@
                   </span>
                   <span v-if="promo.max_discount && promo.discount_type === 'percentage'" class="tag-pill">
                     <span>{{ t('Max') }}: {{ promo.max_discount }} {{ t('EGP') }}</span>
+                  </span>
+                  <span
+                    v-if="promo.end_date"
+                    class="tag-pill"
+                    :class="{ 'is-expired': isOfferExpired(promo.end_date) }"
+                  >
+                    <i class="pi pi-calendar"></i>
+                    <span>
+                      {{ isOfferExpired(promo.end_date) ? t('Expired') : t('Valid until') }}
+                      {{ formatExpiryDate(promo.end_date) }}
+                    </span>
                   </span>
                 </div>
               </div>
@@ -242,6 +293,18 @@ const getDiscountPercentage = (offer: any) => {
     return Math.round(((Number(offer.original_price) - Number(offer.price)) / Number(offer.original_price)) * 100);
   }
   return null;
+};
+
+const formatExpiryDate = (val?: string | null) => {
+  if (!val) return '';
+  const dt = new Date(val);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString().split('T')[0];
+};
+
+const isOfferExpired = (val?: string | null) => {
+  if (!val) return false;
+  const dt = new Date(val);
+  return !Number.isNaN(dt.getTime()) && dt.getTime() < Date.now();
 };
 
 const resolveImageUrl = (url?: string) => {
@@ -387,6 +450,29 @@ const resolveImageUrl = (url?: string) => {
             text-overflow: ellipsis;
           }
 
+          .title-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+          }
+
+          .expired-icon-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(239, 68, 68, 0.12);
+            color: #dc2626;
+            flex-shrink: 0;
+
+            i {
+              font-size: 0.76rem;
+            }
+          }
+
           .unity-switch-toggle {
             position: relative;
             width: 36px;
@@ -402,6 +488,10 @@ const resolveImageUrl = (url?: string) => {
             transition: background-color 0.25s ease;
             flex-shrink: 0;
             direction: ltr;
+
+            &.is-expired-toggle {
+              opacity: 0.55;
+            }
 
             .switch-slider {
               width: 16px;
@@ -458,6 +548,7 @@ const resolveImageUrl = (url?: string) => {
 
         .desc-line {
           margin: 0;
+          padding-inline-end: 46px;
           font-size: 0.76rem;
           color: var(--unity-text-muted);
           line-height: 1.35;
@@ -492,11 +583,12 @@ const resolveImageUrl = (url?: string) => {
             }
           }
 
-          .duration-simple {
+          .duration-simple,
+          .expiry-simple {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             color: var(--unity-text-muted);
             font-weight: 600;
 
@@ -508,6 +600,14 @@ const resolveImageUrl = (url?: string) => {
             i {
               font-size: 0.72rem;
               color: var(--unity-text-dim);
+            }
+
+            &.is-expired {
+              color: #ef4444;
+
+              i {
+                color: #ef4444;
+              }
             }
           }
 
@@ -527,6 +627,16 @@ const resolveImageUrl = (url?: string) => {
               font-size: 0.68rem;
               color: #64748b;
             }
+
+            &.is-expired {
+              color: #ef4444;
+              background: #fef2f2;
+              border-color: #fecaca;
+
+              i {
+                color: #ef4444;
+              }
+            }
           }
         }
       }
@@ -539,6 +649,35 @@ const resolveImageUrl = (url?: string) => {
       gap: 6px;
       padding-top: 10px;
       border-top: 1px dashed var(--unity-border);
+
+      &.offer-footer-bar {
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .price-pill {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+
+        .current-price {
+          font-size: 0.98rem;
+          font-weight: 800;
+          color: var(--unity-primary);
+        }
+
+        .old-price {
+          font-size: 0.74rem;
+          color: #94a3b8;
+          text-decoration: line-through;
+        }
+      }
+
+      .actions-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
 
       .action-pill {
         width: 32px;
