@@ -12,10 +12,6 @@
     </div>
 
     <div class="title-with-badge">
-      <span class="care-badge">
-        <i class="pi pi-plus"></i>
-        <span>{{ t('Sehaty Care') }}</span>
-      </span>
       <h3 class="page-title">{{ t('Profile & Settings') }}</h3>
     </div>
 
@@ -118,28 +114,11 @@ const resolvedPhotoUrl = computed(() => resolveAvatarUrl(props.user?.avatar));
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-
-    .care-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 12px;
-      background: var(--unity-primary-light);
-      color: var(--unity-primary);
-      font-size: 0.68rem;
-      font-weight: 600;
-
-      i {
-        font-size: 0.65rem;
-      }
-    }
 
     .page-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--unity-text-main);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--unity-text-muted);
     }
   }
 

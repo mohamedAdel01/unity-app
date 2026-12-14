@@ -6,49 +6,51 @@
   >
     <!-- 1. Doctor Profile Header -->
     <div class="doctor-profile-row">
-      <!-- Right Side: Doctor Avatar + Status Dot + Titles -->
-      <div class="doctor-identity-cell">
-        <!-- Avatar Holder -->
-        <div class="avatar-holder">
-          <img 
-            v-if="doctorAvatarUrl && !avatarLoadError"
-            :src="doctorAvatarUrl" 
-            :alt="doctorDisplayName" 
-            class="avatar-photo" 
-            @error="avatarLoadError = true"
-          />
-          <div v-else class="avatar-placeholder">
-            <span v-if="doctorInitial" class="avatar-initial">{{ doctorInitial }}</span>
-            <i v-else class="pi pi-user"></i>
+      <div class="doctor-header-top">
+        <!-- Right Side: Doctor Avatar + Name & Status -->
+        <div class="doctor-identity-cell">
+          <!-- Avatar Holder -->
+          <div class="avatar-holder">
+            <img 
+              v-if="doctorAvatarUrl && !avatarLoadError"
+              :src="doctorAvatarUrl" 
+              :alt="doctorDisplayName" 
+              class="avatar-photo" 
+              @error="avatarLoadError = true"
+            />
+            <div v-else class="avatar-placeholder">
+              <span v-if="doctorInitial" class="avatar-initial">{{ doctorInitial }}</span>
+              <i v-else class="pi pi-user"></i>
+            </div>
+            <span class="status-dot" :class="isDoctorActive ? 'online' : 'offline'"></span>
           </div>
-          <span class="status-dot" :class="isDoctorActive ? 'online' : 'offline'"></span>
+
+          <div class="doctor-name-block">
+            <div class="name-status-line">
+              <h4 class="doctor-name">{{ doctorDisplayName }}</h4>
+              <span class="inline-status-dot" :class="isDoctorActive ? 'online' : 'offline'"></span>
+            </div>
+
+            <div v-if="doctorPhone" class="doctor-phone-row" @click.stop>
+              <button
+                type="button"
+                class="phone-copy-btn"
+                :class="{ copied: hasCopiedPhone }"
+                :title="t('Copy phone number')"
+                :aria-label="t('Copy phone number')"
+                @click.stop="copyPhone(doctorPhone)"
+              >
+                <i class="pi" :class="hasCopiedPhone ? 'pi-check' : 'pi-copy'"></i>
+              </button>
+              <span class="doctor-phone-tag" dir="ltr">
+                {{ doctorPhone }}
+              </span>
+            </div>
+          </div>
         </div>
 
-        <!-- Details -->
-        <div class="doctor-details" :class="isRtl ? 'details-rtl' : 'details-ltr'">
-          <div class="name-status-line">
-            <h4 class="doctor-name">{{ doctorDisplayName }}</h4>
-            <span class="inline-status-dot" :class="isDoctorActive ? 'online' : 'offline'"></span>
-          </div>
-          <p class="clinic-line">
-            <span>{{ doctorDisplayClinic }}</span>
-            <template v-if="doctorPhone">
-              <span class="dot-separator">•</span>
-              <span class="doctor-phone-tag"><i class="pi pi-phone"></i> {{ doctorPhone }}</span>
-            </template>
-            <template v-if="doctorRoom">
-              <span class="dot-separator">•</span>
-              <span>{{ t('Clinic Room') }} {{ doctorRoom }}</span>
-            </template>
-          </p>
-          <p v-if="doctorDisplayDescription" class="doctor-description-line">
-            {{ doctorDisplayDescription }}
-          </p>
-        </div>
-      </div>
-
-      <!-- Left Side: Controls Cell (Status Switch Toggle + Gear Action with Dropdown) -->
-      <div class="doctor-controls-cell" @click.stop>
+        <!-- Left Side: Controls Cell (Status Switch Toggle + Gear Action with Dropdown) -->
+        <div class="doctor-controls-cell" @click.stop>
         <button 
           type="button" 
           class="unity-switch-toggle" 
@@ -142,6 +144,21 @@
           </transition>
         </div>
       </div>
+      </div>
+
+      <!-- Full-width Clinic & Description Details -->
+      <div class="doctor-details" :class="isRtl ? 'details-rtl' : 'details-ltr'">
+        <p class="clinic-line">
+          <span class="clinic-name-tag">{{ doctorDisplayClinic }}</span>
+          <template v-if="doctorRoom">
+            <span class="dot-separator">•</span>
+            <span>{{ t('Clinic Room') }} {{ doctorRoom }}</span>
+          </template>
+        </p>
+        <p v-if="doctorDisplayDescription" class="doctor-description-line">
+          {{ doctorDisplayDescription }}
+        </p>
+      </div>
     </div>
 
     <!-- 2. Schedule Row (Optional / If provided) -->
@@ -154,9 +171,10 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useI18n } from '@shared/composables/useI18n';
 import { useShareLink } from '@shared/composables/useShareLink';
+import { useAppToast } from '@shared/composables/useAppToast';
 
 const props = withDefaults(
   defineProps<{
@@ -176,12 +194,15 @@ const emit = defineEmits<{
 
 const { t, isRtl } = useI18n();
 const { sharePromotionalLink } = useShareLink();
+const toast = useAppToast();
 const config = useRuntimeConfig();
 const baseUrl = config?.public?.API_URL || config?.public?.apiUrl || 'http://localhost:4000';
 
 // 2. Data (refs, reactive state)
 const isGearMenuOpen = ref(false);
 const avatarLoadError = ref(false);
+const hasCopiedPhone = ref(false);
+let copyTimeout: any = null;
 
 // 3. Computed (computed properties)
 const isDoctorActive = computed(() => {
@@ -314,6 +335,30 @@ const onSelectShare = () => {
   });
 };
 
+const copyPhone = async (phone: string) => {
+  if (!phone) return;
+  try {
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(phone);
+    } else {
+      const input = document.createElement('input');
+      input.value = phone;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+    }
+    hasCopiedPhone.value = true;
+    toast.success(t('Phone copied to clipboard!'));
+    clearTimeout(copyTimeout);
+    copyTimeout = setTimeout(() => {
+      hasCopiedPhone.value = false;
+    }, 2000);
+  } catch (err) {
+    console.warn('Failed to copy phone:', err);
+  }
+};
+
 // 5. Watches (watch, watchEffect)
 watch(
   () => [props.doctor?.avatar, props.doctor?.avatar_url, props.doctor?.user?.avatar],
@@ -337,6 +382,7 @@ onUnmounted(() => {
   if (typeof window !== 'undefined') {
     window.removeEventListener('click', onWindowClick);
   }
+  if (copyTimeout) clearTimeout(copyTimeout);
 });
 
 // 7. Meta (useHead, useSeoMeta)
@@ -368,7 +414,7 @@ onUnmounted(() => {
   &.card-ltr {
     direction: ltr !important;
 
-    .doctor-profile-row .doctor-identity-cell .doctor-details {
+    .doctor-profile-row .doctor-details {
       text-align: left !important;
       align-items: flex-start !important;
 
@@ -385,7 +431,7 @@ onUnmounted(() => {
   &.card-rtl {
     direction: rtl !important;
 
-    .doctor-profile-row .doctor-identity-cell .doctor-details {
+    .doctor-profile-row .doctor-details {
       text-align: right !important;
       align-items: flex-start !important;
 
@@ -401,15 +447,102 @@ onUnmounted(() => {
   // 1. Profile Row
   .doctor-profile-row {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 10px;
+
+    .doctor-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
 
     .doctor-identity-cell {
       display: flex;
-      align-items: flex-start;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
       min-width: 0;
       flex: 1;
+
+      .doctor-name-block {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .name-status-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+
+        .doctor-name {
+          font-size: 0.88rem;
+          font-weight: 600;
+          color: var(--unity-text-main);
+          margin: 0;
+          line-height: 1.3;
+        }
+
+        .inline-status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          flex-shrink: 0;
+
+          &.online {
+            background: var(--unity-accent);
+          }
+
+          &.offline {
+            background: #94a3b8;
+          }
+        }
+      }
+
+      .doctor-phone-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+
+        .phone-copy-btn {
+          background: transparent;
+          border: none;
+          color: var(--unity-text-muted);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          padding: 2px;
+          font-size: 0.78rem;
+          transition: color 0.2s ease;
+
+          &:hover {
+            color: var(--unity-primary);
+          }
+
+          &.copied {
+            color: var(--unity-primary);
+          }
+        }
+
+        .doctor-phone-tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 0.76rem;
+          color: var(--unity-primary);
+          font-weight: 600;
+          unicode-bidi: isolate;
+
+          i {
+            font-size: 0.68rem;
+          }
+        }
+      }
 
       .avatar-holder {
         position: relative;
@@ -463,103 +596,86 @@ onUnmounted(() => {
           }
         }
       }
+    }
 
-      .doctor-details {
-        display: flex;
-        flex-direction: column;
-        text-align: start;
-        min-width: 0;
-        flex: 1;
+    .doctor-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: start;
+      width: 100%;
+      padding-top: 8px;
+      border-top: 1px dashed var(--unity-border);
 
-        &.details-ltr {
-          text-align: left !important;
-
-          .doctor-description-line {
-            text-align: left !important;
-            direction: ltr !important;
-          }
-        }
-
-        &.details-rtl {
-          text-align: right !important;
-
-          .doctor-description-line {
-            text-align: right !important;
-            direction: rtl !important;
-          }
-        }
-
-        .name-status-line {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-
-          .doctor-name {
-            font-size: 0.98rem;
-            font-weight: 800;
-            color: var(--unity-text-main);
-          }
-
-          .inline-status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-
-            &.online {
-              background: var(--unity-accent);
-            }
-
-            &.offline {
-              background: #94a3b8;
-            }
-          }
-        }
-
-        .clinic-line {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          font-size: 0.74rem;
-          color: var(--unity-text-muted);
-          margin-top: 2px;
-
-          .dot-separator {
-            opacity: 0.5;
-          }
-
-          .doctor-phone-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            color: var(--unity-primary);
-            font-weight: 600;
-
-            i {
-              font-size: 0.68rem;
-            }
-          }
-        }
+      &.details-ltr {
+        text-align: left !important;
 
         .doctor-description-line {
-          font-size: 0.76rem;
-          color: var(--unity-text-muted);
-          line-height: 1.4;
-          margin-top: 3px;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          text-align: left;
-          unicode-bidi: plaintext;
+          text-align: left !important;
+          direction: ltr !important;
         }
+      }
+
+      &.details-rtl {
+        text-align: right !important;
+
+        .doctor-description-line {
+          text-align: right !important;
+          direction: rtl !important;
+        }
+      }
+
+      .clinic-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 0.78rem;
+        color: var(--unity-text-muted);
+        margin: 0;
+
+        .clinic-name-tag {
+          font-weight: 600;
+          color: var(--unity-text-main);
+        }
+
+        .dot-separator {
+          opacity: 0.5;
+        }
+
+        .doctor-phone-tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          color: var(--unity-primary);
+          font-weight: 600;
+          unicode-bidi: isolate;
+
+          i {
+            font-size: 0.7rem;
+          }
+        }
+      }
+
+      .doctor-description-line {
+        font-size: 0.78rem;
+        color: var(--unity-text-muted);
+        line-height: 1.45;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+        unicode-bidi: plaintext;
       }
     }
 
     .doctor-controls-cell {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       flex-shrink: 0;
 
       .gear-menu-wrapper {
@@ -568,13 +684,13 @@ onUnmounted(() => {
       }
 
       .btn-gear-action {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
         background: var(--unity-surface);
         border: 1.5px solid var(--unity-border);
         color: var(--unity-text-muted);
-        font-size: 1.1rem;
+        font-size: 0.92rem;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -610,8 +726,8 @@ onUnmounted(() => {
 
       .unity-switch-toggle {
         position: relative;
-        width: 44px;
-        height: 24px;
+        width: 36px;
+        height: 20px;
         border-radius: 9999px;
         background: #cbd5e1;
         border: none;
@@ -625,8 +741,8 @@ onUnmounted(() => {
         direction: ltr;
 
         .switch-slider {
-          width: 20px;
-          height: 20px;
+          width: 16px;
+          height: 16px;
           border-radius: 50%;
           background: #ffffff;
           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -638,7 +754,7 @@ onUnmounted(() => {
           background: var(--unity-primary-hover);
 
           .switch-slider {
-            transform: translateX(20px);
+            transform: translateX(16px);
           }
         }
       }

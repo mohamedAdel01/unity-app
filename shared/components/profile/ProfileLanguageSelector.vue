@@ -14,7 +14,7 @@
         :class="{ 'selected': locale === 'ar' }"
         @click="setLocale('ar')"
       >
-        <img src="/flags/sa.svg" alt="SA" class="flag-svg" />
+        <img src="/flags/eg.svg" alt="EG" class="flag-svg" />
         <span>{{ t('العربية (Arabic)') }}</span>
         <i v-if="locale === 'ar'" class="pi pi-check check-mark"></i>
       </button>

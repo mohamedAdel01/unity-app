@@ -141,38 +141,39 @@ const roleIcon = computed(() => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 5px;
     z-index: 5;
 
     .floating-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      height: 30px;
-      padding: 0 12px;
+      gap: 3px;
+      height: 21px;
+      padding: 0 7px;
       border-radius: 9999px;
-      font-size: 0.76rem;
-      font-weight: 800;
+      font-size: 0.62rem;
+      font-weight: 600;
       line-height: 1;
       white-space: nowrap;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      box-shadow: none;
       transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 
       i {
-        font-size: 0.8rem;
+        font-size: 0.64rem;
+        opacity: 0.85;
       }
 
       .dot {
-        width: 7px;
-        height: 7px;
+        width: 5px;
+        height: 5px;
         border-radius: 50%;
         flex-shrink: 0;
       }
 
       .pill-chevron {
-        font-size: 0.68rem;
-        margin-inline-start: 2px;
-        opacity: 0.75;
+        font-size: 0.46rem;
+        margin-inline-start: 1px;
+        opacity: 0.65;
       }
 
       &.is-clickable {
@@ -288,8 +289,8 @@ const roleIcon = computed(() => {
 
         .user-name {
           margin: 0;
-          font-size: 0.96rem;
-          font-weight: 800;
+          font-size: 0.92rem;
+          font-weight: 600;
           color: var(--unity-text-main);
         }
 

@@ -22,22 +22,6 @@ export function useI18n() {
     }
   };
 
-  const detectDeviceLocale = (): LocaleCode => {
-    if (typeof navigator === 'undefined') return 'ar';
-    const candidates: string[] = [
-      ...(Array.isArray(navigator.languages) ? navigator.languages : []),
-      navigator.language,
-      (navigator as any).userLanguage,
-    ].filter(Boolean);
-
-    for (const raw of candidates) {
-      const code = String(raw).toLowerCase().trim();
-      if (code.startsWith('ar')) return 'ar';
-      if (code.startsWith('en')) return 'en';
-    }
-    return 'ar';
-  };
-
   const setLocale = (lang: LocaleCode) => {
     applyLocaleDom(lang);
     if (typeof window !== 'undefined') {
@@ -51,7 +35,7 @@ export function useI18n() {
       if (saved && (saved === 'ar' || saved === 'en')) {
         applyLocaleDom(saved);
       } else {
-        applyLocaleDom(detectDeviceLocale());
+        applyLocaleDom('ar');
       }
     }
   };

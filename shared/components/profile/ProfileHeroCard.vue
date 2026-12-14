@@ -112,8 +112,8 @@ const handleEditClick = (e?: Event) => {
       text-align: right;
 
       .user-name {
-        font-size: 1.15rem;
-        font-weight: 700;
+        font-size: 0.92rem;
+        font-weight: 600;
         color: var(--unity-text-main);
       }
 
@@ -191,9 +191,9 @@ const handleEditClick = (e?: Event) => {
   }
 
   .edit-profile-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     background: var(--unity-primary-light);
     border: 1.5px solid var(--unity-primary-border);
     color: var(--unity-primary);
@@ -201,7 +201,7 @@ const handleEditClick = (e?: Event) => {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 1.05rem;
+    font-size: 0.88rem;
     flex-shrink: 0;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
@@ -209,7 +209,7 @@ const handleEditClick = (e?: Event) => {
     pointer-events: auto;
 
     i {
-      font-size: 1.05rem;
+      font-size: 0.88rem;
       pointer-events: none;
     }
 

@@ -79,9 +79,9 @@ const { t, isRtl } = useI18n();
     min-width: 0;
 
     .page-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--unity-text-main);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--unity-text-muted);
       margin: 0;
       line-height: 1.3;
     }

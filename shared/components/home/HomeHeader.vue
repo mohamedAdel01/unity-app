@@ -21,17 +21,34 @@
     </div>
 
     <div class="header-action-buttons">
-      <!-- Unity Brand Mark -->
-      <img src="/logo-small.webp" alt="Unity" class="header-unity-mark" />
-
-      <!-- Notification Bell -->
-      <button 
-        class="icon-action-btn notif-bell-btn" 
-        aria-label="Notifications"
-        @click="bookingModal.openNotifications"
+      <!-- Single Active Flag Language Switcher -->
+      <button
+        type="button"
+        class="header-lang-pill"
+        :title="locale === 'ar' ? 'Switch to English' : 'التبديل للعربية'"
+        :aria-label="locale === 'ar' ? 'عربي' : 'English'"
+        @click="toggleLocale"
       >
-        <i class="pi pi-bell"></i>
-        <span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount }}</span>
+        <!-- Egypt Flag SVG when Arabic -->
+        <svg v-if="locale === 'ar'" viewBox="0 0 32 24" class="flag-svg" aria-hidden="true">
+          <rect width="32" height="8" y="0" fill="#CE1126" />
+          <rect width="32" height="8" y="8" fill="#FFFFFF" />
+          <rect width="32" height="8" y="16" fill="#000000" />
+          <circle cx="16" cy="12" r="2.2" fill="#C09300" />
+        </svg>
+
+        <!-- US Flag SVG when English -->
+        <svg v-else viewBox="0 0 32 24" class="flag-svg" aria-hidden="true">
+          <rect width="32" height="24" fill="#B22234" />
+          <rect width="32" height="2.4" y="2.4" fill="#FFFFFF" />
+          <rect width="32" height="2.4" y="7.2" fill="#FFFFFF" />
+          <rect width="32" height="2.4" y="12" fill="#FFFFFF" />
+          <rect width="32" height="2.4" y="16.8" fill="#FFFFFF" />
+          <rect width="32" height="2.4" y="21.6" fill="#FFFFFF" />
+          <rect width="14" height="13" x="0" y="0" fill="#3C3B6E" />
+        </svg>
+
+        <span class="lang-label">{{ locale === 'ar' ? 'عربي' : 'English' }}</span>
       </button>
     </div>
   </header>
@@ -39,17 +56,13 @@
 
 <script setup lang="ts">
 // 1. Setup & Imports (Imports, defineProps, defineEmits, definePageMeta, Composables, Stores)
-import { computed, onMounted } from 'vue';
+import { computed } from 'vue';
 import { useUnityApi } from '@shared/composables/useUnityApi';
 import { useI18n } from '@shared/composables/useI18n';
-import { useBookingModal } from '@shared/composables/useBookingModal';
-import { useNotifications } from '@shared/composables/useNotifications';
 import { isUserUploadedPhoto, resolveAvatarUrl, getUserInitial } from '@shared/composables/useUserAvatar';
 
 const api = useUnityApi();
-const { t } = useI18n();
-const bookingModal = useBookingModal();
-const { unreadCount, NOTIFICATIONS } = useNotifications();
+const { t, locale, setLocale } = useI18n();
 
 // 2. Data (refs, reactive state)
 
@@ -61,13 +74,13 @@ const hasUserPhoto = computed(() => isUserUploadedPhoto(currentUser.value?.avata
 const resolvedPhotoUrl = computed(() => resolveAvatarUrl(currentUser.value?.avatar));
 
 // 4. Methods (functions, handlers)
+const toggleLocale = () => {
+  setLocale(locale.value === 'ar' ? 'en' : 'ar');
+};
 
 // 5. Watches (watch, watchEffect)
 
 // 6. Hooks (onMounted, onUnmounted, etc.)
-onMounted(() => {
-  NOTIFICATIONS();
-});
 
 // 7. Meta (useHead, useSeoMeta)
 </script>
@@ -85,8 +98,8 @@ onMounted(() => {
 
     .user-avatar-wrap {
       position: relative;
-      width: 42px;
-      height: 42px;
+      width: 36px;
+      height: 36px;
 
       img {
         width: 100%;
@@ -104,16 +117,16 @@ onMounted(() => {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-weight: 700;
-        font-size: 1.05rem;
+        font-weight: 600;
+        font-size: 0.9rem;
       }
 
       .online-indicator {
         position: absolute;
-        bottom: 1px;
-        inset-inline-start: 1px;
-        width: 10px;
-        height: 10px;
+        bottom: 0;
+        inset-inline-start: 0;
+        width: 9px;
+        height: 9px;
         border-radius: 50%;
         background: var(--unity-accent);
         border: 2px solid var(--unity-surface);
@@ -126,20 +139,20 @@ onMounted(() => {
       justify-content: center;
 
       .greeting-name {
-        font-size: 0.94rem;
+        font-size: 0.8rem;
         margin: 0;
         line-height: 1.3;
         display: inline-flex;
         align-items: center;
-        gap: 5px;
+        gap: 4px;
 
         .greeting-prefix {
-          font-weight: 500;
+          font-weight: 400;
           color: var(--unity-text-muted);
         }
 
         .greeting-user {
-          font-weight: 700;
+          font-weight: 600;
           color: var(--unity-text-main);
         }
       }
@@ -151,51 +164,45 @@ onMounted(() => {
     align-items: center;
     gap: 8px;
 
-    .header-unity-mark {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      object-fit: cover;
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    }
-
-    .icon-action-btn {
-      position: relative;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
+    .header-lang-pill {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 999px;
       background: var(--unity-surface);
       border: 1px solid var(--unity-border);
       color: var(--unity-text-main);
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
+      gap: 5px;
       cursor: pointer;
       box-shadow: var(--unity-shadow-subtle);
-      transition: all 0.2s;
+      transition: all 0.2s ease;
+
+      .flag-svg {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        flex-shrink: 0;
+        border: 1px solid var(--unity-border);
+      }
+
+      .lang-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+      }
 
       &:hover {
         background: var(--unity-primary-light);
         color: var(--unity-primary);
+        border-color: var(--unity-primary-tint);
       }
 
-      .notif-badge {
-        position: absolute;
-        top: 2px;
-        inset-inline-end: 2px;
-        background: #ef4444;
-        color: #fff;
-        font-size: 0.65rem;
-        font-weight: 800;
-        width: 17px;
-        height: 17px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 2px solid var(--unity-surface);
+      &:active {
+        transform: scale(0.96);
       }
     }
   }

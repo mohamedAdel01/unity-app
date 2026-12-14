@@ -3,7 +3,7 @@
     <div class="card-top">
       <div class="icon-box clinic">
         <img v-if="clinicIconSrc" :src="clinicIconSrc" :alt="primaryName || ''" class="clinic-svg-icon" />
-        <svg v-else viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg v-else viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/>
           <path d="M9 21v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>
           <path d="M10 8h4"/>
@@ -113,10 +113,10 @@ const clinicIconSrc = computed(() => {
   background: var(--unity-surface);
   border: 1px solid var(--unity-border);
   border-radius: 18px;
-  padding: 16px;
+  padding: 13px 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -144,22 +144,23 @@ const clinicIconSrc = computed(() => {
   .card-top {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 9px;
+    width: 100%;
 
     .icon-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
+      font-size: 1rem;
       flex-shrink: 0;
 
       svg,
       img.clinic-svg-icon {
-        width: 22px;
-        height: 22px;
+        width: 19px;
+        height: 19px;
         object-fit: contain;
       }
 
@@ -179,9 +180,10 @@ const clinicIconSrc = computed(() => {
 
     .entity-info {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       text-align: start;
 
       :global(html[dir='ltr']) &,
@@ -195,10 +197,11 @@ const clinicIconSrc = computed(() => {
       }
 
       h4 {
-        font-size: 0.95rem;
-        font-weight: 800;
+        font-size: 0.82rem;
+        font-weight: 600;
         color: var(--unity-text-main);
         margin: 0;
+        line-height: 1.35;
       }
 
       span {
@@ -210,13 +213,13 @@ const clinicIconSrc = computed(() => {
     .card-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       flex-shrink: 0;
 
       .unity-switch-toggle {
         position: relative;
-        width: 44px;
-        height: 24px;
+        width: 36px;
+        height: 20px;
         border-radius: 9999px;
         background: #cbd5e1;
         border: none;
@@ -230,8 +233,8 @@ const clinicIconSrc = computed(() => {
         direction: ltr;
 
         .switch-slider {
-          width: 20px;
-          height: 20px;
+          width: 16px;
+          height: 16px;
           border-radius: 50%;
           background: #ffffff;
           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -243,7 +246,7 @@ const clinicIconSrc = computed(() => {
           background: var(--unity-primary-hover);
 
           .switch-slider {
-            transform: translateX(20px);
+            transform: translateX(16px);
           }
         }
 
@@ -253,22 +256,22 @@ const clinicIconSrc = computed(() => {
       }
 
       .btn-card-edit {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
         background: var(--unity-primary-light);
         border: 1.5px solid var(--unity-primary-tint);
         color: var(--unity-primary);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.05rem;
+        font-size: 0.88rem;
         cursor: pointer;
         transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         padding: 0;
 
         i {
-          font-size: 1.05rem;
+          font-size: 0.88rem;
           color: var(--unity-primary);
         }
 
@@ -337,7 +340,7 @@ const clinicIconSrc = computed(() => {
       align-items: center;
       gap: 4px;
       font-size: 0.74rem;
-      font-weight: 700;
+      font-weight: 500;
       color: var(--unity-primary);
       transition: all 0.2s ease;
 

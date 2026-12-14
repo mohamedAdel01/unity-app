@@ -308,8 +308,8 @@ onUnmounted(() => {
 
           .patient-name {
             margin: 0;
-            font-size: 0.98rem;
-            font-weight: 800;
+            font-size: 0.92rem;
+            font-weight: 600;
             color: var(--unity-text-main);
           }
 
@@ -372,13 +372,13 @@ onUnmounted(() => {
       }
 
       .btn-gear-action {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
         background: var(--unity-surface);
         border: 1.5px solid var(--unity-border);
         color: var(--unity-text-muted);
-        font-size: 1.1rem;
+        font-size: 0.92rem;
         cursor: pointer;
         display: flex;
         align-items: center;

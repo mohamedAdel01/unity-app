@@ -154,9 +154,9 @@ const { t, isRtl } = useI18n();
       }
 
       .role-title {
-        font-size: 1.05rem;
-        font-weight: 800;
-        color: var(--unity-text-main);
+        font-size: 1.02rem;
+        font-weight: 600;
+        color: var(--unity-text-muted);
         margin: 0;
         line-height: 1.2;
       }

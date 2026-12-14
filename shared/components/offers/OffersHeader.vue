@@ -97,9 +97,9 @@ const { t, isRtl } = useI18n();
   }
 
   .page-title {
-    font-size: 1.12rem;
-    font-weight: 800;
-    color: var(--unity-text-main);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--unity-text-muted);
     letter-spacing: -0.2px;
   }
 }

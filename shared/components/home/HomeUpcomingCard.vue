@@ -262,7 +262,7 @@ const openDetails = (apt: any) => {
 
     .see-all-link {
       font-size: 0.68rem;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--unity-primary);
       text-decoration: none;
       display: inline-flex;

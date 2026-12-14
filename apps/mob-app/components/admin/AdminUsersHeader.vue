@@ -187,23 +187,24 @@ const clearSearch = () => {
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
+      gap: 5px;
+      height: 28px;
+      padding: 0 11px;
       border-radius: 999px;
-      border: 1.5px solid var(--unity-border);
+      border: 1px solid var(--unity-border);
       background: var(--unity-surface);
-      color: var(--unity-text-main);
-      font-size: 0.78rem;
-      font-weight: 700;
+      color: var(--unity-text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
 
       .chip-count {
-        padding: 1px 6px;
+        padding: 0 5px;
         border-radius: 999px;
         background: var(--unity-bg);
         color: var(--unity-text-dim);
-        font-size: 0.7rem;
+        font-size: 0.66rem;
       }
 
       &.active {

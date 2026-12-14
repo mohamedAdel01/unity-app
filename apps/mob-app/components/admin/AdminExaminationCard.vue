@@ -177,21 +177,21 @@ const shareExamination = () => {
   .card-top {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 9px;
 
     .icon-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
+      font-size: 1rem;
       flex-shrink: 0;
 
       svg {
-        width: 22px;
-        height: 22px;
+        width: 19px;
+        height: 19px;
       }
 
       &.service {
@@ -210,9 +210,10 @@ const shareExamination = () => {
 
     .entity-info {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       text-align: start;
 
       :global(html[dir='ltr']) &,
@@ -226,10 +227,11 @@ const shareExamination = () => {
       }
 
       h4 {
-        font-size: 0.95rem;
-        font-weight: 800;
+        font-size: 0.82rem;
+        font-weight: 600;
         color: var(--unity-text-main);
         margin: 0;
+        line-height: 1.35;
       }
 
       .category-badge {
@@ -257,13 +259,13 @@ const shareExamination = () => {
     .card-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       flex-shrink: 0;
 
       .unity-switch-toggle {
         position: relative;
-        width: 44px;
-        height: 24px;
+        width: 36px;
+        height: 20px;
         border-radius: 9999px;
         background: #cbd5e1;
         border: none;
@@ -277,8 +279,8 @@ const shareExamination = () => {
         direction: ltr;
 
         .switch-slider {
-          width: 20px;
-          height: 20px;
+          width: 16px;
+          height: 16px;
           border-radius: 50%;
           background: #ffffff;
           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -290,7 +292,7 @@ const shareExamination = () => {
           background: var(--unity-primary-hover);
 
           .switch-slider {
-            transform: translateX(20px);
+            transform: translateX(16px);
           }
         }
 
@@ -300,9 +302,9 @@ const shareExamination = () => {
       }
 
       .btn-card-edit {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
         background: var(--unity-primary-light);
         border: 1.5px solid var(--unity-primary-tint);
         color: var(--unity-primary);
@@ -314,7 +316,7 @@ const shareExamination = () => {
         padding: 0;
 
         i {
-          font-size: 1.05rem;
+          font-size: 0.88rem;
           color: var(--unity-primary);
         }
 

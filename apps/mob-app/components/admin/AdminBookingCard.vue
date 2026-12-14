@@ -73,8 +73,6 @@
             </div>
             <div class="phone-subline" @click.stop>
               <template v-if="displayPhone">
-                <i class="pi pi-phone phone-sub-icon"></i>
-                <span class="phone-number" dir="ltr">{{ displayPhone }}</span>
                 <button 
                   type="button" 
                   class="phone-copy-btn" 
@@ -85,9 +83,9 @@
                 >
                   <i class="pi" :class="hasCopiedPhone ? 'pi-check' : 'pi-copy'"></i>
                 </button>
+                <span class="phone-number" dir="ltr">{{ displayPhone }}</span>
               </template>
               <template v-else>
-                <i class="pi pi-phone phone-sub-icon"></i>
                 <span class="phone-number-empty">{{ t('No phone number') }}</span>
               </template>
             </div>
@@ -886,8 +884,8 @@ onUnmounted(() => {
             gap: 8px;
 
             .patient-name {
-              font-size: 0.96rem;
-              font-weight: 800;
+              font-size: 0.92rem;
+              font-weight: 600;
               color: var(--unity-text-main);
               margin: 0;
               white-space: nowrap;
@@ -927,46 +925,32 @@ onUnmounted(() => {
             }
 
             .phone-copy-btn {
-              width: 22px;
-              height: 22px;
-              border-radius: 6px;
-              background: #f1f5f9;
-              border: 1px solid #e2e8f0;
-              color: #64748b;
-              display: flex;
+              background: transparent;
+              border: none;
+              color: var(--unity-text-muted);
+              display: inline-flex;
               align-items: center;
               justify-content: center;
               cursor: pointer;
-              padding: 0;
-              transition: all 0.2s ease;
-              font-size: 0.70rem;
+              padding: 2px;
+              transition: color 0.2s ease;
+              font-size: 0.78rem;
 
               &:hover {
-                background: #e2e8f0;
-                color: #0f172a;
+                color: var(--unity-primary);
               }
 
               &.copied {
-                background: var(--unity-primary-light);
                 color: var(--unity-primary);
-                border-color: var(--unity-primary-border);
               }
 
               :global([data-theme='dark']) &,
               :global(html.dark) & {
-                background: #1f2937;
-                border-color: #374151;
                 color: #9ca3af;
 
-                &:hover {
-                  background: #374151;
-                  color: #f9fafb;
-                }
-
+                &:hover,
                 &.copied {
-                  background: rgba(var(--unity-accent-rgb), 0.16);
                   color: var(--unity-accent-light);
-                  border-color: rgba(var(--unity-accent-rgb), 0.35);
                 }
               }
             }
@@ -1306,7 +1290,7 @@ onUnmounted(() => {
 .actions-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 
   &.is-end {
     margin-inline-start: auto;
@@ -1314,11 +1298,11 @@ onUnmounted(() => {
 }
 
 .btn-expanded-action {
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border-radius: 11px;
-  font-size: 0.96rem;
+  border-radius: 9px;
+  font-size: 0.84rem;
   text-decoration: none;
   display: inline-flex;
   align-items: center;

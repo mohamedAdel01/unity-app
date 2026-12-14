@@ -65,9 +65,9 @@ const handleBack = () => {
   }
 
   .page-title {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--unity-text-main);
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--unity-text-muted);
   }
 
   .placeholder-spacer {

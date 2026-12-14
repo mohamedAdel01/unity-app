@@ -34,7 +34,7 @@
               <!-- Offer Info -->
               <div class="info-cell">
                 <div class="title-row">
-                  <h4 class="title-ar">{{ offer.title_ar || offer.title }}</h4>
+                  <h4 class="title-ar">{{ isRtl ? (offer.title_ar || offer.title_en || offer.title) : (offer.title_en || offer.title_ar || offer.title) }}</h4>
                   <button 
                     type="button"
                     class="unity-switch-toggle" 
@@ -48,12 +48,8 @@
                   </button>
                 </div>
 
-                <div v-if="offer.title_en && offer.title_en !== offer.title_ar" class="title-en-tag" dir="ltr">
-                  <small>EN:</small> <span>{{ offer.title_en }}</span>
-                </div>
-
-                <p v-if="offer.description_ar || offer.description" class="desc-line">
-                  {{ offer.description_ar || offer.description }}
+                <p v-if="offer.description_ar || offer.description_en || offer.description" class="desc-line">
+                  {{ isRtl ? (offer.description_ar || offer.description_en || offer.description) : (offer.description_en || offer.description_ar || offer.description) }}
                 </p>
 
                 <div class="meta-tags-row">
@@ -233,7 +229,7 @@ const emit = defineEmits<{
   (e: 'delete-promocode', promo: any): void;
 }>();
 
-const { t } = useI18n();
+const { t, isRtl } = useI18n();
 
 // 2. Data (refs, reactive state)
 const failedImages = ref(new Set<string | number>());
@@ -375,16 +371,16 @@ const resolveImageUrl = (url?: string) => {
           gap: 8px;
 
           .code-title {
-            font-size: 1rem;
-            font-weight: 800;
+            font-size: 0.92rem;
+            font-weight: 600;
             color: var(--unity-text-main);
             letter-spacing: 0.5px;
           }
 
           .title-ar {
             margin: 0;
-            font-size: 0.95rem;
-            font-weight: 800;
+            font-size: 0.88rem;
+            font-weight: 600;
             color: var(--unity-text-main);
             white-space: nowrap;
             overflow: hidden;
@@ -393,8 +389,8 @@ const resolveImageUrl = (url?: string) => {
 
           .unity-switch-toggle {
             position: relative;
-            width: 44px;
-            height: 24px;
+            width: 36px;
+            height: 20px;
             border-radius: 9999px;
             background: var(--unity-border);
             border: none;
@@ -408,8 +404,8 @@ const resolveImageUrl = (url?: string) => {
             direction: ltr;
 
             .switch-slider {
-              width: 20px;
-              height: 20px;
+              width: 16px;
+              height: 16px;
               border-radius: 50%;
               background: #ffffff;
               box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
@@ -421,12 +417,12 @@ const resolveImageUrl = (url?: string) => {
               background: var(--unity-primary);
 
               .switch-slider {
-                transform: translateX(20px);
+                transform: translateX(16px);
               }
             }
 
             &:active .switch-slider {
-              width: 22px;
+              width: 18px;
             }
           }
         }
@@ -540,14 +536,14 @@ const resolveImageUrl = (url?: string) => {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 8px;
+      gap: 6px;
       padding-top: 10px;
       border-top: 1px dashed var(--unity-border);
 
       .action-pill {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -556,7 +552,7 @@ const resolveImageUrl = (url?: string) => {
         padding: 0;
 
         i {
-          font-size: 1.15rem;
+          font-size: 0.88rem;
         }
 
         &.edit-btn {

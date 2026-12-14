@@ -1528,7 +1528,7 @@ export default {
   "Default: 123456": "الافتراضي: 123456",
   "Doctor Login Credentials": "بيانات تسجيل دخول الطبيب",
   "A user account will be created so the doctor can login": "سيتم إنشاء حساب مستخدم لتمكين الطبيب من الدخول والمتابعة",
-  "Clinic Reservation": "حجز كشف بالعيادة",
+  "Clinic Reservation": "كشف بالعيادة",
   "Book Clinic Visit": "احجز بالعيادة",
   "Book Video Call": "احجز أونلاين",
   "Virtual consultations via Google Meet": "استشارات مرئية صوت وصورة عبر Google Meet",

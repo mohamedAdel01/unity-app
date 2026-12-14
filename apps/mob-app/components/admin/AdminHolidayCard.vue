@@ -138,23 +138,28 @@ const targetTitle = computed(() => {
     transform: translate(-50%, -50%);
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 5px;
     z-index: 5;
 
     .floating-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      height: 30px;
-      padding: 0 12px;
+      gap: 3px;
+      height: 21px;
+      padding: 0 7px;
       border-radius: 9999px;
-      font-size: 0.76rem;
-      font-weight: 800;
+      font-size: 0.62rem;
+      font-weight: 600;
       white-space: nowrap;
 
+      i {
+        font-size: 0.64rem;
+        opacity: 0.85;
+      }
+
       .dot {
-        width: 7px;
-        height: 7px;
+        width: 5px;
+        height: 5px;
         border-radius: 50%;
       }
 
@@ -207,8 +212,8 @@ const targetTitle = computed(() => {
 
       h4 {
         margin: 0;
-        font-size: 0.96rem;
-        font-weight: 800;
+        font-size: 0.9rem;
+        font-weight: 600;
         color: var(--unity-text-main);
       }
 
@@ -236,17 +241,18 @@ const targetTitle = computed(() => {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 8px;
+      gap: 6px;
       padding-top: 6px;
       border-top: 1px solid var(--unity-border-light);
 
       .action-icon-btn {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
         border: 1.5px solid var(--unity-border);
         background: var(--unity-surface);
         color: var(--unity-text-muted);
+        font-size: 0.88rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
