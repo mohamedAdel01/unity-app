@@ -150,6 +150,7 @@
                   v-model="form.expires_at"
                   :title="t('Offer Expiry Date')"
                   :placeholder="t('Optional')"
+                  :min-date="todayIso"
                   :min-year="currentYear"
                   :max-year="currentYear + 5"
                   clearable
@@ -366,6 +367,8 @@ const fileInputRef = ref<HTMLInputElement | null>(null);
 const selectedScheduleDay = ref('saturday');
 const isBulkModalOpen = ref(false);
 const currentYear = new Date().getFullYear();
+const todayNow = new Date();
+const todayIso = `${todayNow.getFullYear()}-${String(todayNow.getMonth() + 1).padStart(2, '0')}-${String(todayNow.getDate()).padStart(2, '0')}`;
 const weekDays = [
   { key: 'saturday', label: 'Saturday' },
   { key: 'sunday', label: 'Sunday' },

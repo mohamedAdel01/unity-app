@@ -65,20 +65,19 @@
                   {{ isRtl ? (offer.description_ar || offer.description_en || offer.description) : (offer.description_en || offer.description_ar || offer.description) }}
                 </p>
 
-                <div v-if="offer.duration || offer.expires_at" class="meta-tags-row">
+                <div v-if="offer.duration || (offer.expires_at && !isOfferExpired(offer.expires_at))" class="meta-tags-row">
                   <span v-if="offer.duration" class="duration-simple">
                     <i class="pi pi-clock"></i>
                     <span>{{ offer.duration }} {{ t('mins') }}</span>
                   </span>
                   <span
-                    v-if="offer.expires_at"
+                    v-if="offer.expires_at && !isOfferExpired(offer.expires_at)"
                     class="expiry-simple"
-                    :class="{ 'is-expired': isOfferExpired(offer.expires_at) }"
                   >
                     <span v-if="offer.duration" class="dot-sep">•</span>
                     <i class="pi pi-calendar"></i>
                     <span>
-                      {{ isOfferExpired(offer.expires_at) ? t('Expired') : t('Valid until') }}
+                      {{ t('Valid until') }}
                       {{ formatExpiryDate(offer.expires_at) }}
                     </span>
                   </span>
@@ -202,13 +201,12 @@
                     <span>{{ t('Max') }}: {{ promo.max_discount }} {{ t('EGP') }}</span>
                   </span>
                   <span
-                    v-if="promo.end_date"
+                    v-if="promo.end_date && !isOfferExpired(promo.end_date)"
                     class="tag-pill"
-                    :class="{ 'is-expired': isOfferExpired(promo.end_date) }"
                   >
                     <i class="pi pi-calendar"></i>
                     <span>
-                      {{ isOfferExpired(promo.end_date) ? t('Expired') : t('Valid until') }}
+                      {{ t('Valid until') }}
                       {{ formatExpiryDate(promo.end_date) }}
                     </span>
                   </span>

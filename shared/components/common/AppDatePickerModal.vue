@@ -85,11 +85,13 @@
                   :key="`day-${d}`" 
                   type="button" 
                   class="day-cell day-btn"
+                  :disabled="isDayDisabled(d)"
                   :class="{ 
-                    'is-selected': selectedDay === d,
-                    'is-today': isToday(d)
+                    'is-selected': selectedDay === d && !isDayDisabled(d),
+                    'is-today': isToday(d),
+                    'is-disabled': isDayDisabled(d)
                   }"
-                  @click="selectedDay = d"
+                  @click="!isDayDisabled(d) && (selectedDay = d)"
                 >
                   <span>{{ d }}</span>
                 </button>
@@ -98,7 +100,7 @@
 
             <!-- Action Buttons -->
             <div class="sheet-actions">
-              <button type="button" class="confirm-btn" @click="confirmDate">
+              <button type="button" class="confirm-btn" :disabled="isDayDisabled(selectedDay)" @click="confirmDate">
                 <i class="pi pi-check"></i>
                 <span>{{ t('Confirm Date') }}</span>
               </button>
@@ -120,12 +122,14 @@ const props = withDefaults(defineProps<{
   title?: string;
   placeholder?: string;
   clearable?: boolean;
+  minDate?: string;
   minYear?: number;
   maxYear?: number;
 }>(), {
   modelValue: '1995-05-15',
   placeholder: '',
   clearable: false,
+  minDate: '',
   minYear: 1935,
   maxYear: () => new Date().getFullYear(),
 });
@@ -164,6 +168,17 @@ const monthNames = computed(() => monthNamesAr);
 
 const weekDayHeaders = computed(() => ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']);
 
+const parsedMinDate = computed(() => {
+  if (!props.minDate) return null;
+  const parts = props.minDate.split('-');
+  if (parts.length !== 3) return null;
+  const y = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10) - 1;
+  const d = parseInt(parts[2], 10);
+  if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+  return { y, m, d, time: new Date(y, m, d).getTime() };
+});
+
 // Year options: descending from maxYear to minYear
 const yearOptions = computed(() => {
   const years: number[] = [];
@@ -196,14 +211,25 @@ const formattedDisplay = computed(() => {
 });
 
 // 4. Methods (functions, handlers)
+const isDayDisabled = (d: number) => {
+  if (!parsedMinDate.value) return false;
+  const cellTime = new Date(selectedYear.value, selectedMonth.value, d).getTime();
+  return cellTime < parsedMinDate.value.time;
+};
+
 // Parse incoming value
 const parseDateValue = (str?: string) => {
   if (!str) {
-    if (props.minYear >= new Date().getFullYear()) {
+    if (parsedMinDate.value || props.minYear >= new Date().getFullYear()) {
       const now = new Date();
       selectedYear.value = now.getFullYear();
       selectedMonth.value = now.getMonth();
       selectedDay.value = now.getDate();
+      if (parsedMinDate.value && new Date(selectedYear.value, selectedMonth.value, selectedDay.value).getTime() < parsedMinDate.value.time) {
+        selectedYear.value = parsedMinDate.value.y;
+        selectedMonth.value = parsedMinDate.value.m;
+        selectedDay.value = parsedMinDate.value.d;
+      }
     }
     return;
   }
@@ -222,6 +248,12 @@ const onMonthOrYearChange = () => {
   const maxDay = daysInMonth.value;
   if (selectedDay.value > maxDay) {
     selectedDay.value = maxDay;
+  }
+  if (parsedMinDate.value && isDayDisabled(selectedDay.value)) {
+    const firstValid = Array.from({ length: maxDay }, (_, i) => i + 1).find((d) => !isDayDisabled(d));
+    if (firstValid) {
+      selectedDay.value = firstValid;
+    }
   }
 };
 
@@ -248,6 +280,7 @@ const clearDate = () => {
 };
 
 const confirmDate = () => {
+  if (isDayDisabled(selectedDay.value)) return;
   const cleanM = (selectedMonth.value + 1).toString().padStart(2, '0');
   const cleanD = selectedDay.value.toString().padStart(2, '0');
   const isoString = `${selectedYear.value}-${cleanM}-${cleanD}`;
@@ -536,6 +569,13 @@ watch(() => props.modelValue, (newVal) => {
             border: 1.5px solid var(--unity-primary);
             color: var(--unity-primary);
             font-weight: 700;
+          }
+
+          &:disabled,
+          &.is-disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
           }
         }
       }

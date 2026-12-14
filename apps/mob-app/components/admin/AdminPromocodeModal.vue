@@ -124,6 +124,7 @@
             v-model="form.end_date"
             :title="t('Promocode Expiry Date')"
             :placeholder="t('Optional')"
+            :min-date="todayIso"
             :min-year="currentYear"
             :max-year="currentYear + 5"
             clearable
@@ -179,6 +180,8 @@ const { registerModalOpen, registerModalClose } = useModalState();
 
 // 2. Data (refs, reactive state)
 const currentYear = new Date().getFullYear();
+const todayNow = new Date();
+const todayIso = `${todayNow.getFullYear()}-${String(todayNow.getMonth() + 1).padStart(2, '0')}-${String(todayNow.getDate()).padStart(2, '0')}`;
 const form = ref({
   code: '',
   discount_type: 'percentage' as 'percentage' | 'fixed',
