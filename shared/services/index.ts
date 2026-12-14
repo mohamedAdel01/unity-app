@@ -257,6 +257,19 @@ export default {
     });
   },
 
+  async CHATBOT_STATUS({ API }: { API: any }) {
+    return await API('client/chatbot/status', {
+      method: 'GET',
+    });
+  },
+
+  async CHATBOT_MESSAGE({ API, payload }: { API: any; payload: { message: string; locale?: string; history?: Array<{ role: 'user' | 'assistant'; text: string }> } }) {
+    return await API('client/chatbot/message', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
   async REGISTER_DEVICE_TOKEN({ API, payload }: { API: any; payload: { token: string; platform?: string } }) {
     return await API('client/notifications/device-token', {
       method: 'POST',

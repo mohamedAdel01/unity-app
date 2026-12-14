@@ -39,6 +39,12 @@
           <!-- Floating Home Actions (WhatsApp & About Us) -->
           <HomeFloatingActions v-if="!isAuthRoute && !showAdminNav && isHomeRoute" :hide-buttons="hideBottomNav" />
 
+          <!-- Floating AI Patient Chatbot Assistant -->
+          <PatientChatbotWidget
+            v-if="!isAuthRoute && !showAdminNav && !authStore.isReceptionist && !authStore.isAdmin"
+            :hide-button="hideBottomNav"
+          />
+
           <!-- Bottom Navigation Bar (Admin vs Patient) - Automatically hidden when any modal is open -->
           <AdminBottomNavBar v-if="!hideBottomNav && showAdminNav" />
           <BottomNavBar v-else-if="!hideBottomNav" />
@@ -64,6 +70,7 @@ import { useModalState } from '@shared/composables/useModalState';
 import { useAppBackButton } from '@shared/composables/useAppBackButton';
 import BottomNavBar from '@shared/components/layout/BottomNavBar.vue';
 import HomeFloatingActions from '@shared/components/home/HomeFloatingActions.vue';
+import PatientChatbotWidget from '@shared/components/common/PatientChatbotWidget.vue';
 import AdminBottomNavBar from './AdminBottomNavBar.vue';
 import AppGlobalModals from '@shared/components/layout/AppGlobalModals.vue';
 import AppToastContainer from '@shared/components/common/AppToastContainer.vue';
